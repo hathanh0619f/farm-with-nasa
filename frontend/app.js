@@ -1,4 +1,4 @@
-import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js';
+import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js?v=20261130';
 import {
   classifyClimateGroup,
   computeFarmSustainability,
@@ -12,7 +12,7 @@ import {
   runStressTestJS,
   simulatedForecast,
   stepOneDay,
-} from './sim-core.js';
+} from './sim-core.js?v=20261130';
 
 const savedLang = typeof localStorage !== 'undefined' ? localStorage.getItem('farm_with_nasa_lang') : null;
 
@@ -61,9 +61,9 @@ async function init() {
   }
 
   const [regRes, profRes, dailyRes] = await Promise.all([
-    fetch('./data/regions.json').then((r) => r.json()),
-    fetch('./data/profiles.json').then((r) => r.json()),
-    fetch('./data/daily_2006_2025.json').then((r) => r.json()),
+    fetch('./data/regions.json?v=20261130', { cache: 'no-store' }).then((r) => r.json()),
+    fetch('./data/profiles.json?v=20261130', { cache: 'no-store' }).then((r) => r.json()),
+    fetch('./data/daily_2006_2025.json?v=20261130', { cache: 'no-store' }).then((r) => r.json()),
   ]);
   state.regions = regRes.regions;
   state.profiles = profRes;
