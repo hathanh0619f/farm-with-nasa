@@ -1,36 +1,47 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TerraPulse: Farm Navigators — Trang chủ</title>
+  <title>Farm with NASA — Home</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Clean Top Toolbar: NO project h1 or subtitle here -->
   <header class="topbar">
     <div class="brand">
       <span class="badge">NASA SPACE APPS</span>
-      <div>
-        <h1>TerraPulse: Farm Navigators</h1>
-        <p id="home-subtitle" class="muted"></p>
+    </div>
+    <nav class="topbar-actions" aria-label="Top Toolbar">
+      <a href="#how-it-works" id="nav-how-btn" class="btn-outline nav-link">How It Works ↓</a>
+
+      <div class="lang-picker" id="lang-picker">
+        <button id="home-lang-btn" class="btn-outline" type="button" aria-haspopup="listbox" aria-expanded="false">
+          🌐 <span id="current-lang-label">English</span> ▾
+        </button>
+        <div id="lang-dropdown" class="lang-dropdown hidden" role="listbox">
+          <input id="lang-search" class="lang-search" type="search" placeholder="Search country or language..." autocomplete="off" />
+          <div id="lang-list" class="lang-list"></div>
+        </div>
       </div>
-    </div>
-    <div class="topbar-actions">
-      <button id="home-lang-btn" class="btn-outline" type="button">EN / VI</button>
-      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="home-nav-play" class="btn-primary-sm nav-link"></a>
-    </div>
+
+      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="home-nav-play" class="btn-primary-sm nav-link">
+        🎮 Play Game (New Tab) ↗
+      </a>
+    </nav>
   </header>
 
   <main class="container home-main">
-    <!-- Hero -->
+    <!-- Hero / Page Header Block (contains Project Name H1 & Subtitle) -->
     <section class="hero-card">
       <div class="hero-content">
         <span class="tag" id="hero-tag"></span>
+        <h1 id="project-h1" class="hero-project-title">Farm with NASA</h1>
+        <p id="home-subtitle" class="hero-subtitle"></p>
         <h2 id="hero-title"></h2>
         <p id="hero-desc" class="muted"></p>
         <div class="hero-actions">
           <a href="./game.html" target="_blank" rel="noopener noreferrer" id="hero-play-btn" class="btn-hero-play nav-link"></a>
-          <a href="#how-it-works" id="hero-learn-btn" class="btn-outline nav-link"></a>
         </div>
         <p id="hero-note" class="muted small-note"></p>
       </div>
@@ -87,102 +98,78 @@
     </footer>
   </main>
 
-  <script>
-    const HOME_I18N = {
-      vi: {
-        subtitle: 'Trò chơi Giáo dục Nông nghiệp Bền vững dùng Dữ liệu Mở NASA',
-        navPlay: '🎮 Vào Game (Tab mới) ↗',
-        heroTag: 'Thử thách NASA Farm Navigators',
-        heroTitle: 'Đưa dữ liệu vệ tinh NASA xuống từng thửa ruộng bền vững',
-        heroDesc:
-          'Từ mảnh đất tại vị trí thật của bạn đến 5 châu lục: học cách đọc dữ liệu thời tiết, độ ẩm đất và ảnh vệ tinh NASA để tưới tiêu, bón phân, bảo vệ vật nuôi và vượt qua bẫy sai số dữ liệu.',
-        heroPlay: '🚀 Chơi Game Ngay (Mở tab mới) ↗',
-        heroLearn: 'Tìm hiểu cách chơi ↓',
-        heroNote: 'Chạy trực tiếp trên trình duyệt • Dữ liệu NASA POWER 2015–2024 • Song ngữ Việt / Anh',
-        stat1: 'Trạm khí hậu 5 Châu lục',
-        stat2: 'Dữ liệu NASA POWER thật',
-        stat3: 'Ống kính Độ phân giải',
-        stat4: 'Hệ số Thưởng Bền vững',
-        flowTitle: '1 ván chơi diễn ra như thế nào?',
-        flowCards: [
-          ['1. Chọn vùng & Quy mô', 'Định vị vị trí thật hoặc chọn 1 trong 5 châu lục. Trải nghiệm sự khác biệt giữa Nông hộ nhỏ (1 ha) và Trang trại lớn (50 ha).'],
-          ['2. Hộ chiếu Khí hậu', 'Xem biểu đồ mưa, nhiệt độ 20 năm từ NASA POWER, tìm Cặp song sinh khí hậu và chọn cây trồng + vật nuôi tuần hoàn theo FAO EcoCrop.'],
-          ['3. Canh tác 12 tuần', 'Quan sát bản đồ NASA GIBS, kéo Ống kính độ phân giải, ra quyết định tưới/xả/bón phân và tránh các Bẫy giải đọc dữ liệu vệ tinh.'],
-          ['4. Stress-Test 10 năm', 'Nhận thưởng nhân theo Hệ số Bền vững và chạy lại chiến thuật qua 10 năm lịch sử NASA (2015–2024) để kiểm tra sức chống chịu.'],
-        ],
-        nasaTitle: '5 Châu lục & Bộ dữ liệu NASA Trọng tâm',
-        nasaDesc: 'Mỗi vùng giúp người chơi làm quen một tổ hợp dữ liệu vệ tinh và rủi ro thiên tai thực tế (mô phỏng nông học dựa trên quan trắc NASA):',
-        continents: [
-          ['🌾 Châu Á — ĐBSCL', 'NASA POWER + GPM + SMAP + DEM', 'Lúa + Vịt chạy đồng. Phòng lũ lụt và tránh rửa trôi đạm khi mưa lớn.'],
-          ['🍇 Châu Âu — Andalusia', 'SMAP + ESI / OpenET', 'Lúa mì / Nho + Cừu. Dùng chỉ số bay hơi ESI phát hiện sớm hạn hán ngầm.'],
-          ['🍫 Châu Phi — Tây Phi', 'MODIS LST + POWER + SMAP', 'Cacao tán che + Dê/Bò Zebu. Chống stress nhiệt THI và khô hạn xen kẽ.'],
-          ['🌽 Châu Mỹ — Iowa', 'NDVI (30m vs 375m) + GPM', 'Luân canh Ngô–Đậu tương. So sánh điểm ảnh thô vs chi tiết và chống thoái hóa đất.'],
-          ['🐑 Châu Đại Dương — Nam Úc', 'ESI + MODIS LST + SMAP', 'Lúa mạch + Cừu. Tưới nhỏ giọt, che phủ rơm giữ ẩm chống khô nóng cực đoan.'],
-        ],
-        featTitle: 'Điểm sáng tạo cốt lõi',
-        features: [
-          ['🔍 Biến hạn chế dữ liệu thành Gameplay', 'Dạy trực quan rằng SMAP chỉ đo 5 cm lớp mặt, T2M đo ở độ cao 2 m, dữ liệu vệ tinh có độ trễ 2–3 ngày và ô lưới 50 km mang dải bất định lớn.'],
-          ['♻️ Kinh tế gắn chặt Bảo tồn', 'Doanh thu nhân với Hệ số Bền vững (0.5×–1.5×). Lạm dụng đạm trước mưa lớn gây ô nhiễm dòng chảy sẽ bị phạt nặng thay vì chỉ chạy theo sản lượng.'],
-          ['⏳ Cỗ máy Thời gian Khí hậu', 'Thắng 1 mùa có thể do thời tiết đẹp — Stress-Test 10 năm dùng dữ liệu thật 2015–2024 giúp kiểm chứng chiến thuật trong cả năm El Niño khắc nghiệt.'],
-        ],
-        ctaTitle: 'Sẵn sàng điều hành nông trại bằng dữ liệu NASA?',
-        ctaDesc: 'Nhấn nút bên cạnh để mở giao diện web game trong một tab trình duyệt mới.',
-        ctaBtn: '🎮 Mở Web Game (Tab mới) ↗',
-        footer: 'Nguồn tham chiếu: NASA POWER API, NASA GIBS/Worldview, FAO EcoCrop, OpenStreetMap/Leaflet. Dự án giáo dục độc lập, không sử dụng logo NASA và không được NASA bảo chứng.',
-      },
-      en: {
-        subtitle: 'Sustainable Agriculture Educational Game Powered by NASA Open Data',
-        navPlay: '🎮 Play Game (New Tab) ↗',
-        heroTag: 'NASA Farm Navigators Challenge',
-        heroTitle: 'Bring NASA Satellite Data Down to Every Sustainable Field',
-        heroDesc:
-          'Start from your real coordinates or explore 5 continents: read weather, soil moisture, and satellite imagery to irrigate, fertilize, protect livestock, and dodge data misinterpretation traps.',
-        heroPlay: '🚀 Play Web Game (New Tab) ↗',
-        heroLearn: 'How It Works ↓',
-        heroNote: 'Runs in browser • Real 2015–2024 NASA POWER data • English / Vietnamese',
-        stat1: 'Continent Climate Stations',
-        stat2: 'Real NASA POWER History',
-        stat3: 'Interactive Resolution Lens',
-        stat4: 'Sustainability Reward Multiplier',
-        flowTitle: 'How a Game Session Works',
-        flowCards: [
-          ['1. Pick Site & Scale', 'Use your real location or choose 1 of 5 continents. Contrast a 1 ha smallholder against a 50 ha commercial farm.'],
-          ['2. Climate Passport', 'Inspect 20-year NASA POWER baselines, discover your Climate Twin, and pair circular crops & livestock via FAO EcoCrop.'],
-          ['3. 12-Week Season', 'Explore NASA GIBS layers, slide the Resolution Lens, manage water/nitrogen/THI, and avoid active Data Misinterpretation Traps.'],
-          ['4. 10-Year Stress-Test', 'Earn rewards scaled by sustainability and replay your strategy across 2015–2024 historical NASA records.'],
-        ],
-        nasaTitle: '5 Continents & Focused NASA Datasets',
-        nasaDesc: 'Each region highlights distinct Earth observations and real climate hazards (agronomic simulation grounded in NASA observations):',
-        continents: [
-          ['🌾 Asia — Mekong Delta', 'NASA POWER + GPM + SMAP + DEM', 'Rice + Paddy Ducks. Mitigate monsoon flooding and nitrogen runoff.'],
-          ['🍇 Europe — Andalusia', 'SMAP + ESI / OpenET', 'Wheat / Grapes + Sheep. Spot early flash drought via evaporative stress.'],
-          ['🍫 Africa — West Africa', 'MODIS LST + POWER + SMAP', 'Shade Cacao + Goats/Zebu. Manage livestock THI heat stress and dry spells.'],
-          ['🌽 Americas — Iowa Plains', 'NDVI (30m vs 375m) + GPM', 'Maize–Soybean rotation. Compare 30m vs 375m resolution and prevent soil loss.'],
-          ['🐑 Oceania — South Australia', 'ESI + MODIS LST + SMAP', 'Barley + Sheep. Combine precision drip and mulching against extreme dry heat.'],
-        ],
-        featTitle: 'Core Innovations',
-        features: [
-          ['🔍 Data Limits as Gameplay', 'Teaches that SMAP senses only ~5 cm topsoil, T2M is 2 m air temp, satellite products have latency, and 50 km pixels carry scale uncertainty.'],
-          ['♻️ Conservation-First Economy', 'Revenue is scaled by a 0.5×–1.5× Sustainability Multiplier. Runoff pollution from poorly timed urea lowers your final reward.'],
-          ['⏳ 10-Year Climate Time Machine', 'One lucky wet year is not resilience — replay your exact strategy across 2015–2024 real NASA weather including El Niño extremes.'],
-        ],
-        ctaTitle: 'Ready to navigate your farm with NASA data?',
-        ctaDesc: 'Click the button to launch the interactive web game in a new browser tab.',
-        ctaBtn: '🎮 Open Web Game (New Tab) ↗',
-        footer: 'References: NASA POWER API, NASA GIBS/Worldview, FAO EcoCrop, OpenStreetMap/Leaflet. Independent educational project; no NASA logos used and not endorsed by NASA.',
-      },
-    };
+  <script type="module">
+    import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js';
 
-    let lang = 'vi';
+    let currentLang = localStorage.getItem('farm_with_nasa_lang') || 'en';
+    const langBtn = document.getElementById('home-lang-btn');
+    const langDropdown = document.getElementById('lang-dropdown');
+    const langSearch = document.getElementById('lang-search');
+    const langList = document.getElementById('lang-list');
+
+    function renderLangOptions(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const filtered = COUNTRY_LANGUAGES.filter(
+        (item) =>
+          item.label.toLowerCase().includes(q) ||
+          item.country.toLowerCase().includes(q) ||
+          item.code.toLowerCase().includes(q)
+      );
+      langList.innerHTML = '';
+      filtered.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `lang-option ${item.code === currentLang ? 'active' : ''}`;
+        btn.setAttribute('role', 'option');
+        btn.innerHTML = `<span>${item.flag} <strong>${item.label}</strong></span><span class="muted">${item.country}</span>`;
+        btn.onclick = () => {
+          currentLang = item.code;
+          localStorage.setItem('farm_with_nasa_lang', currentLang);
+          closeDropdown();
+          renderHome();
+        };
+        langList.appendChild(btn);
+      });
+    }
+
+    function openDropdown() {
+      langDropdown.classList.remove('hidden');
+      langBtn.setAttribute('aria-expanded', 'true');
+      langSearch.value = '';
+      renderLangOptions('');
+      setTimeout(() => langSearch.focus(), 20);
+    }
+
+    function closeDropdown() {
+      langDropdown.classList.add('hidden');
+      langBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    langBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (langDropdown.classList.contains('hidden')) openDropdown();
+      else closeDropdown();
+    };
+    langDropdown.onclick = (e) => e.stopPropagation();
+    langSearch.oninput = (e) => renderLangOptions(e.target.value);
+    document.addEventListener('click', closeDropdown);
+
     function renderHome() {
-      const t = HOME_I18N[lang];
-      document.getElementById('home-subtitle').textContent = t.subtitle;
+      const { entry, dict: t } = resolveHomeTranslation(currentLang);
+      document.documentElement.lang = entry.code;
+      document.documentElement.dir = entry.code === 'ar' || entry.code === 'he' || entry.code === 'ur' || entry.code === 'fa' ? 'rtl' : 'ltr';
+      document.title = t.pageTitle;
+      document.getElementById('current-lang-label').textContent = `${entry.flag} ${entry.label}`;
+      langSearch.placeholder = t.searchLangPlaceholder;
+
+      document.getElementById('nav-how-btn').textContent = t.navHow;
       document.getElementById('home-nav-play').textContent = t.navPlay;
+      document.getElementById('project-h1').textContent = t.projectName;
+      document.getElementById('home-subtitle').textContent = t.subtitle;
       document.getElementById('hero-tag').textContent = t.heroTag;
       document.getElementById('hero-title').textContent = t.heroTitle;
       document.getElementById('hero-desc').textContent = t.heroDesc;
       document.getElementById('hero-play-btn').textContent = t.heroPlay;
-      document.getElementById('hero-learn-btn').textContent = t.heroLearn;
       document.getElementById('hero-note').textContent = t.heroNote;
       document.getElementById('stat-1').textContent = t.stat1;
       document.getElementById('stat-2').textContent = t.stat2;
@@ -207,10 +194,7 @@
         .map(([h, b]) => `<div class="card"><h3>${h}</h3><p class="muted">${b}</p></div>`)
         .join('');
     }
-    document.getElementById('home-lang-btn').onclick = () => {
-      lang = lang === 'vi' ? 'en' : 'vi';
-      renderHome();
-    };
+
     renderHome();
   </script>
 </body>

@@ -79,8 +79,9 @@ const I18N = {
   },
 };
 
+const savedLang = typeof localStorage !== 'undefined' ? localStorage.getItem('farm_with_nasa_lang') : null;
 const state = {
-  lang: 'vi',
+  lang: savedLang === 'vi' ? 'vi' : 'en',
   step: 1,
   regions: [],
   profiles: null,
@@ -225,6 +226,7 @@ function selectRegion(reg) {
 function bindEvents() {
   document.getElementById('btn-lang').onclick = () => {
     state.lang = state.lang === 'vi' ? 'en' : 'vi';
+    localStorage.setItem('farm_with_nasa_lang', state.lang);
     renderAll();
   };
   document.querySelectorAll('.step-pill').forEach((btn) => {
@@ -323,6 +325,8 @@ function renderAll() {
   const t = I18N[state.lang];
   document.getElementById('subtitle').textContent = t.subtitle;
   document.getElementById('btn-dict').textContent = t.dictBtn;
+  const homeLink = document.getElementById('btn-home-link');
+  if (homeLink) homeLink.textContent = state.lang === 'vi' ? '← Trang chủ' : '← Home';
   t.steps.forEach((lbl, idx) => (document.getElementById(`pill-${idx + 1}`).textContent = lbl));
   renderStep1();
   renderStep2();
