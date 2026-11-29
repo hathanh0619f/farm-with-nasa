@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Play Game — Farm with NASA</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261130" />
+  <link rel="stylesheet" href="./styles.css?v=20261130d" />
 </head>
 <body class="home-body">
   <!-- Animated Sky Backdrop shared with Homepage -->
@@ -18,6 +18,7 @@
     </div>
     <div class="clouds-layer"><div class="cloud cl-1"></div><div class="cloud cl-2"></div><div class="cloud cl-3"></div></div>
     <div class="stars-layer" id="game-stars"></div>
+    <div class="shooting-stars"><span class="shooting-star s1"></span><span class="shooting-star s2"></span></div>
   </div>
 
   <!-- Top Toolbar -->
@@ -80,51 +81,44 @@
       </div>
     </section>
 
-    <!-- SCREEN B: STATE 1 — 2.5D PANORAMIC FARM VIEW (5x5 FOG OF WAR) -->
+    <!-- SCREEN B: STATE 1 — 2.5D ISOMETRIC CANVAS FARM VIEW (5x5 FOG OF WAR) -->
     <section id="screen-farm" class="hidden">
-      <!-- Top Farm Status Bar -->
-      <div class="card farm-topbar" id="farm-hud"></div>
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="farm-canvas" aria-label="Interactive 5x5 Isometric Farm Canvas"></canvas>
 
-      <div class="farm-layout">
-        <!-- Center: 5x5 Fog-of-War Grid + Water System -->
-        <div class="card">
-          <div class="card-head">
-            <h2 id="grid-title">5×5 Farm Grid (1 → 57 ha · NASADEM Fog of War)</h2>
-            <div class="btn-row">
-              <button id="btn-next-day" class="btn-outline" type="button">▶ Next Day (Space)</button>
-              <button id="btn-smart-skip" class="btn-primary-sm" type="button">⏩ Smart Skip >></button>
-            </div>
-          </div>
-
-          <div id="farm-5x5" class="grid-5x5"></div>
-
-          <!-- Water Tank & Irrigation System -->
-          <div class="water-panel" id="water-panel"></div>
-
-          <!-- Action Dock -->
-          <div class="dock-bar" id="action-dock"></div>
-        </div>
-
-        <!-- Right: Selected Tile Inspector, Species Encyclopedia & Alerts -->
-        <div class="card flex-col-between">
-          <div>
-            <div class="card-head">
-              <h3 id="inspector-title">Tile Inspector</h3>
-              <button id="btn-open-report" class="btn-outline" type="button">📊 Milestone / 10-Yr Test</button>
-            </div>
-            <div id="tile-inspector" class="info-banner"></div>
-
-            <div class="small-label" id="lbl-alerts">Farm &amp; Satellite Notifications</div>
-            <div id="farm-alerts" class="mini-log" style="max-height:175px"></div>
-          </div>
-
-          <div style="margin-top:12px">
-            <button id="btn-open-tablet" class="tablet-fab" type="button">
-              <span>📡 Open NASA Satellite Tablet</span>
-              <span id="tablet-dot" class="alert-dot hidden">!</span>
-            </button>
+        <!-- Floating Top Game HUD -->
+        <div class="canvas-hud-top">
+          <div id="farm-hud" class="hud-pills"></div>
+          <div class="hud-controls">
+            <button id="btn-next-day" class="hud-btn" type="button">▶ +1d</button>
+            <button id="btn-smart-skip" class="hud-btn hud-btn-primary" type="button">⏩ Skip >></button>
+            <button id="btn-open-report" class="hud-btn" type="button">📊 10-Yr</button>
+            <button id="btn-back-setup" class="hud-btn" type="button">🌍</button>
           </div>
         </div>
+
+        <!-- Floating Notification Toast Pill (Top-Right) -->
+        <div class="canvas-alerts-pill">
+          <div id="farm-alerts" class="alerts-compact"></div>
+        </div>
+
+        <!-- Floating Selected Tile & Irrigation Pill (Bottom-Left) -->
+        <div class="canvas-tile-pill">
+          <div id="tile-inspector" class="tile-compact"></div>
+          <div id="water-panel" class="water-compact"></div>
+        </div>
+
+        <!-- Unified Floating Bottom Bar (Action Dock + Tablet Button) -->
+        <div class="canvas-bottom-bar">
+          <div id="action-dock" class="dock-floating"></div>
+          <button id="btn-open-tablet" class="tablet-fab-floating" type="button">
+            <span>📡 NASA Tablet</span>
+            <span id="tablet-dot" class="alert-dot hidden">!</span>
+          </button>
+        </div>
+
+        <!-- Floating Canvas Hover Tooltip -->
+        <div id="canvas-tooltip" class="canvas-tooltip hidden"></div>
       </div>
     </section>
 
@@ -208,6 +202,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="./app.js?v=20261130"></script>
+  <script type="module" src="./app.js?v=20261130d"></script>
 </body>
 </html>
