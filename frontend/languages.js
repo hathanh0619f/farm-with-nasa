@@ -102,7 +102,7 @@ const EN_BASE = {
     ['FAO EcoCrop & Leaflet / OSM', 'https://gaez.fao.org/', 'Crop temperature/rainfall suitability ranges and open interactive web mapping.'],
   ],
 
-  apiTitle: '5. API & Technical Architecture',
+  apiTitle: 'API & Technical Architecture',
   apiDesc: 'The web game runs 100% client-side with live NASA API integration plus pre-fetched 2015–2024 JSON baselines for guaranteed offline/demo reliability:',
   apiItems: [
     ['NASA POWER Climatology & Daily REST API', 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG&longitude=105.78&latitude=10.03&format=JSON', 'Called live when clicking custom coordinates on the world map and cached in browser localStorage.'],
@@ -110,7 +110,7 @@ const EN_BASE = {
     ['Deterministic Parity Core (sim-core.js ↔ engine.py)', './game.html', 'Client-side ES Module simulation validated against Python unit tests (qa/verify_repo.py) and bundled with pre-fetched regions.json fallback.'],
   ],
 
-  devTitle: '6. Developers (Team of 8)',
+  devTitle: '5. Developers (Team of 8)',
   devDesc: 'Development team members (photos, full names, and detailed bios will be updated later):',
   devPlaceholderName: 'Member',
   devPlaceholderBio: 'Photo, full name, and detailed bio will be updated soon.',
@@ -196,7 +196,7 @@ const VI_TEXT = {
     ['FAO EcoCrop & Leaflet / OSM', 'https://gaez.fao.org/', 'Ngưỡng nhiệt độ, lượng mưa phù hợp từng loài cây và bản đồ mở Leaflet/OSM.'],
   ],
 
-  apiTitle: '5. API & Kiến trúc Kỹ thuật',
+  apiTitle: 'API & Kiến trúc Kỹ thuật',
   apiDesc: 'Web game chạy hoàn toàn phía trình duyệt, kết hợp gọi API NASA trực tiếp và bộ dữ liệu JSON thật 2015–2024 tải sẵn:',
   apiItems: [
     ['NASA POWER Climatology & Daily REST API', 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG&longitude=105.78&latitude=10.03&format=JSON', 'Gọi trực tiếp khi người chơi bấm tọa độ tùy chọn trên bản đồ thế giới và lưu đệm vào localStorage.'],
@@ -204,7 +204,7 @@ const VI_TEXT = {
     ['Lõi Mô phỏng Đối chứng (sim-core.js ↔ engine.py)', './game.html', 'Module JS chạy phía trình duyệt, được kiểm tra khớp 100% với engine Python (qa/verify_repo.py) và dự phòng offline qua regions.json.'],
   ],
 
-  devTitle: '6. Nhà phát triển (Đội ngũ 8 thành viên)',
+  devTitle: '5. Nhà phát triển (Đội ngũ 8 thành viên)',
   devDesc: 'Danh sách 8 thành viên phát triển dự án (ảnh chân dung, họ tên và nội dung giới thiệu chi tiết sẽ bổ sung sau):',
   devPlaceholderName: 'Thành viên',
   devPlaceholderBio: 'Ảnh, họ tên và nội dung giới thiệu sẽ bổ sung sau.',
