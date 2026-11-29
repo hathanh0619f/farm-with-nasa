@@ -319,3 +319,68 @@ body {
 .dict-list { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
 .dict-item { padding: 8px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem; }
 .hidden { display: none !important; }
+
+/* Landing Page (index.html) */
+.nav-link { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.home-main { display: flex; flex-direction: column; gap: 22px; padding-bottom: 32px; }
+.hero-card {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--surface) 0%, #0b192f 100%);
+  border: 1px solid var(--border);
+  align-items: center;
+}
+.hero-content h2 { margin: 10px 0 8px; font-size: 1.65rem; line-height: 1.25; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 10px; }
+.btn-hero-play {
+  padding: 11px 18px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--primary-fg);
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
+}
+.btn-hero-play:hover { filter: brightness(1.08); }
+.hero-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat-box {
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.stat-num { font-size: 1.15rem; color: var(--primary); font-weight: 800; }
+
+.home-section { display: flex; flex-direction: column; gap: 10px; }
+.sec-title { margin: 0; font-size: 1.15rem; }
+.four-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.five-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.three-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ds-tag { display: inline-block; margin: 6px 0; color: var(--primary); }
+
+.cta-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+}
+.cta-banner h3 { margin: 0 0 4px; }
+.cta-banner p { margin: 0; font-size: 0.85rem; }
+.home-footer { text-align: center; font-size: 0.75rem; padding-top: 8px; border-top: 1px solid var(--border); }
+
+@media (max-width: 1024px) {
+  .hero-card, .four-grid, .five-grid, .three-grid { grid-template-columns: 1fr; }
+  .cta-banner { flex-direction: column; align-items: flex-start; }
+}

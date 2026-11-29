@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TerraPulse: Farm Navigators — NASA Space Apps</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <title>TerraPulse: Farm Navigators — Trang chủ</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -13,183 +12,206 @@
       <span class="badge">NASA SPACE APPS</span>
       <div>
         <h1>TerraPulse: Farm Navigators</h1>
-        <p id="subtitle" class="muted"></p>
+        <p id="home-subtitle" class="muted"></p>
       </div>
     </div>
     <div class="topbar-actions">
-      <button id="btn-dict" class="btn-outline" type="button"></button>
-      <button id="btn-lang" class="btn-outline" type="button">EN / VI</button>
+      <button id="home-lang-btn" class="btn-outline" type="button">EN / VI</button>
+      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="home-nav-play" class="btn-primary-sm nav-link"></a>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Step Progress -->
-    <nav class="stepper" aria-label="Game Steps">
-      <button class="step-pill active" data-step="1" id="pill-1"></button>
-      <button class="step-pill" data-step="2" id="pill-2"></button>
-      <button class="step-pill" data-step="3" id="pill-3"></button>
-      <button class="step-pill" data-step="4" id="pill-4"></button>
-    </nav>
-
-    <!-- STEP 1: LOCATION & SCALE -->
-    <section id="step-1" class="panel-grid">
-      <div class="card col-7">
-        <div class="card-head">
-          <h2 id="s1-map-title"></h2>
-          <button id="btn-geolocate" class="btn-outline" type="button"></button>
+  <main class="container home-main">
+    <!-- Hero -->
+    <section class="hero-card">
+      <div class="hero-content">
+        <span class="tag" id="hero-tag"></span>
+        <h2 id="hero-title"></h2>
+        <p id="hero-desc" class="muted"></p>
+        <div class="hero-actions">
+          <a href="./game.html" target="_blank" rel="noopener noreferrer" id="hero-play-btn" class="btn-hero-play nav-link"></a>
+          <a href="#how-it-works" id="hero-learn-btn" class="btn-outline nav-link"></a>
         </div>
-        <div id="setup-map" class="map-box"></div>
-        <div class="station-grid" id="station-buttons"></div>
-        <div id="selected-region-info" class="info-banner"></div>
+        <p id="hero-note" class="muted small-note"></p>
       </div>
-
-      <div class="card col-5 flex-col-between">
-        <div>
-          <h2 id="s1-scale-title"></h2>
-          <p id="s1-scale-desc" class="muted"></p>
-          <div class="scale-cards">
-            <button type="button" class="scale-card active" id="scale-smallholder" data-scale="smallholder"></button>
-            <button type="button" class="scale-card" id="scale-commercial" data-scale="commercial"></button>
-          </div>
-          <div class="field-row">
-            <label for="year-select" id="lbl-year"></label>
-            <select id="year-select"></select>
-          </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <strong class="stat-num">5</strong>
+          <span id="stat-1"></span>
         </div>
-        <button id="btn-to-step2" class="btn-primary" type="button"></button>
-      </div>
-    </section>
-
-    <!-- STEP 2: CLIMATE PASSPORT & CROP/LIVESTOCK SELECTION -->
-    <section id="step-2" class="panel-grid hidden">
-      <div class="card col-5">
-        <div class="card-head">
-          <h2 id="s2-passport-title"></h2>
-          <span id="s2-region-tag" class="tag"></span>
+        <div class="stat-box">
+          <strong class="stat-num">2015–2024</strong>
+          <span id="stat-2"></span>
         </div>
-        <div class="kpi-grid" id="passport-kpis"></div>
-        <div class="chart-wrap">
-          <div class="small-label" id="lbl-monthly-rain"></div>
-          <div id="monthly-rain-bars" class="bar-chart"></div>
+        <div class="stat-box">
+          <strong class="stat-num">50km → 30m</strong>
+          <span id="stat-3"></span>
         </div>
-        <div id="climate-twin-box" class="info-banner"></div>
-      </div>
-
-      <div class="card col-7 flex-col-between">
-        <div>
-          <h2 id="s2-select-title"></h2>
-          <p id="s2-select-desc" class="muted"></p>
-          <div class="small-label" id="lbl-crops"></div>
-          <div id="crop-options" class="choice-grid"></div>
-          <div class="small-label" id="lbl-livestock"></div>
-          <div id="livestock-options" class="choice-grid"></div>
-          <div class="small-label" id="lbl-upgrades"></div>
-          <div id="upgrade-options" class="upgrade-row"></div>
-        </div>
-        <div class="btn-row">
-          <button id="btn-back-1" class="btn-outline" type="button"></button>
-          <button id="btn-to-step3" class="btn-primary" type="button"></button>
+        <div class="stat-box">
+          <strong class="stat-num">0.5× – 1.5×</strong>
+          <span id="stat-4"></span>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: MAIN SPLIT-VIEW GAMEPLAY -->
-    <section id="step-3" class="hidden">
-      <div class="hud-bar" id="hud-bar"></div>
-      <div class="play-grid">
-        <!-- Left: Satellite GIBS + Resolution Lens -->
-        <div class="card">
-          <div class="card-head">
-            <h3 id="s3-sat-title"></h3>
-            <span class="tag" id="tag-latency"></span>
-          </div>
-          <div class="layer-tabs">
-            <button type="button" class="layer-btn active" data-layer="ndvi">NDVI</button>
-            <button type="button" class="layer-btn" data-layer="gpm">GPM Rain</button>
-            <button type="button" class="layer-btn" data-layer="smap">SMAP 5cm</button>
-          </div>
-          <div id="play-map" class="map-box-sm"></div>
-          <div class="lens-box">
-            <div class="lens-head">
-              <span id="lbl-lens"></span>
-              <strong id="lens-value">50 km (NASA POWER)</strong>
-            </div>
-            <input type="range" id="lens-slider" min="1" max="3" value="1" />
-            <div class="lens-ticks"><span>50 km</span><span>375 m</span><span>30 m</span></div>
-          </div>
-          <div id="uncertainty-banner" class="info-banner"></div>
-        </div>
-
-        <!-- Center: Interactive 2.5D Farm Grid -->
-        <div class="card flex-col-between">
-          <div>
-            <div class="card-head">
-              <h3 id="s3-farm-title"></h3>
-              <span class="tag" id="farm-weather-tag"></span>
-            </div>
-            <div id="farm-grid" class="farm-grid"></div>
-            <div id="farm-status-list" class="status-list"></div>
-          </div>
-          <div id="season-log" class="mini-log"></div>
-        </div>
-
-        <!-- Right: Telemetry, Decisions & Data Traps -->
-        <div class="card flex-col-between">
-          <div>
-            <h3 id="s3-dec-title"></h3>
-            <div id="telemetry-box" class="info-banner"></div>
-            <div class="action-grid" id="action-buttons"></div>
-            <div id="trap-box" class="trap-banner hidden"></div>
-          </div>
-          <div class="btn-row">
-            <button id="btn-next-week" class="btn-primary" type="button"></button>
-            <button id="btn-finish-now" class="btn-outline" type="button"></button>
-          </div>
-        </div>
-      </div>
+    <!-- How it works (4 steps) -->
+    <section id="how-it-works" class="home-section">
+      <h2 id="sec-flow-title" class="sec-title"></h2>
+      <div class="four-grid" id="flow-cards"></div>
     </section>
 
-    <!-- STEP 4: END OF SEASON & 10-YEAR STRESS TEST -->
-    <section id="step-4" class="panel-grid hidden">
-      <div class="card col-6">
-        <div class="card-head">
-          <h2 id="s4-report-title"></h2>
-          <span id="s4-badge" class="tag"></span>
-        </div>
-        <div id="s4-summary" class="summary-box"></div>
-        <div id="s4-lessons" class="lessons-box"></div>
-      </div>
-
-      <div class="card col-6 flex-col-between">
-        <div>
-          <div class="card-head">
-            <h2 id="s4-stress-title"></h2>
-            <button id="btn-run-stress" class="btn-primary-sm" type="button"></button>
-          </div>
-          <p id="s4-stress-desc" class="muted"></p>
-          <div id="stress-grid" class="stress-grid"></div>
-          <div id="stress-summary" class="info-banner"></div>
-        </div>
-        <div class="btn-row">
-          <button id="btn-replay" class="btn-outline" type="button"></button>
-          <span class="muted small-note" id="s4-disclaimer"></span>
-        </div>
-      </div>
+    <!-- 5 Continents & NASA Data -->
+    <section class="home-section">
+      <h2 id="sec-nasa-title" class="sec-title"></h2>
+      <p id="sec-nasa-desc" class="muted"></p>
+      <div class="five-grid" id="continent-cards"></div>
     </section>
+
+    <!-- Key Innovations -->
+    <section class="home-section">
+      <h2 id="sec-feat-title" class="sec-title"></h2>
+      <div class="three-grid" id="feature-cards"></div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="cta-banner">
+      <div>
+        <h3 id="cta-title"></h3>
+        <p id="cta-desc" class="muted"></p>
+      </div>
+      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="cta-play-btn" class="btn-hero-play nav-link"></a>
+    </section>
+
+    <footer class="home-footer muted">
+      <span id="footer-credits"></span>
+    </footer>
   </main>
 
-  <!-- Scientific Dictionary Modal -->
-  <div id="dict-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="card-head">
-        <h2 id="dict-title"></h2>
-        <button id="btn-close-dict" class="btn-outline" type="button">✕</button>
-      </div>
-      <div id="dict-content" class="dict-list"></div>
-    </div>
-  </div>
+  <script>
+    const HOME_I18N = {
+      vi: {
+        subtitle: 'Trò chơi Giáo dục Nông nghiệp Bền vững dùng Dữ liệu Mở NASA',
+        navPlay: '🎮 Vào Game (Tab mới) ↗',
+        heroTag: 'Thử thách NASA Farm Navigators',
+        heroTitle: 'Đưa dữ liệu vệ tinh NASA xuống từng thửa ruộng bền vững',
+        heroDesc:
+          'Từ mảnh đất tại vị trí thật của bạn đến 5 châu lục: học cách đọc dữ liệu thời tiết, độ ẩm đất và ảnh vệ tinh NASA để tưới tiêu, bón phân, bảo vệ vật nuôi và vượt qua bẫy sai số dữ liệu.',
+        heroPlay: '🚀 Chơi Game Ngay (Mở tab mới) ↗',
+        heroLearn: 'Tìm hiểu cách chơi ↓',
+        heroNote: 'Chạy trực tiếp trên trình duyệt • Dữ liệu NASA POWER 2015–2024 • Song ngữ Việt / Anh',
+        stat1: 'Trạm khí hậu 5 Châu lục',
+        stat2: 'Dữ liệu NASA POWER thật',
+        stat3: 'Ống kính Độ phân giải',
+        stat4: 'Hệ số Thưởng Bền vững',
+        flowTitle: '1 ván chơi diễn ra như thế nào?',
+        flowCards: [
+          ['1. Chọn vùng & Quy mô', 'Định vị vị trí thật hoặc chọn 1 trong 5 châu lục. Trải nghiệm sự khác biệt giữa Nông hộ nhỏ (1 ha) và Trang trại lớn (50 ha).'],
+          ['2. Hộ chiếu Khí hậu', 'Xem biểu đồ mưa, nhiệt độ 20 năm từ NASA POWER, tìm Cặp song sinh khí hậu và chọn cây trồng + vật nuôi tuần hoàn theo FAO EcoCrop.'],
+          ['3. Canh tác 12 tuần', 'Quan sát bản đồ NASA GIBS, kéo Ống kính độ phân giải, ra quyết định tưới/xả/bón phân và tránh các Bẫy giải đọc dữ liệu vệ tinh.'],
+          ['4. Stress-Test 10 năm', 'Nhận thưởng nhân theo Hệ số Bền vững và chạy lại chiến thuật qua 10 năm lịch sử NASA (2015–2024) để kiểm tra sức chống chịu.'],
+        ],
+        nasaTitle: '5 Châu lục & Bộ dữ liệu NASA Trọng tâm',
+        nasaDesc: 'Mỗi vùng giúp người chơi làm quen một tổ hợp dữ liệu vệ tinh và rủi ro thiên tai thực tế (mô phỏng nông học dựa trên quan trắc NASA):',
+        continents: [
+          ['🌾 Châu Á — ĐBSCL', 'NASA POWER + GPM + SMAP + DEM', 'Lúa + Vịt chạy đồng. Phòng lũ lụt và tránh rửa trôi đạm khi mưa lớn.'],
+          ['🍇 Châu Âu — Andalusia', 'SMAP + ESI / OpenET', 'Lúa mì / Nho + Cừu. Dùng chỉ số bay hơi ESI phát hiện sớm hạn hán ngầm.'],
+          ['🍫 Châu Phi — Tây Phi', 'MODIS LST + POWER + SMAP', 'Cacao tán che + Dê/Bò Zebu. Chống stress nhiệt THI và khô hạn xen kẽ.'],
+          ['🌽 Châu Mỹ — Iowa', 'NDVI (30m vs 375m) + GPM', 'Luân canh Ngô–Đậu tương. So sánh điểm ảnh thô vs chi tiết và chống thoái hóa đất.'],
+          ['🐑 Châu Đại Dương — Nam Úc', 'ESI + MODIS LST + SMAP', 'Lúa mạch + Cừu. Tưới nhỏ giọt, che phủ rơm giữ ẩm chống khô nóng cực đoan.'],
+        ],
+        featTitle: 'Điểm sáng tạo cốt lõi',
+        features: [
+          ['🔍 Biến hạn chế dữ liệu thành Gameplay', 'Dạy trực quan rằng SMAP chỉ đo 5 cm lớp mặt, T2M đo ở độ cao 2 m, dữ liệu vệ tinh có độ trễ 2–3 ngày và ô lưới 50 km mang dải bất định lớn.'],
+          ['♻️ Kinh tế gắn chặt Bảo tồn', 'Doanh thu nhân với Hệ số Bền vững (0.5×–1.5×). Lạm dụng đạm trước mưa lớn gây ô nhiễm dòng chảy sẽ bị phạt nặng thay vì chỉ chạy theo sản lượng.'],
+          ['⏳ Cỗ máy Thời gian Khí hậu', 'Thắng 1 mùa có thể do thời tiết đẹp — Stress-Test 10 năm dùng dữ liệu thật 2015–2024 giúp kiểm chứng chiến thuật trong cả năm El Niño khắc nghiệt.'],
+        ],
+        ctaTitle: 'Sẵn sàng điều hành nông trại bằng dữ liệu NASA?',
+        ctaDesc: 'Nhấn nút bên cạnh để mở giao diện web game trong một tab trình duyệt mới.',
+        ctaBtn: '🎮 Mở Web Game (Tab mới) ↗',
+        footer: 'Nguồn tham chiếu: NASA POWER API, NASA GIBS/Worldview, FAO EcoCrop, OpenStreetMap/Leaflet. Dự án giáo dục độc lập, không sử dụng logo NASA và không được NASA bảo chứng.',
+      },
+      en: {
+        subtitle: 'Sustainable Agriculture Educational Game Powered by NASA Open Data',
+        navPlay: '🎮 Play Game (New Tab) ↗',
+        heroTag: 'NASA Farm Navigators Challenge',
+        heroTitle: 'Bring NASA Satellite Data Down to Every Sustainable Field',
+        heroDesc:
+          'Start from your real coordinates or explore 5 continents: read weather, soil moisture, and satellite imagery to irrigate, fertilize, protect livestock, and dodge data misinterpretation traps.',
+        heroPlay: '🚀 Play Web Game (New Tab) ↗',
+        heroLearn: 'How It Works ↓',
+        heroNote: 'Runs in browser • Real 2015–2024 NASA POWER data • English / Vietnamese',
+        stat1: 'Continent Climate Stations',
+        stat2: 'Real NASA POWER History',
+        stat3: 'Interactive Resolution Lens',
+        stat4: 'Sustainability Reward Multiplier',
+        flowTitle: 'How a Game Session Works',
+        flowCards: [
+          ['1. Pick Site & Scale', 'Use your real location or choose 1 of 5 continents. Contrast a 1 ha smallholder against a 50 ha commercial farm.'],
+          ['2. Climate Passport', 'Inspect 20-year NASA POWER baselines, discover your Climate Twin, and pair circular crops & livestock via FAO EcoCrop.'],
+          ['3. 12-Week Season', 'Explore NASA GIBS layers, slide the Resolution Lens, manage water/nitrogen/THI, and avoid active Data Misinterpretation Traps.'],
+          ['4. 10-Year Stress-Test', 'Earn rewards scaled by sustainability and replay your strategy across 2015–2024 historical NASA records.'],
+        ],
+        nasaTitle: '5 Continents & Focused NASA Datasets',
+        nasaDesc: 'Each region highlights distinct Earth observations and real climate hazards (agronomic simulation grounded in NASA observations):',
+        continents: [
+          ['🌾 Asia — Mekong Delta', 'NASA POWER + GPM + SMAP + DEM', 'Rice + Paddy Ducks. Mitigate monsoon flooding and nitrogen runoff.'],
+          ['🍇 Europe — Andalusia', 'SMAP + ESI / OpenET', 'Wheat / Grapes + Sheep. Spot early flash drought via evaporative stress.'],
+          ['🍫 Africa — West Africa', 'MODIS LST + POWER + SMAP', 'Shade Cacao + Goats/Zebu. Manage livestock THI heat stress and dry spells.'],
+          ['🌽 Americas — Iowa Plains', 'NDVI (30m vs 375m) + GPM', 'Maize–Soybean rotation. Compare 30m vs 375m resolution and prevent soil loss.'],
+          ['🐑 Oceania — South Australia', 'ESI + MODIS LST + SMAP', 'Barley + Sheep. Combine precision drip and mulching against extreme dry heat.'],
+        ],
+        featTitle: 'Core Innovations',
+        features: [
+          ['🔍 Data Limits as Gameplay', 'Teaches that SMAP senses only ~5 cm topsoil, T2M is 2 m air temp, satellite products have latency, and 50 km pixels carry scale uncertainty.'],
+          ['♻️ Conservation-First Economy', 'Revenue is scaled by a 0.5×–1.5× Sustainability Multiplier. Runoff pollution from poorly timed urea lowers your final reward.'],
+          ['⏳ 10-Year Climate Time Machine', 'One lucky wet year is not resilience — replay your exact strategy across 2015–2024 real NASA weather including El Niño extremes.'],
+        ],
+        ctaTitle: 'Ready to navigate your farm with NASA data?',
+        ctaDesc: 'Click the button to launch the interactive web game in a new browser tab.',
+        ctaBtn: '🎮 Open Web Game (New Tab) ↗',
+        footer: 'References: NASA POWER API, NASA GIBS/Worldview, FAO EcoCrop, OpenStreetMap/Leaflet. Independent educational project; no NASA logos used and not endorsed by NASA.',
+      },
+    };
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="./app.js"></script>
+    let lang = 'vi';
+    function renderHome() {
+      const t = HOME_I18N[lang];
+      document.getElementById('home-subtitle').textContent = t.subtitle;
+      document.getElementById('home-nav-play').textContent = t.navPlay;
+      document.getElementById('hero-tag').textContent = t.heroTag;
+      document.getElementById('hero-title').textContent = t.heroTitle;
+      document.getElementById('hero-desc').textContent = t.heroDesc;
+      document.getElementById('hero-play-btn').textContent = t.heroPlay;
+      document.getElementById('hero-learn-btn').textContent = t.heroLearn;
+      document.getElementById('hero-note').textContent = t.heroNote;
+      document.getElementById('stat-1').textContent = t.stat1;
+      document.getElementById('stat-2').textContent = t.stat2;
+      document.getElementById('stat-3').textContent = t.stat3;
+      document.getElementById('stat-4').textContent = t.stat4;
+      document.getElementById('sec-flow-title').textContent = t.flowTitle;
+      document.getElementById('sec-nasa-title').textContent = t.nasaTitle;
+      document.getElementById('sec-nasa-desc').textContent = t.nasaDesc;
+      document.getElementById('sec-feat-title').textContent = t.featTitle;
+      document.getElementById('cta-title').textContent = t.ctaTitle;
+      document.getElementById('cta-desc').textContent = t.ctaDesc;
+      document.getElementById('cta-play-btn').textContent = t.ctaBtn;
+      document.getElementById('footer-credits').textContent = t.footer;
+
+      document.getElementById('flow-cards').innerHTML = t.flowCards
+        .map(([h, b]) => `<div class="card"><h3>${h}</h3><p class="muted">${b}</p></div>`)
+        .join('');
+      document.getElementById('continent-cards').innerHTML = t.continents
+        .map(([h, ds, b]) => `<div class="card"><h3>${h}</h3><div class="tag ds-tag">${ds}</div><p class="muted">${b}</p></div>`)
+        .join('');
+      document.getElementById('feature-cards').innerHTML = t.features
+        .map(([h, b]) => `<div class="card"><h3>${h}</h3><p class="muted">${b}</p></div>`)
+        .join('');
+    }
+    document.getElementById('home-lang-btn').onclick = () => {
+      lang = lang === 'vi' ? 'en' : 'vi';
+      renderHome();
+    };
+    renderHome();
+  </script>
 </body>
 </html>
