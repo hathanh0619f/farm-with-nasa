@@ -1,6 +1,8 @@
 /**
- * TerraPulse: Farm Navigators — Client-Side Deterministic Simulation Core
- * Mirrors farm-nav/farmnav Python modules so the web game runs 100% client-side on GitHub Pages.
+ * Farm with NASA — Deterministic Simulation Core
+ * Supports BOTH:
+ *  1) Daily 2016-2025 5x5 Fog-of-War farm gameplay + Ground-Truthing + Smart Skip + 2006-2015 Stress-Test
+ *  2) Weekly cross-parity helpers aligned with farm-nav/farmnav Python suite
  */
 
 export function resolutionMetersForLevel(level) {
@@ -19,6 +21,265 @@ export function computeTHI(tempC, rhPct) {
   return Number(((1.8 * tempC + 32) - (0.55 - 0.0055 * rhPct) * (1.8 * tempC - 26)).toFixed(1));
 }
 
+export function classifyClimateGroup(tMinC, tMaxC, rainAnnualMm) {
+  if (tMaxC < 10 || rainAnnualMm < 150) {
+    return { group: 0, en: 'Step 0 · Unsuitable for Farming', vi: 'Bước 0 · Không canh tác được' };
+  }
+  if (tMinC >= 18) {
+    if (rainAnnualMm >= 1500) {
+      return { group: 1, en: 'Group 1 · Tropical Wet', vi: 'Nhóm 1 · Nhiệt đới ẩm' };
+    }
+    return { group: 2, en: 'Group 2 · Savanna & Hot Semi-Arid', vi: 'Nhóm 2 · Xavan & Nóng bán khô' };
+  }
+  if (rainAnnualMm < 500) {
+    return { group: 3, en: 'Group 3 · Temperate & Subtropical Dryland', vi: 'Nhóm 3 · Khô hạn ôn hòa & Cận nhiệt khô' };
+  }
+  if (tMinC >= 0) {
+    return { group: 4, en: 'Group 4 · Temperate & Mediterranean', vi: 'Nhóm 4 · Ôn đới & Địa Trung Hải' };
+  }
+  return { group: 5, en: 'Group 5 · Cold Continental & Highland', vi: 'Nhóm 5 · Lục địa lạnh & Núi cao' };
+}
+
+// 5x5 ring spiral numbering: center (2,2)=1, ring1=2..9 (1ha each), ring2=10..25 (3ha each) => 57ha total
+export const SPIRAL_POSITIONS = [
+  [2, 2],
+  [2, 3], [3, 3], [3, 2], [3, 1], [2, 1], [1, 1], [1, 2], [1, 3],
+  [0, 3], [0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [4, 3], [4, 2],
+  [4, 1], [4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [0, 1], [0, 2],
+];
+
+export function tileAreaHa(tileNum) {
+  return tileNum <= 9 ? 1 : 3;
+}
+
+export function tileUnlockCost(tileNum) {
+  if (tileNum === 1) return 0;
+  if (tileNum <= 9) return 400 + 50 * (tileNum - 2);
+  return 1200 + 150 * (tileNum - 10);
+}
+
+export function createInitialGrid(station) {
+  const baseElev = station.elevation_m || 10;
+  const baseSlope = station.slope_deg || 1.2;
+  const grid = new Array(25);
+  SPIRAL_POSITIONS.forEach(([r, c], idx) => {
+    const tileNum = idx + 1;
+    // Deterministic local micro-topography seeded around station NASADEM baseline
+    const elevOffset = Number((((((r * 7 + c * 13) % 9) - 4) * 0.45)).toFixed(1));
+    const slope = Number(Math.max(0.2, baseSlope + (((r + c * 3) % 5) - 1) * 0.45).toFixed(1));
+    grid[r * 5 + c] = {
+      row: r,
+      col: c,
+      tileNum,
+      areaHa: tileAreaHa(tileNum),
+      unlockCost: tileUnlockCost(tileNum),
+      unlocked: tileNum === 1,
+      scanned: tileNum === 1,
+      elevationM: Number((baseElev + elevOffset).toFixed(1)),
+      slopeDeg: slope,
+      cropId: null,
+      flowerId: null,
+      livestockId: null,
+      gdd: 0,
+      stage: 'empty', // empty | fallow | sprouting | vegetative | flowering | ripe
+      moisture: 58,
+      som: 82, // Soil Organic Matter (0..100)
+      yieldHealth: 1.0,
+      livestockHealth: 1.0,
+      hasDrip: false,
+      hasLevee: false,
+      hasMulch: false,
+      hasBarnCooler: false,
+      ureaDaysSince: [], // array of { amount, daysAgo }
+      groundTruthDaysLeft: tileNum === 1 ? 4 : 0,
+      pestWarning: false,
+      fallowDays: 0,
+    };
+  });
+  return grid;
+}
+
+export function isAdjacentToUnlocked(grid, targetIdx) {
+  const t = grid[targetIdx];
+  if (!t || t.unlocked) return false;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  return dirs.some(([dr, dc]) => {
+    const nr = t.row + dr;
+    const nc = t.col + dc;
+    if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5) return false;
+    return grid[nr * 5 + nc].unlocked;
+  });
+}
+
+export function simulatedForecast(dailyRows, dayIdx) {
+  const noiseFactors = [0, 0.08, -0.14, 0.21, -0.24, 0.32];
+  const horizon = [];
+  for (let d = 1; d <= 5; d++) {
+    const row = dailyRows[Math.min(dayIdx + d, dailyRows.length - 1)];
+    const rainRaw = row[4];
+    const noisyRain = Math.max(0, Number((rainRaw * (1 + noiseFactors[d])).toFixed(1)));
+    const errPct = d === 1 ? 10 : d === 2 ? 18 : d === 3 ? 25 : d === 4 ? 32 : 40;
+    horizon.push({ dayPlus: d, date: row[0], t2m: row[1], rainMm: noisyRain, errPct });
+  }
+  return horizon;
+}
+
+export function computeFarmSustainability(farmState) {
+  const unlocked = farmState.grid.filter((t) => t.unlocked);
+  const avgSom = unlocked.reduce((acc, t) => acc + t.som, 0) / Math.max(1, unlocked.length);
+  const waterScore = Math.max(0, Math.min(100, farmState.waterScore));
+  const soilScore = Math.max(0, Math.min(100, avgSom));
+  const envScore = Math.max(0, Math.min(100, farmState.envScore));
+  const mult = Number(Math.max(0.5, Math.min(1.5, 0.5 + (0.35 * waterScore + 0.35 * soilScore + 0.3 * envScore) / 100)).toFixed(2));
+  return { waterScore: Math.round(waterScore), soilScore: Math.round(soilScore), envScore: Math.round(envScore), mult };
+}
+
+export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRows, dayIdx) {
+  // dayTuple: [YYYYMMDD, t2m, tmax, tmin, rain_mm, rh_pct, gwettop, gwetroot]
+  const [dateStr, t2m, tmax, tmin, rainMm, rhPct, gwettop, gwetroot] = dayTuple;
+  const thi = computeTHI(t2m, rhPct);
+  const cropsMap = Object.fromEntries(profiles.crops.map((c) => [c.id, c]));
+  const flowersMap = Object.fromEntries(profiles.flowers.map((f) => [f.id, f]));
+  const liveMap = Object.fromEntries(profiles.livestock.map((l) => [l.id, l]));
+
+  const next = {
+    ...farmState,
+    dayIdx: dayIdx + 1,
+    dateStr,
+    lastObs: { dateStr, t2m, tmax, tmin, rainMm, rhPct, gwettop, gwetroot, thi },
+    alerts: [],
+  };
+
+  // Water tank refill from rain
+  const irrigBonus = farmState.irrigLevel === 1 ? 0.5 : farmState.irrigLevel === 2 ? 0.85 : 1.0;
+  next.waterTankPct = Math.min(100, Number((next.waterTankPct + rainMm * 0.45 * irrigBonus).toFixed(1)));
+
+  let totalDailyIncome = 0;
+
+  next.grid = farmState.grid.map((tile) => {
+    if (!tile.unlocked) return tile;
+    const t = { ...tile, ureaDaysSince: tile.ureaDaysSince.map((u) => ({ ...u, daysAgo: u.daysAgo + 1 })).filter((u) => u.daysAgo <= 3) };
+    if (t.groundTruthDaysLeft > 0) t.groundTruthDaysLeft--;
+
+    // Daily water balance
+    let evap = Math.max(1.2, (t2m - 8) * 0.14 + (100 - rhPct) * 0.04);
+    if (t.hasMulch) evap *= 0.78;
+    const slopeRunoff = rainMm * Math.min(0.35, t.slopeDeg * 0.04) * (t.hasLevee ? 0.35 : 1);
+    const effRain = Math.max(0, rainMm - slopeRunoff);
+    t.moisture = Math.max(12, Math.min(98, Number((0.88 * (t.moisture + (effRain - evap) * 0.55) + 0.12 * (gwetroot * 100)).toFixed(1))));
+
+    // Nitrogen leaching check over 3-day window after urea application (>40mm rain)
+    if (t.ureaDaysSince.length > 0 && rainMm > 20) {
+      const recentRain3d = [0, -1, -2].reduce((s, off) => s + (dailyRows[Math.max(0, dayIdx + off)]?.[4] || 0), 0);
+      if (recentRain3d > 40) {
+        const ureaSum = t.ureaDaysSince.reduce((s, u) => s + u.amount, 0);
+        const slopeFactor = 1 + t.slopeDeg * 0.12;
+        const bioBuffer = t.flowerId === 'pollinator_belt' ? 0.65 : t.hasLevee ? 0.6 : 1;
+        const penalty = Number(((ureaSum / 10) * 1.4 * slopeFactor * bioBuffer).toFixed(1));
+        next.envScore = Math.max(10, next.envScore - penalty);
+        if (farmState.totalUnlockedHa >= 39) {
+          next.coins = Math.max(0, Math.round(next.coins - penalty * 8));
+        }
+        t.ureaDaysSince = [];
+        next.alerts.push({ type: 'leaching', tileNum: t.tileNum, text: `Tile #${t.tileNum}: Urea leached by heavy rain (-${penalty} Env)` });
+      }
+    }
+
+    // Crop progression
+    if (t.cropId && t.stage !== 'ripe') {
+      const crop = cropsMap[t.cropId];
+      const gddToday = Math.max(0, (tmax + tmin) / 2 - crop.gdd_base_c);
+      t.gdd = Number((t.gdd + gddToday).toFixed(1));
+      const progress = t.gdd / crop.gdd_maturity;
+
+      const prevStage = t.stage;
+      if (progress < 0.2) t.stage = 'sprouting';
+      else if (progress < 0.55) t.stage = 'vegetative';
+      else if (progress < 0.85) t.stage = 'flowering';
+      else if (progress < 1.0) t.stage = 'vegetative';
+      else t.stage = 'ripe';
+
+      if (prevStage !== 'flowering' && t.stage === 'flowering') {
+        next.alerts.push({ type: 'flowering', tileNum: t.tileNum, text: `Tile #${t.tileNum} (${crop.icon}) entered flowering!` });
+      }
+      if (prevStage !== 'ripe' && t.stage === 'ripe') {
+        next.alerts.push({ type: 'ripe', tileNum: t.tileNum, text: `Tile #${t.tileNum} (${crop.icon}) is ready to harvest!` });
+      }
+
+      // Drought stress (3x heavier during flowering!)
+      if (t.moisture < 35) {
+        const mult = t.stage === 'flowering' ? 3.0 : 1.0;
+        const loss = (35 - t.moisture) * 0.0012 * mult;
+        t.yieldHealth = Math.max(0.25, t.yieldHealth - loss);
+        if (t.stage === 'flowering') {
+          next.waterScore = Math.max(10, next.waterScore - 2);
+          next.alerts.push({ type: 'drought', tileNum: t.tileNum, text: `Tile #${t.tileNum} needs water during flowering!` });
+        }
+      } else if (t.moisture > 86 && !crop.flood_tolerant) {
+        const floodPenalty = t.hasLevee ? 0.004 : 0.012;
+        t.yieldHealth = Math.max(0.25, t.yieldHealth - floodPenalty);
+      }
+
+      // Auto-drip irrigation if upgraded to level 3 and tank has water
+      if (t.hasDrip && t.moisture < 45 && next.waterTankPct >= 8) {
+        t.moisture = Math.min(70, t.moisture + 14);
+        next.waterTankPct = Math.max(0, Number((next.waterTankPct - 4).toFixed(1)));
+        next.waterScore = Math.min(100, next.waterScore + 0.6);
+      }
+    } else if (!t.cropId && !t.livestockId) {
+      // Bare fallow erosion if left unplanted & unmulched in heavy rain
+      t.fallowDays++;
+      if (!t.hasMulch && !t.flowerId && rainMm > 25) {
+        t.som = Math.max(20, Number((t.som - 1.5).toFixed(1)));
+      }
+    }
+
+    // Livestock continuous daily operation
+    if (t.livestockId) {
+      const lv = liveMap[t.livestockId];
+      let outputFactor = 1.0;
+      if (thi >= 80) {
+        if (t.hasBarnCooler && next.waterTankPct >= 4) {
+          next.waterTankPct = Math.max(0, Number((next.waterTankPct - 2.5).toFixed(1)));
+          outputFactor = 0.92;
+        } else {
+          outputFactor = 0.7;
+          t.livestockHealth = Math.max(0.4, t.livestockHealth - 0.015);
+          next.alerts.push({ type: 'thi', tileNum: t.tileNum, text: `Tile #${t.tileNum}: Severe THI=${thi} stress!` });
+        }
+      } else if (thi >= 72) {
+        outputFactor = t.hasBarnCooler ? 0.98 : 0.9;
+      }
+      totalDailyIncome += Math.round(lv.daily_income_coins * outputFactor * t.areaHa * 0.6);
+      t.som = Math.min(100, Number((t.som + 0.06 * lv.organic_manure_bonus).toFixed(2)));
+    }
+
+    // Flower subtle SOM support
+    if (t.flowerId) {
+      const fl = flowersMap[t.flowerId];
+      t.som = Math.min(100, Number((t.som + fl.som_bonus * 0.02).toFixed(2)));
+    }
+
+    return t;
+  });
+
+  next.coins += totalDailyIncome;
+  next.totalUnlockedHa = next.grid.filter((t) => t.unlocked).reduce((s, t) => s + t.areaHa, 0);
+
+  // Check forecast trap for next 2 days
+  const fc = simulatedForecast(dailyRows, next.dayIdx);
+  if (fc[1] && fc[1].rainMm >= 45) {
+    next.alerts.push({ type: 'forecast_rain', text: `Satellite Tablet: Forecast shows ~${fc[1].rainMm} mm rain in 2 days (±${fc[1].errPct}% noise)` });
+  }
+
+  // Anti-softlock cover crop trigger check
+  const sust = computeFarmSustainability(next);
+  next.antiSoftlockReady = sust.mult < 0.8 && next.coins < 80;
+
+  return next;
+}
+
+// Keep weekly simulation functions for qa/verify_repo.py parity & 10-year 2006-2015 Stress-Test
 export function evaluateSuitability(climatology, crop, livestock) {
   const tAnn = climatology.t2m_annual;
   const rainAnn = climatology.rain_annual_mm;
@@ -75,7 +336,7 @@ export function detectDataTraps({
   livestock,
   soilMoisture,
   resolutionM,
-  lang = 'vi',
+  lang = 'en',
 }) {
   const traps = [];
   if (decision.fertilizer === 'urea' && nextRainForecastMm >= 55) {
@@ -84,8 +345,8 @@ export function detectDataTraps({
       title: lang === 'vi' ? 'Bẫy Dữ liệu: Rửa trôi phân đạm!' : 'Data Trap: Nitrogen Leaching!',
       message:
         lang === 'vi'
-          ? `Dự báo mô phỏng tuần tới có mưa ~${Math.round(nextRainForecastMm)} mm. Bón đạm lúc này dễ bị rửa trôi ra sông và mất điểm bền vững!`
-          : `Simulated forecast shows ~${Math.round(nextRainForecastMm)} mm rain next week. Applying urea now risks runoff pollution.`,
+          ? `Dự báo mô phỏng có mưa ~${Math.round(nextRainForecastMm)} mm. Bón đạm lúc này dễ bị rửa trôi theo sườn dốc NASADEM!`
+          : `Simulated forecast shows ~${Math.round(nextRainForecastMm)} mm rain. Applying urea now risks runoff leaching!`,
     });
   }
   if (decision.drain && crop.root_depth_cm >= 60 && soilMoisture < 50) {
@@ -94,8 +355,8 @@ export function detectDataTraps({
       title: lang === 'vi' ? 'Bẫy SMAP 5 cm bề mặt!' : 'SMAP 5 cm Surface Trap!',
       message:
         lang === 'vi'
-          ? `SMAP chỉ đo 5 cm đất mặt. Rễ ${crop.name.vi} sâu ${crop.root_depth_cm} cm vẫn đang thiếu nước ở tầng dưới!`
-          : `SMAP only senses the top ~5 cm. ${crop.name.en} roots (${crop.root_depth_cm} cm) still need moisture!`,
+          ? `SMAP L3 chỉ đo 5 cm đất mặt. Rễ ${crop.name.vi} sâu ${crop.root_depth_cm} cm vẫn đang cần nước!`
+          : `SMAP L3 only senses top ~5 cm. ${crop.name.en} roots (${crop.root_depth_cm} cm) still need moisture!`,
     });
   }
   if (decision.irrigate && soilMoisture > 72) {
@@ -104,7 +365,7 @@ export function detectDataTraps({
       title: lang === 'vi' ? 'Cảnh báo Tưới dư thừa' : 'Over-Irrigation Warning',
       message:
         lang === 'vi'
-          ? 'Độ ẩm vùng rễ đang >72%. Tưới thêm sẽ gây lãng phí nước và giảm điểm Nước.'
+          ? 'Độ ẩm vùng rễ đang >72%. Tưới thêm sẽ lãng phí nước và trừ điểm Nước.'
           : 'Root-zone moisture is already >72%. Extra irrigation wastes water.',
     });
   }
@@ -115,7 +376,7 @@ export function detectDataTraps({
       title: lang === 'vi' ? 'Bẫy T2M 2m & Stress nhiệt (THI)' : 'T2M 2m vs Livestock THI Trap',
       message:
         lang === 'vi'
-          ? `Nhiệt độ NASA T2M (${weekObs.t2m_c}°C) đo ngoài trời ở độ cao 2 m. Cộng độ ẩm ${weekObs.rh_pct}% khiến THI=${thi}, vật nuôi trong chuồng bị stress nhiệt!`
+          ? `NASA T2M (${weekObs.t2m_c}°C) đo ngoài trời độ cao 2 m. Cộng độ ẩm ${weekObs.rh_pct}% khiến THI=${thi}, chuồng trại bị stress nhiệt!`
           : `NASA T2M (${weekObs.t2m_c}°C) is at 2 m open air. Combined with ${weekObs.rh_pct}% RH, THI=${thi} stresses barn livestock.`,
     });
   }
@@ -125,8 +386,8 @@ export function detectDataTraps({
       title: lang === 'vi' ? 'Ô lưới thô 50 km (POWER)' : 'Coarse 50 km Grid Pixel',
       message:
         lang === 'vi'
-          ? 'Một ô 50 km gộp chung cả sông, phố và đồng ruộng. Hãy kéo Ống kính độ phân giải sang 375 m / 30 m để giảm sai số!'
-          : 'A 50 km pixel mixes rivers, towns, and farms. Slide the Resolution Lens to 375 m / 30 m.',
+          ? 'Ô lưới 50 km không thấy từng mảnh ruộng 1 ha. Hãy Thăm đồng (Ground-Truthing) hoặc kéo Ống kính độ phân giải!'
+          : 'A 50 km pixel cannot see a 1 ha field. Use Ground-Truthing or switch the Resolution Lens!',
     });
   }
   return traps;
@@ -135,25 +396,18 @@ export function detectDataTraps({
 export function stepWeek(state, weekWeather, idx, decision, crop, livestock, config) {
   const areaHa = config.scaleMode === 'smallholder' ? 1 : 50;
   const penaltyMult = config.scaleMode === 'smallholder' ? 1 : 1.6;
-  const next = {
-    ...state,
-    events: [...state.events],
-  };
+  const next = { ...state, events: [...state.events] };
 
   next.gdd += Math.max(0, weekWeather.t2m_c - crop.gdd_base_c) * 7;
-
-  let evapMm = Math.max(8, weekWeather.solar_mj_m2 * 1.15 + Math.max(0, weekWeather.t2m_c - 18) * 0.7);
+  let evapMm = Math.max(8, (weekWeather.solar_mj_m2 || 18) * 1.15 + Math.max(0, weekWeather.t2m_c - 18) * 0.7);
   if (config.hasMulch) evapMm *= 0.8;
 
   let irrigMm = 0;
   if (decision.irrigate) {
     irrigMm = config.hasDrip ? 32 : 45;
     next.cashUsd -= (config.hasDrip ? 15 : 25) * areaHa;
-    if (next.soilMoisture > 68) {
-      next.waterEfficiency = Math.max(20, next.waterEfficiency - 10 * penaltyMult);
-    }
+    if (next.soilMoisture > 68) next.waterEfficiency = Math.max(20, next.waterEfficiency - 10 * penaltyMult);
   }
-
   let drainMm = 0;
   if (decision.drain) {
     drainMm = 28;
@@ -183,17 +437,14 @@ export function stepWeek(state, weekWeather, idx, decision, crop, livestock, con
       next.soilHealth = Math.max(20, next.soilHealth - 3.5);
       next.events.push({ week: weekWeather.week, type: 'leach', rain: weekWeather.rain_mm });
     } else {
-      next.yieldFactor = Math.min(1.3, next.yieldFactor + 0.05);
+      next.yieldFactor = minClamp(1.3, next.yieldFactor + 0.05);
       next.soilHealth = Math.max(20, next.soilHealth - 1);
     }
   } else if (decision.fertilizer === 'organic') {
     next.soilHealth = Math.min(100, next.soilHealth + livestock.organic_manure_bonus * 0.6);
     next.yieldFactor = Math.min(1.28, next.yieldFactor + 0.025);
   }
-
-  if (crop.soil_n_bonus) {
-    next.soilHealth = Math.min(100, next.soilHealth + crop.soil_n_bonus * 0.15);
-  }
+  if (crop.soil_n_bonus) next.soilHealth = Math.min(100, next.soilHealth + crop.soil_n_bonus * 0.15);
 
   const thi = computeTHI(weekWeather.t2m_c, weekWeather.rh_pct);
   if (thi > livestock.thi_comfort_max) {
@@ -207,10 +458,11 @@ export function stepWeek(state, weekWeather, idx, decision, crop, livestock, con
       next.events.push({ week: weekWeather.week, type: 'thi', thi });
     }
   }
-
   next.lastThi = thi;
   return next;
 }
+
+function minClamp(mx, v) { return Math.min(mx, v); }
 
 export function finalizeSeason(state, crop, livestock, config) {
   const areaHa = config.scaleMode === 'smallholder' ? 1 : 50;
@@ -221,14 +473,7 @@ export function finalizeSeason(state, crop, livestock, config) {
   const sustScore = 0.35 * state.waterEfficiency + 0.35 * state.soilHealth + 0.3 * cleanWater;
   const sustMult = Number(Math.max(0.5, Math.min(1.5, 0.5 + sustScore / 100)).toFixed(3));
   const finalReward = Number((grossRevenue * sustMult).toFixed(2));
-  return {
-    areaHa,
-    cropKg,
-    grossRevenue,
-    sustScore: Number(sustScore.toFixed(1)),
-    sustMult,
-    finalReward,
-  };
+  return { areaHa, cropKg, grossRevenue, sustScore: Number(sustScore.toFixed(1)), sustMult, finalReward };
 }
 
 export function runStressTestJS(seasonsByYear, decisions, crop, livestock, config) {
@@ -239,29 +484,15 @@ export function runStressTestJS(seasonsByYear, decisions, crop, livestock, confi
 
   for (const year of Object.keys(seasonsByYear).sort()) {
     let st = {
-      soilMoisture: 55,
-      soilHealth: 82,
-      pollution: 0,
-      waterEfficiency: 90,
-      gdd: 0,
-      yieldFactor: 1,
-      livestockFactor: 1,
-      cashUsd: config.scaleMode === 'smallholder' ? 1200 : 18000,
-      events: [],
+      soilMoisture: 55, soilHealth: 82, pollution: 0, waterEfficiency: 90,
+      gdd: 0, yieldFactor: 1, livestockFactor: 1,
+      cashUsd: config.scaleMode === 'smallholder' ? 1200 : 18000, events: [],
     };
-    const weeks = seasonsByYear[year];
-    weeks.forEach((w, idx) => {
-      st = stepWeek(st, w, idx, decisions[idx] || {}, crop, livestock, config);
-    });
+    seasonsByYear[year].forEach((w, idx) => { st = stepWeek(st, w, idx, decisions[idx] || {}, crop, livestock, config); });
     const fin = finalizeSeason(st, crop, livestock, config);
     const ok = fin.finalReward > baselineCost;
     if (ok) profitable++;
     results.push({ year, ...fin, ok });
   }
-  return {
-    yearsTested: results.length,
-    profitableYears: profitable,
-    survivalPct: results.length ? Math.round((100 * profitable) / results.length) : 0,
-    results,
-  };
+  return { yearsTested: results.length, profitableYears: profitable, survivalPct: results.length ? Math.round((100 * profitable) / results.length) : 0, results };
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,186 +7,195 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
-  <header class="topbar">
+<body class="home-body">
+  <!-- Animated Sky Backdrop shared with Homepage -->
+  <div id="sky-backdrop" class="sky-backdrop" aria-hidden="true">
+    <div class="sky-gradient sky-day"></div>
+    <div class="sky-gradient sky-night"></div>
+    <div class="celestial-stage">
+      <div class="sun-orb"></div>
+      <div class="moon-orb"><span class="crater c1"></span><span class="crater c2"></span><span class="crater c3"></span></div>
+    </div>
+    <div class="clouds-layer"><div class="cloud cl-1"></div><div class="cloud cl-2"></div><div class="cloud cl-3"></div></div>
+    <div class="stars-layer" id="game-stars"></div>
+  </div>
+
+  <!-- Top Toolbar -->
+  <header class="topbar topbar-glass">
     <div class="brand">
-      <span class="badge">NASA SPACE APPS</span>
-      <div>
-        <h1>Farm with NASA</h1>
-        <p id="subtitle" class="muted"></p>
-      </div>
-    </div>
-    <div class="topbar-actions">
+      <span class="badge">FARM WITH NASA</span>
       <a href="./index.html" id="btn-home-link" class="btn-outline nav-link">← Home</a>
-      <button id="btn-dict" class="btn-outline" type="button"></button>
-      <button id="btn-lang" class="btn-outline" type="button">EN / VI</button>
     </div>
+    <nav class="topbar-actions">
+      <button id="btn-dict" class="btn-outline" type="button">📖 Science Dictionary</button>
+      <button id="btn-limits" class="btn-outline" type="button">🛰️ Data &amp; Model Limits</button>
+      <button id="btn-lang" class="btn-outline" type="button">EN / VI</button>
+      <button id="theme-toggle-btn" class="btn-outline theme-toggle-btn" type="button" aria-label="Toggle Day/Night">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </nav>
   </header>
 
-  <main class="container">
-    <!-- Step Progress -->
-    <nav class="stepper" aria-label="Game Steps">
-      <button class="step-pill active" data-step="1" id="pill-1"></button>
-      <button class="step-pill" data-step="2" id="pill-2"></button>
-      <button class="step-pill" data-step="3" id="pill-3"></button>
-      <button class="step-pill" data-step="4" id="pill-4"></button>
-    </nav>
-
-    <!-- STEP 1: LOCATION & SCALE -->
-    <section id="step-1" class="panel-grid">
+  <main class="container home-main">
+    <!-- SCREEN A: SETUP & CLIMATE PASSPORT -->
+    <section id="screen-setup" class="panel-grid">
       <div class="card col-7">
         <div class="card-head">
-          <h2 id="s1-map-title"></h2>
-          <button id="btn-geolocate" class="btn-outline" type="button"></button>
+          <h2 id="setup-map-title">Select Climate Academy Site or Any World Coordinate</h2>
+          <button id="btn-geolocate" class="btn-outline" type="button">📍 My GPS</button>
         </div>
         <div id="setup-map" class="map-box"></div>
         <div class="station-grid" id="station-buttons"></div>
-        <div id="selected-region-info" class="info-banner"></div>
+        <div id="climate-group-banner" class="info-banner"></div>
       </div>
 
       <div class="card col-5 flex-col-between">
         <div>
-          <h2 id="s1-scale-title"></h2>
-          <p id="s1-scale-desc" class="muted"></p>
-          <div class="scale-cards">
-            <button type="button" class="scale-card active" id="scale-smallholder" data-scale="smallholder"></button>
-            <button type="button" class="scale-card" id="scale-commercial" data-scale="commercial"></button>
+          <div class="card-head">
+            <h2 id="passport-title">Climate Passport (NASA POWER)</h2>
+            <span id="climate-group-badge" class="tag"></span>
           </div>
-          <div class="field-row">
-            <label for="year-select" id="lbl-year"></label>
-            <select id="year-select"></select>
-          </div>
-        </div>
-        <button id="btn-to-step2" class="btn-primary" type="button"></button>
-      </div>
-    </section>
-
-    <!-- STEP 2: CLIMATE PASSPORT & CROP/LIVESTOCK SELECTION -->
-    <section id="step-2" class="panel-grid hidden">
-      <div class="card col-5">
-        <div class="card-head">
-          <h2 id="s2-passport-title"></h2>
-          <span id="s2-region-tag" class="tag"></span>
-        </div>
-        <div class="kpi-grid" id="passport-kpis"></div>
-        <div class="chart-wrap">
-          <div class="small-label" id="lbl-monthly-rain"></div>
+          <div class="kpi-grid" id="passport-kpis"></div>
+          <div class="small-label" id="lbl-monthly-rain">Monthly Rainfall (mm/day)</div>
           <div id="monthly-rain-bars" class="bar-chart"></div>
-        </div>
-        <div id="climate-twin-box" class="info-banner"></div>
-      </div>
+          <div id="climate-twin-box" class="info-banner" style="margin-bottom:10px"></div>
 
-      <div class="card col-7 flex-col-between">
-        <div>
-          <h2 id="s2-select-title"></h2>
-          <p id="s2-select-desc" class="muted"></p>
-          <div class="small-label" id="lbl-crops"></div>
-          <div id="crop-options" class="choice-grid"></div>
-          <div class="small-label" id="lbl-livestock"></div>
-          <div id="livestock-options" class="choice-grid"></div>
-          <div class="small-label" id="lbl-upgrades"></div>
-          <div id="upgrade-options" class="upgrade-row"></div>
+          <div class="field-row">
+            <label for="start-year-select" id="lbl-start-year">Start Year (2016–2022):</label>
+            <select id="start-year-select"></select>
+          </div>
+          <div id="setup-rec-box" class="info-banner" style="margin-top:10px"></div>
         </div>
-        <div class="btn-row">
-          <button id="btn-back-1" class="btn-outline" type="button"></button>
-          <button id="btn-to-step3" class="btn-primary" type="button"></button>
-        </div>
+        <button id="btn-start-game" class="btn-primary" type="button" style="margin-top:12px">
+          🌱 Start on Center Tile #1 (1 ha · 500 Coins) →
+        </button>
       </div>
     </section>
 
-    <!-- STEP 3: MAIN SPLIT-VIEW GAMEPLAY -->
-    <section id="step-3" class="hidden">
-      <div class="hud-bar" id="hud-bar"></div>
-      <div class="play-grid">
-        <!-- Left: Satellite GIBS + Resolution Lens -->
+    <!-- SCREEN B: STATE 1 — 2.5D PANORAMIC FARM VIEW (5x5 FOG OF WAR) -->
+    <section id="screen-farm" class="hidden">
+      <!-- Top Farm Status Bar -->
+      <div class="card farm-topbar" id="farm-hud"></div>
+
+      <div class="farm-layout">
+        <!-- Center: 5x5 Fog-of-War Grid + Water System -->
         <div class="card">
           <div class="card-head">
-            <h3 id="s3-sat-title"></h3>
-            <span class="tag" id="tag-latency"></span>
-          </div>
-          <div class="layer-tabs">
-            <button type="button" class="layer-btn active" data-layer="ndvi">NDVI</button>
-            <button type="button" class="layer-btn" data-layer="gpm">GPM Rain</button>
-            <button type="button" class="layer-btn" data-layer="smap">SMAP 5cm</button>
-          </div>
-          <div id="play-map" class="map-box-sm"></div>
-          <div class="lens-box">
-            <div class="lens-head">
-              <span id="lbl-lens"></span>
-              <strong id="lens-value">50 km (NASA POWER)</strong>
+            <h2 id="grid-title">5×5 Farm Grid (1 → 57 ha · NASADEM Fog of War)</h2>
+            <div class="btn-row">
+              <button id="btn-next-day" class="btn-outline" type="button">▶ Next Day (Space)</button>
+              <button id="btn-smart-skip" class="btn-primary-sm" type="button">⏩ Smart Skip >></button>
             </div>
-            <input type="range" id="lens-slider" min="1" max="3" value="1" />
-            <div class="lens-ticks"><span>50 km</span><span>375 m</span><span>30 m</span></div>
           </div>
-          <div id="uncertainty-banner" class="info-banner"></div>
+
+          <div id="farm-5x5" class="grid-5x5"></div>
+
+          <!-- Water Tank & Irrigation System -->
+          <div class="water-panel" id="water-panel"></div>
+
+          <!-- Action Dock -->
+          <div class="dock-bar" id="action-dock"></div>
         </div>
 
-        <!-- Center: Interactive 2.5D Farm Grid -->
+        <!-- Right: Selected Tile Inspector, Species Encyclopedia & Alerts -->
         <div class="card flex-col-between">
           <div>
             <div class="card-head">
-              <h3 id="s3-farm-title"></h3>
-              <span class="tag" id="farm-weather-tag"></span>
+              <h3 id="inspector-title">Tile Inspector</h3>
+              <button id="btn-open-report" class="btn-outline" type="button">📊 Milestone / 10-Yr Test</button>
             </div>
-            <div id="farm-grid" class="farm-grid"></div>
-            <div id="farm-status-list" class="status-list"></div>
-          </div>
-          <div id="season-log" class="mini-log"></div>
-        </div>
+            <div id="tile-inspector" class="info-banner"></div>
 
-        <!-- Right: Telemetry, Decisions & Data Traps -->
-        <div class="card flex-col-between">
-          <div>
-            <h3 id="s3-dec-title"></h3>
-            <div id="telemetry-box" class="info-banner"></div>
-            <div class="action-grid" id="action-buttons"></div>
-            <div id="trap-box" class="trap-banner hidden"></div>
+            <div class="small-label" id="lbl-alerts">Farm &amp; Satellite Notifications</div>
+            <div id="farm-alerts" class="mini-log" style="max-height:175px"></div>
           </div>
-          <div class="btn-row">
-            <button id="btn-next-week" class="btn-primary" type="button"></button>
-            <button id="btn-finish-now" class="btn-outline" type="button"></button>
+
+          <div style="margin-top:12px">
+            <button id="btn-open-tablet" class="tablet-fab" type="button">
+              <span>📡 Open NASA Satellite Tablet</span>
+              <span id="tablet-dot" class="alert-dot hidden">!</span>
+            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 4: END OF SEASON & 10-YEAR STRESS TEST -->
-    <section id="step-4" class="panel-grid hidden">
+    <!-- SCREEN D: MILESTONE REPORT & INDEPENDENT 2006-2015 STRESS TEST -->
+    <section id="screen-report" class="panel-grid hidden">
       <div class="card col-6">
         <div class="card-head">
-          <h2 id="s4-report-title"></h2>
-          <span id="s4-badge" class="tag"></span>
+          <h2 id="report-title">Farm Sustainability &amp; Milestone Report</h2>
+          <button id="btn-back-farm" class="btn-outline" type="button">← Back to Farm</button>
         </div>
-        <div id="s4-summary" class="summary-box"></div>
-        <div id="s4-lessons" class="lessons-box"></div>
+        <div id="report-summary" class="summary-box"></div>
+        <div id="report-badges" class="info-banner"></div>
       </div>
 
       <div class="card col-6 flex-col-between">
         <div>
           <div class="card-head">
-            <h2 id="s4-stress-title"></h2>
-            <button id="btn-run-stress" class="btn-primary-sm" type="button"></button>
+            <h2 id="stress-title">⏳ 10-Year Independent Climate Stress-Test (2006–2015)</h2>
+            <button id="btn-run-stress" class="btn-primary-sm" type="button">Run 2006–2015 Test</button>
           </div>
-          <p id="s4-stress-desc" class="muted"></p>
+          <p id="stress-desc" class="muted"></p>
           <div id="stress-grid" class="stress-grid"></div>
           <div id="stress-summary" class="info-banner"></div>
         </div>
-        <div class="btn-row">
-          <button id="btn-replay" class="btn-outline" type="button"></button>
-          <span class="muted small-note" id="s4-disclaimer"></span>
+        <div class="btn-row" style="margin-top:12px">
+          <button id="btn-new-world" class="btn-outline" type="button">↺ New Site / Reset</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Scientific Dictionary Modal -->
-  <div id="dict-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <!-- STATE 2: POPUP NASA SATELLITE HANDHELD TABLET -->
+  <div id="tablet-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card tablet-card">
+      <div class="card-head">
+        <h2 id="tablet-title">🛰️ NASA SATELLITE FARMING TABLET</h2>
+        <button id="btn-close-tablet" class="btn-outline" type="button">✕ Close</button>
+      </div>
+      <div class="tablet-grid">
+        <div>
+          <div class="layer-tabs" id="tablet-layers">
+            <button type="button" class="layer-btn active" data-layer="ndvi">GIBS / NDVI</button>
+            <button type="button" class="layer-btn" data-layer="gpm">GPM Rain</button>
+            <button type="button" class="layer-btn" data-layer="smap">SMAP 5cm</button>
+          </div>
+          <div id="tablet-map" class="map-box-sm" style="height:215px"></div>
+          <div class="lens-box">
+            <div class="lens-head">
+              <span id="lbl-lens">Resolution Lens:</span>
+              <strong id="lens-value">50 km (NASA POWER)</strong>
+            </div>
+            <input type="range" id="lens-slider" min="1" max="3" value="1" />
+            <div class="lens-ticks"><span>50 km</span><span>375 m</span><span>30 m</span></div>
+          </div>
+          <div id="tablet-uncertainty" class="info-banner"></div>
+        </div>
+
+        <div class="flex-col-between">
+          <div class="space-y">
+            <div class="info-banner" id="tablet-real-obs"></div>
+            <div class="info-banner" id="tablet-sim-forecast" style="margin-top:8px"></div>
+            <div class="trap-banner" id="tablet-navigator-cue" style="margin-top:8px"></div>
+          </div>
+          <div class="btn-row" style="margin-top:10px">
+            <button id="btn-tablet-groundtruth" class="btn-primary" type="button">🔍 Ground-Truth Selected Tile (±3% for 4d)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Modal (Plant Crop / Flower / Livestock / Build Defense / Encyclopedia / Dictionary / Limits) -->
+  <div id="action-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="card-head">
-        <h2 id="dict-title"></h2>
-        <button id="btn-close-dict" class="btn-outline" type="button">✕</button>
+        <h2 id="modal-title">Action</h2>
+        <button id="btn-close-modal" class="btn-outline" type="button">✕</button>
       </div>
-      <div id="dict-content" class="dict-list"></div>
+      <div id="modal-body" class="dict-list"></div>
     </div>
   </div>
 

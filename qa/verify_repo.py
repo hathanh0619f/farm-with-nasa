@@ -8,20 +8,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "farm-nav"))
 
+from farmnav.climate import classify_climate_group, tile_area_ha  # noqa: E402
 from farmnav.engine import SeasonConfig, WeekDecision, simulate_season  # noqa: E402
 
 
 def verify_data_files() -> tuple[dict, dict]:
     profiles = json.loads((ROOT / "frontend" / "data" / "profiles.json").read_text(encoding="utf-8"))
     regions = json.loads((ROOT / "frontend" / "data" / "regions.json").read_text(encoding="utf-8"))
+    daily = json.loads((ROOT / "frontend" / "data" / "daily_2006_2025.json").read_text(encoding="utf-8"))
+
     assert len(profiles["crops"]) >= 8, "Expected at least 8 crops"
+    assert len(profiles["flowers"]) >= 3, "Expected at least 3 ecological flowers"
     assert len(profiles["livestock"]) >= 6, "Expected at least 6 livestock profiles"
-    assert len(regions["regions"]) == 5, "Expected 5 continent stations"
+    assert len(regions["regions"]) == 5, "Expected 5 Climate Group stations"
     for r in regions["regions"]:
         assert len(r["seasons_by_year"]) == 10, f"Expected 10 years for {r['id']}"
+        assert len(daily["stations"][r["id"]]) == 7305, f"Expected 7305 daily records (2006-2025) for {r['id']}"
         for yr, weeks in r["seasons_by_year"].items():
             assert len(weeks) == 12, f"Expected 12 weeks for {r['id']} {yr}"
-    print("[OK] JSON data integrity verified (5 continents x 10 years x 12 weeks).")
+    print("[OK] JSON data integrity verified (5 climate groups x 7,305 daily NASA POWER records).")
     return profiles, regions
 
 
@@ -33,12 +38,19 @@ def verify_python_js_parity(profiles: dict, regions: dict) -> None:
 
     decisions = [WeekDecision(irrigate=(i == 4), fertilizer=("organic" if i % 4 == 0 else "none")) for i in range(12)]
     py_res = simulate_season(weeks, rice, duck, decisions, SeasonConfig("smallholder", has_drainage=True))
+    py_group = classify_climate_group(
+        mekong["climatology"]["t2m_min_month"],
+        mekong["climatology"]["t2m_max_month"],
+        mekong["climatology"]["rain_annual_mm"],
+    )["group"]
+    py_total_ha = sum(tile_area_ha(k) for k in range(1, 26))
 
     js_script = f"""
-    import {{ stepWeek, finalizeSeason }} from './frontend/sim-core.js';
+    import {{ classifyClimateGroup, tileAreaHa, stepWeek, finalizeSeason }} from './frontend/sim-core.js';
     const weeks = {json.dumps(weeks)};
     const crop = {json.dumps(rice)};
     const livestock = {json.dumps(duck)};
+    const clim = {json.dumps(mekong["climatology"])};
     const config = {{ scaleMode: 'smallholder', hasDrainage: true, hasDrip: false, hasMulch: false, hasShelter: false }};
     let st = {{ soilMoisture: 55, soilHealth: 82, pollution: 0, waterEfficiency: 90, gdd: 0, yieldFactor: 1, livestockFactor: 1, cashUsd: 1200, events: [] }};
     weeks.forEach((w, i) => {{
@@ -46,7 +58,10 @@ def verify_python_js_parity(profiles: dict, regions: dict) -> None:
       st = stepWeek(st, w, i, dec, crop, livestock, config);
     }});
     const fin = finalizeSeason(st, crop, livestock, config);
-    console.log(JSON.stringify({{ cropKg: fin.cropKg, finalReward: fin.finalReward, sustMult: fin.sustMult }}));
+    const grp = classifyClimateGroup(clim.t2m_min_month, clim.t2m_max_month, clim.rain_annual_mm).group;
+    let totalHa = 0;
+    for (let k = 1; k <= 25; k++) totalHa += tileAreaHa(k);
+    console.log(JSON.stringify({{ cropKg: fin.cropKg, finalReward: fin.finalReward, grp, totalHa }}));
     """
     proc = subprocess.run(
         ["node", "--input-type=module", "-e", js_script],
@@ -58,7 +73,9 @@ def verify_python_js_parity(profiles: dict, regions: dict) -> None:
     js_res = json.loads(proc.stdout.strip())
     assert abs(py_res["crop_kg"] - js_res["cropKg"]) < 0.2, f"Mismatch cropKg: {py_res['crop_kg']} vs {js_res['cropKg']}"
     assert abs(py_res["final_reward_usd"] - js_res["finalReward"]) < 1.0, f"Mismatch reward: {py_res['final_reward_usd']} vs {js_res['finalReward']}"
-    print(f"[OK] Python vs JS parity verified (crop_kg={py_res['crop_kg']}, reward=${py_res['final_reward_usd']}).")
+    assert py_group == js_res["grp"]
+    assert py_total_ha == js_res["totalHa"] == 57
+    print(f"[OK] Python vs JS parity verified (crop_kg={py_res['crop_kg']}, reward=${py_res['final_reward_usd']}, group={py_group}, grid={py_total_ha}ha).")
 
 
 def main() -> None:

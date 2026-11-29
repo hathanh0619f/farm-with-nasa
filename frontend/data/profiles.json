@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "reference": "FAO EcoCrop & agricultural extension baselines (parameterized for 12-week compressed simulation)",
-    "note": "Prices reflect realistic farm-gate USD/kg approximations, not speculative game values."
+    "reference": "FAO EcoCrop, NOAA/Thom (1959) THI & Ecological Pest/Pollinator baselines",
+    "note": "Coin economy tuned for 500 Coins start and 1 -> 57 ha 5x5 Fog-of-War progression."
   },
   "crops": [
     {
@@ -13,32 +13,37 @@
       "temp_abs_c": [14, 38],
       "rain_season_mm": [450, 1400],
       "gdd_base_c": 10,
-      "gdd_maturity": 1550,
+      "gdd_maturity": 1400,
       "flood_tolerant": true,
       "root_depth_cm": 35,
       "price_per_kg_usd": 0.45,
       "base_yield_kg_per_ha": 5800,
-      "seed_cost_per_ha_usd": 140,
+      "seed_cost_per_ha_usd": 110,
       "drought_sensitivity_by_week": [0.3, 0.3, 0.4, 0.5, 0.7, 1.0, 1.0, 0.9, 0.6, 0.4, 0.2, 0.1],
-      "nitrogen_need": "medium"
+      "nitrogen_need": "medium",
+      "needs_pollination": false,
+      "notes": { "en": "Thrives in Group 1 Tropical Wet deltas; loses 3x yield if water-stressed during flowering.", "vi": "Thich hop Nhom 1 Nhiet doi am; thieu nuoc luc tro bong giam nang suat gap 3 lan." }
     },
     {
-      "id": "wheat",
-      "name": { "en": "Spring Wheat", "vi": "Lua mi" },
-      "icon": "🌾",
-      "source": "FAO EcoCrop (Triticum aestivum)",
-      "temp_opt_c": [14, 24],
-      "temp_abs_c": [4, 32],
-      "rain_season_mm": [220, 750],
-      "gdd_base_c": 4,
-      "gdd_maturity": 1450,
+      "id": "soybean",
+      "name": { "en": "Soybean (N-Fixing)", "vi": "Dau tuong (Co dinh dam)" },
+      "icon": "🫘",
+      "source": "FAO EcoCrop (Glycine max)",
+      "temp_opt_c": [20, 30],
+      "temp_abs_c": [10, 36],
+      "rain_season_mm": [300, 850],
+      "gdd_base_c": 10,
+      "gdd_maturity": 1220,
       "flood_tolerant": false,
-      "root_depth_cm": 90,
-      "price_per_kg_usd": 0.32,
-      "base_yield_kg_per_ha": 4600,
-      "seed_cost_per_ha_usd": 120,
-      "drought_sensitivity_by_week": [0.3, 0.3, 0.4, 0.6, 0.8, 1.0, 1.0, 0.8, 0.5, 0.3, 0.2, 0.1],
-      "nitrogen_need": "medium"
+      "root_depth_cm": 80,
+      "price_per_kg_usd": 0.52,
+      "base_yield_kg_per_ha": 3200,
+      "seed_cost_per_ha_usd": 95,
+      "drought_sensitivity_by_week": [0.2, 0.3, 0.4, 0.5, 0.7, 0.9, 1.0, 0.9, 0.6, 0.3, 0.2, 0.1],
+      "nitrogen_need": "low",
+      "soil_n_bonus": 6,
+      "needs_pollination": true,
+      "notes": { "en": "Fixes atmospheric nitrogen to restore Soil Organic Matter (SOM); benefits +12% from Pollinator Belt.", "vi": "Co dinh dam phuc hoi huu co dat (SOM); tang 12% nang suat khi co Vanh dai hoa thu phan." }
     },
     {
       "id": "maize",
@@ -54,28 +59,31 @@
       "root_depth_cm": 110,
       "price_per_kg_usd": 0.24,
       "base_yield_kg_per_ha": 7800,
-      "seed_cost_per_ha_usd": 160,
+      "seed_cost_per_ha_usd": 130,
       "drought_sensitivity_by_week": [0.2, 0.2, 0.3, 0.5, 0.7, 1.0, 1.0, 0.9, 0.6, 0.3, 0.2, 0.1],
-      "nitrogen_need": "high"
+      "nitrogen_need": "high",
+      "needs_pollination": false,
+      "notes": { "en": "Deep 110 cm roots — watch out for SMAP 5 cm surface moisture trap!", "vi": "Re sau 110 cm — coi chung bay do am mat 5 cm cua SMAP!" }
     },
     {
-      "id": "soybean",
-      "name": { "en": "Soybean (N-Fixing)", "vi": "Dau tuong (Co dinh dam)" },
-      "icon": "🫘",
-      "source": "FAO EcoCrop (Glycine max)",
-      "temp_opt_c": [20, 30],
-      "temp_abs_c": [10, 36],
-      "rain_season_mm": [300, 850],
-      "gdd_base_c": 10,
-      "gdd_maturity": 1280,
+      "id": "wheat",
+      "name": { "en": "Spring Wheat", "vi": "Lua mi" },
+      "icon": "🌾",
+      "source": "FAO EcoCrop (Triticum aestivum)",
+      "temp_opt_c": [14, 24],
+      "temp_abs_c": [4, 32],
+      "rain_season_mm": [220, 750],
+      "gdd_base_c": 4,
+      "gdd_maturity": 1450,
       "flood_tolerant": false,
-      "root_depth_cm": 80,
-      "price_per_kg_usd": 0.52,
-      "base_yield_kg_per_ha": 3100,
-      "seed_cost_per_ha_usd": 130,
-      "drought_sensitivity_by_week": [0.2, 0.3, 0.4, 0.5, 0.7, 0.9, 1.0, 0.9, 0.6, 0.3, 0.2, 0.1],
-      "nitrogen_need": "low",
-      "soil_n_bonus": 4
+      "root_depth_cm": 90,
+      "price_per_kg_usd": 0.32,
+      "base_yield_kg_per_ha": 4600,
+      "seed_cost_per_ha_usd": 100,
+      "drought_sensitivity_by_week": [0.3, 0.3, 0.4, 0.6, 0.8, 1.0, 1.0, 0.8, 0.5, 0.3, 0.2, 0.1],
+      "nitrogen_need": "medium",
+      "needs_pollination": false,
+      "notes": { "en": "Cool-season grain suited for Mediterranean/Temperate spring windows.", "vi": "Cay vu xuan mat phu hop Nhom 3–4; nhay cam voi han ngam va suong gia muon." }
     },
     {
       "id": "cacao",
@@ -91,9 +99,11 @@
       "root_depth_cm": 120,
       "price_per_kg_usd": 2.80,
       "base_yield_kg_per_ha": 1150,
-      "seed_cost_per_ha_usd": 210,
+      "seed_cost_per_ha_usd": 150,
       "drought_sensitivity_by_week": [0.4, 0.4, 0.5, 0.6, 0.7, 0.8, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3],
-      "nitrogen_need": "low"
+      "nitrogen_need": "low",
+      "needs_pollination": true,
+      "notes": { "en": "High-value shade agroforestry crop; benefits strongly from pollination and mulching.", "vi": "Cay nong lam gia tri cao; can che bong va thu phan sinh thai." }
     },
     {
       "id": "sorghum",
@@ -109,9 +119,11 @@
       "root_depth_cm": 130,
       "price_per_kg_usd": 0.28,
       "base_yield_kg_per_ha": 4200,
-      "seed_cost_per_ha_usd": 95,
+      "seed_cost_per_ha_usd": 80,
       "drought_sensitivity_by_week": [0.1, 0.2, 0.2, 0.3, 0.5, 0.7, 0.7, 0.5, 0.3, 0.2, 0.1, 0.1],
-      "nitrogen_need": "low"
+      "nitrogen_need": "low",
+      "needs_pollination": false,
+      "notes": { "en": "Resilient dryland cereal with 130 cm roots for Group 2/3 heat.", "vi": "Cay chiu han tuyet voi voi bo re sau 130 cm cho vung nang nong." }
     },
     {
       "id": "grape",
@@ -127,9 +139,11 @@
       "root_depth_cm": 150,
       "price_per_kg_usd": 0.95,
       "base_yield_kg_per_ha": 5200,
-      "seed_cost_per_ha_usd": 240,
+      "seed_cost_per_ha_usd": 145,
       "drought_sensitivity_by_week": [0.2, 0.2, 0.3, 0.4, 0.6, 0.8, 0.8, 0.6, 0.4, 0.2, 0.1, 0.1],
-      "nitrogen_need": "low"
+      "nitrogen_need": "low",
+      "needs_pollination": false,
+      "notes": { "en": "Deep 150 cm roots suited for Mediterranean slopes; monitor Global ESI for flash drought.", "vi": "Re sau 150 cm; dung Global ESI de phat hien som cang thang nuoc." }
     },
     {
       "id": "barley",
@@ -140,14 +154,51 @@
       "temp_abs_c": [4, 33],
       "rain_season_mm": [180, 600],
       "gdd_base_c": 4,
-      "gdd_maturity": 1350,
+      "gdd_maturity": 1320,
       "flood_tolerant": false,
       "root_depth_cm": 95,
       "price_per_kg_usd": 0.30,
       "base_yield_kg_per_ha": 4300,
-      "seed_cost_per_ha_usd": 110,
+      "seed_cost_per_ha_usd": 90,
       "drought_sensitivity_by_week": [0.2, 0.3, 0.4, 0.6, 0.8, 0.9, 0.9, 0.7, 0.4, 0.2, 0.1, 0.1],
-      "nitrogen_need": "medium"
+      "nitrogen_need": "medium",
+      "needs_pollination": false,
+      "notes": { "en": "Key crop for Australian Murray-Darling dryland farms; pair with mulching.", "vi": "Cay chu luc cho luu vuc kho han Uc; nen ket hop phu rom giu am." }
+    }
+  ],
+  "flowers": [
+    {
+      "id": "marigold",
+      "name": { "en": "Border Marigold", "vi": "Cuc van tho vien bo" },
+      "icon": "🌼",
+      "cost_coins": 45,
+      "pest_reduction_pct": 55,
+      "som_bonus": 2,
+      "env_bonus": 6,
+      "pollination_bonus_pct": 4,
+      "notes": { "en": "Natural nematode & root-pest deterrent along field borders.", "vi": "Xua duoi sau hai re tu nhien quanh bo ruong, giam thiet hai sau benh 55%." }
+    },
+    {
+      "id": "sunflower",
+      "name": { "en": "Soil-Restoring Sunflower", "vi": "Huong duong cai tao dat" },
+      "icon": "🌻",
+      "cost_coins": 55,
+      "pest_reduction_pct": 25,
+      "som_bonus": 8,
+      "env_bonus": 6,
+      "pollination_bonus_pct": 8,
+      "notes": { "en": "Deep taproot breaks compacted soil and rebuilds Soil Organic Matter (+8 SOM).", "vi": "Re coc xuyen tang dat chai cung, phuc hoi Chat huu co dat (+8 SOM)." }
+    },
+    {
+      "id": "pollinator_belt",
+      "name": { "en": "Native Pollinator Strip", "vi": "Vanh dai Hoa ban dia" },
+      "icon": "🌺",
+      "cost_coins": 60,
+      "pest_reduction_pct": 35,
+      "som_bonus": 4,
+      "env_bonus": 12,
+      "pollination_bonus_pct": 14,
+      "notes": { "en": "Attracts bees (+14% yield on pollinated crops) & acts as a bio-buffer stopping nitrogen runoff.", "vi": "Thu hut ong thu phan (+14% nang suat) va tao vung dem sinh hoc chan rua troi dam." }
     }
   ],
   "livestock": [
@@ -157,9 +208,11 @@
       "icon": "🦆",
       "source": "Tropical integrated rice-duck extension data",
       "thi_comfort_max": 78,
-      "thi_severe": 89,
+      "thi_severe": 85,
+      "cost_coins": 180,
+      "daily_income_coins": 18,
       "base_output_usd_per_ha": 520,
-      "organic_manure_bonus": 4,
+      "organic_manure_bonus": 5,
       "cooling_water_mm": 4
     },
     {
@@ -167,10 +220,12 @@
       "name": { "en": "Heat-Tolerant Zebu Cattle", "vi": "Bo Zebu chiu nong" },
       "icon": "🐂",
       "source": "Livestock THI literature (Bos indicus)",
-      "thi_comfort_max": 76,
+      "thi_comfort_max": 79,
       "thi_severe": 88,
+      "cost_coins": 260,
+      "daily_income_coins": 26,
       "base_output_usd_per_ha": 680,
-      "organic_manure_bonus": 5,
+      "organic_manure_bonus": 6,
       "cooling_water_mm": 6
     },
     {
@@ -178,10 +233,12 @@
       "name": { "en": "Dryland Goats", "vi": "De chiu han" },
       "icon": "🐐",
       "source": "Arid livestock extension data",
-      "thi_comfort_max": 77,
-      "thi_severe": 89,
+      "thi_comfort_max": 78,
+      "thi_severe": 87,
+      "cost_coins": 200,
+      "daily_income_coins": 20,
       "base_output_usd_per_ha": 540,
-      "organic_manure_bonus": 4,
+      "organic_manure_bonus": 5,
       "cooling_water_mm": 4
     },
     {
@@ -189,10 +246,12 @@
       "name": { "en": "Pasture Sheep", "vi": "Cuu chan tha" },
       "icon": "🐑",
       "source": "Temperate/Mediterranean pasture data",
-      "thi_comfort_max": 74,
-      "thi_severe": 85,
+      "thi_comfort_max": 75,
+      "thi_severe": 84,
+      "cost_coins": 220,
+      "daily_income_coins": 22,
       "base_output_usd_per_ha": 610,
-      "organic_manure_bonus": 4,
+      "organic_manure_bonus": 5,
       "cooling_water_mm": 5
     },
     {
@@ -201,9 +260,11 @@
       "icon": "🐄",
       "source": "Thom (1959) / NOAA THI dairy stress thresholds",
       "thi_comfort_max": 72,
-      "thi_severe": 84,
+      "thi_severe": 80,
+      "cost_coins": 300,
+      "daily_income_coins": 38,
       "base_output_usd_per_ha": 900,
-      "organic_manure_bonus": 6,
+      "organic_manure_bonus": 7,
       "cooling_water_mm": 8
     },
     {
@@ -212,9 +273,11 @@
       "icon": "🐄",
       "source": "Beef cattle THI thresholds",
       "thi_comfort_max": 74,
-      "thi_severe": 86,
+      "thi_severe": 83,
+      "cost_coins": 270,
+      "daily_income_coins": 30,
       "base_output_usd_per_ha": 780,
-      "organic_manure_bonus": 5,
+      "organic_manure_bonus": 6,
       "cooling_water_mm": 7
     }
   ]
