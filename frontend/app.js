@@ -665,7 +665,7 @@ function openUnlockTileModal(idx) {
 
   showModal(L === 'vi' ? `Mở khóa Ô #${tile.tileNum} (${tile.areaHa} ha)` : `Unlock Tile #${tile.tileNum} (${tile.areaHa} ha)`, `
     <div class="info-banner">
-      <p>${L === 'vi' ? 'Giá mở khóa' : 'Unlock Cost'}: <strong>${tile.unlockCost} Xu</strong></p>
+      <p>${L === 'vi' ? 'Giá mở khóa' : 'Unlock Cost'}: <strong>${tile.unlockCost} ${L === 'vi' ? 'Xu' : 'Coins'}</strong></p>
       <p>${L === 'vi' ? 'Yêu cầu Hệ số Bền vững' : 'Required Sustainability'}: <strong>${reqSust > 0 ? `${reqSust}×` : (L === 'vi' ? 'Không yêu cầu' : 'None')}</strong> (${L === 'vi' ? 'Hiện tại' : 'Current'}: ${sust.mult}×)</p>
       ${f.hasSatStation ? `<p>🛰️ NASADEM Scan: <strong>${tile.elevationM} m · ${tile.slopeDeg}°</strong></p>` : `<p class="muted">🌫️ ${L === 'vi' ? 'Địa hình bị sương che (xây Trạm Vệ tinh ở cấp 10+ ô để quét trước).' : 'Terrain hidden under Fog of War.'}</p>`}
     </div>
@@ -699,7 +699,7 @@ function openPlantModal() {
     const cost = f.antiSoftlockReady && c.id === 'soybean' ? 0 : Math.round(c.seed_cost_per_ha_usd * tile.areaHa * 0.85);
     return `
       <button type="button" class="choice-card plant-opt" data-kind="crop" data-id="${c.id}" data-cost="${cost}">
-        <strong>${c.icon} ${c.name[L]}</strong> (${cost === 0 ? 'FREE COVER CROP' : `${cost} Xu`})<br/>
+        <strong>${c.icon} ${c.name[L]}</strong> (${cost === 0 ? 'FREE COVER CROP' : `${cost} ${L === 'vi' ? 'Xu' : 'Coins'}`})<br/>
         <span class="muted">${winterBlocked ? (L === 'vi' ? '❄️ Quá lạnh để gieo hôm nay!' : '❄️ Too cold to sow today!') : c.notes[L]}</span>
       </button>
     `;
@@ -709,7 +709,7 @@ function openPlantModal() {
     const cost = f.antiSoftlockReady && fl.id === 'sunflower' ? 0 : fl.cost_coins;
     return `
       <button type="button" class="choice-card plant-opt" data-kind="flower" data-id="${fl.id}" data-cost="${cost}">
-        <strong>${fl.icon} ${fl.name[L]}</strong> (${cost} Xu)<br/>
+        <strong>${fl.icon} ${fl.name[L]}</strong> (${cost} ${L === 'vi' ? 'Xu' : 'Coins'})<br/>
         <span class="muted">${fl.notes[L]}</span>
       </button>
     `;
@@ -756,7 +756,7 @@ function openLivestockModal() {
   if (!tile.unlocked) return;
   const html = state.profiles.livestock.map((lv) => `
     <button type="button" class="choice-card live-opt" data-id="${lv.id}" data-cost="${lv.cost_coins}">
-      <strong>${lv.icon} ${lv.name[L]}</strong> (${lv.cost_coins} Xu)<br/>
+      <strong>${lv.icon} ${lv.name[L]}</strong> (${lv.cost_coins} ${L === 'vi' ? 'Xu' : 'Coins'})<br/>
       <span class="muted">+${lv.daily_income_coins} Xu/day/ha · THI≤${lv.thi_comfort_max}</span>
     </button>
   `).join('');
@@ -905,7 +905,7 @@ function openReportScreen() {
 
   document.getElementById('report-summary').innerHTML = `
     <div class="summary-row"><span>${L === 'vi' ? 'Quy mô mở khóa' : 'Unlocked Scale'}</span><strong>${unlocked}/25 tiles (${f.totalUnlockedHa} ha)</strong></div>
-    <div class="summary-row"><span>${L === 'vi' ? 'Quỹ Xu hiện tại' : 'Current Coins'}</span><strong>${f.coins} Xu</strong></div>
+    <div class="summary-row"><span>${L === 'vi' ? 'Quỹ Xu hiện tại' : 'Current Coins'}</span><strong>${f.coins} ${L === 'vi' ? 'Xu' : 'Coins'}</strong></div>
     <div class="summary-row"><span>${L === 'vi' ? 'Điểm Nước / Đất SOM / Môi trường' : 'Water / Soil SOM / Env'}</span><strong>${sust.waterScore} / ${sust.soilScore} / ${sust.envScore}</strong></div>
     <div class="summary-row summary-total"><span>${L === 'vi' ? 'Hệ số Bền vững Toàn trang trại' : 'Farm-Wide Sustainability Multiplier'}</span><span>×${sust.mult}</span></div>
   `;
