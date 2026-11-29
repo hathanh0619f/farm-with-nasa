@@ -50,10 +50,6 @@
       <a href="#developers" id="nav-devs-btn" class="btn-outline nav-link">Developers</a>
       <a href="./api.html" target="_blank" rel="noopener noreferrer" id="nav-api-btn" class="btn-outline nav-link">API ↗</a>
 
-      <button id="theme-toggle-btn" class="btn-outline theme-toggle-btn" type="button" title="Auto Day/Night by local time (click to preview morph)" aria-label="Toggle Day/Night">
-        <span id="theme-icon">🌙</span>
-      </button>
-
       <div class="lang-picker" id="lang-picker">
         <button id="home-lang-btn" class="btn-outline" type="button" aria-haspopup="listbox" aria-expanded="false">
           🌐 <span id="current-lang-label">🇺🇸 English</span> ▾
@@ -63,6 +59,10 @@
           <div id="lang-list" class="lang-list"></div>
         </div>
       </div>
+
+      <button id="theme-toggle-btn" class="btn-outline theme-toggle-btn" type="button" title="Auto Day/Night by local time (click to preview morph)" aria-label="Toggle Day/Night">
+        <span id="theme-icon">🌙</span>
+      </button>
     </nav>
   </header>
 
@@ -70,7 +70,6 @@
     <!-- 2. Centered Hero Title + Short Overview + Launch Game Button -->
     <section class="hero-card hero-centered">
       <div class="hero-content hero-content-centered">
-        <span class="tag" id="hero-tag"></span>
         <h1 id="project-h1" class="hero-project-title">Farm with NASA</h1>
         <p id="hero-overview" class="hero-overview"></p>
         <div class="hero-actions hero-actions-centered">
@@ -266,7 +265,6 @@
       document.getElementById('nav-devs-btn').textContent = t.navDevs;
       document.getElementById('nav-api-btn').textContent = `${t.navApi} ↗`;
 
-      document.getElementById('hero-tag').textContent = t.heroTag;
       document.getElementById('project-h1').textContent = t.projectName;
       document.getElementById('hero-overview').textContent = t.heroOverview;
       document.getElementById('hero-play-btn').textContent = t.heroPlay;

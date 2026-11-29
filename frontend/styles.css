@@ -81,7 +81,7 @@ body {
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
 }
 .theme-toggle-btn:hover {
-  transform: rotate(30deg);
+  transform: rotate(15deg);
 }
 
 .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
@@ -406,7 +406,7 @@ body {
 .three-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .two-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .ds-tag { display: inline-block; margin: 6px 0; color: var(--primary); }
-.hero-overview { margin: 8px 0 12px; font-size: 0.96rem; color: var(--text); line-height: 1.55; }
+.hero-overview { margin: 8px 0 14px; font-size: 0.85rem; max-width: 620px; color: var(--text); line-height: 1.55; }
 .source-link {
   display: inline-block;
   margin-top: 8px;
