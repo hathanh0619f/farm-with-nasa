@@ -233,6 +233,8 @@
     function openDropdown() {
       langDropdown.classList.remove('hidden');
       langBtn.setAttribute('aria-expanded', 'true');
+      const { entry } = resolveHomeTranslation(currentLang);
+      document.getElementById('current-lang-label').textContent = `${entry.flag} ${entry.label}`;
       langSearch.value = '';
       renderLangOptions('');
       setTimeout(() => langSearch.focus(), 20);
@@ -241,6 +243,8 @@
     function closeDropdown() {
       langDropdown.classList.add('hidden');
       langBtn.setAttribute('aria-expanded', 'false');
+      const { entry } = resolveHomeTranslation(currentLang);
+      document.getElementById('current-lang-label').textContent = entry.code.toUpperCase();
     }
 
     langBtn.onclick = (e) => {
@@ -257,7 +261,8 @@
       document.documentElement.lang = entry.code;
       document.documentElement.dir = ['ar', 'he', 'ur', 'fa'].includes(entry.code) ? 'rtl' : 'ltr';
       document.title = t.pageTitle;
-      document.getElementById('current-lang-label').textContent = `${entry.flag} ${entry.label}`;
+      const isOpen = !langDropdown.classList.contains('hidden');
+      document.getElementById('current-lang-label').textContent = isOpen ? `${entry.flag} ${entry.label}` : entry.code.toUpperCase();
       langSearch.placeholder = t.searchLangPlaceholder;
 
       document.getElementById('nav-how-btn').textContent = t.navHow;

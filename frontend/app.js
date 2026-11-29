@@ -1,3 +1,4 @@
+import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js';
 import {
   classifyClimateGroup,
   computeFarmSustainability,
@@ -16,6 +17,7 @@ import {
 const savedLang = typeof localStorage !== 'undefined' ? localStorage.getItem('farm_with_nasa_lang') : null;
 
 const state = {
+  langCode: savedLang || 'en',
   lang: savedLang === 'vi' ? 'vi' : 'en',
   regions: [],
   dailyStations: {},
@@ -188,12 +190,69 @@ function bindEvents() {
     state.manualTheme = cur === 'day' ? 'night' : 'day';
     applyTheme();
   };
-  document.getElementById('btn-lang').onclick = () => {
-    state.lang = state.lang === 'vi' ? 'en' : 'vi';
-    localStorage.setItem('farm_with_nasa_lang', state.lang);
-    renderSetup();
-    if (state.farm) renderFarmScreen();
+  const langBtn = document.getElementById('home-lang-btn');
+  const langDropdown = document.getElementById('lang-dropdown');
+  const langSearch = document.getElementById('lang-search');
+  const langList = document.getElementById('lang-list');
+
+  function updateLangLabel(expanded) {
+    const { entry } = resolveHomeTranslation(state.langCode);
+    document.getElementById('current-lang-label').textContent = expanded ? `${entry.flag} ${entry.label}` : entry.code.toUpperCase();
+  }
+
+  function renderLangOptions(filter = '') {
+    const q = filter.trim().toLowerCase();
+    const filtered = COUNTRY_LANGUAGES.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.country.toLowerCase().includes(q) ||
+        item.code.toLowerCase().includes(q)
+    );
+    langList.innerHTML = '';
+    filtered.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `lang-option ${item.code === state.langCode ? 'active' : ''}`;
+      btn.setAttribute('role', 'option');
+      btn.innerHTML = `<span>${item.flag} <strong>${item.label}</strong></span><span class="muted">${item.country}</span>`;
+      btn.onclick = () => {
+        state.langCode = item.code;
+        state.lang = item.code === 'vi' ? 'vi' : 'en';
+        localStorage.setItem('farm_with_nasa_lang', state.langCode);
+        langDropdown.classList.add('hidden');
+        langBtn.setAttribute('aria-expanded', 'false');
+        updateLangLabel(false);
+        renderSetup();
+        if (state.farm) renderFarmScreen();
+      };
+      langList.appendChild(btn);
+    });
+  }
+
+  langBtn.onclick = (e) => {
+    e.stopPropagation();
+    const isHidden = langDropdown.classList.contains('hidden');
+    if (isHidden) {
+      langDropdown.classList.remove('hidden');
+      langBtn.setAttribute('aria-expanded', 'true');
+      updateLangLabel(true);
+      langSearch.value = '';
+      renderLangOptions('');
+      setTimeout(() => langSearch.focus(), 20);
+    } else {
+      langDropdown.classList.add('hidden');
+      langBtn.setAttribute('aria-expanded', 'false');
+      updateLangLabel(false);
+    }
   };
+  langDropdown.onclick = (e) => e.stopPropagation();
+  langSearch.oninput = (e) => renderLangOptions(e.target.value);
+  document.addEventListener('click', () => {
+    langDropdown.classList.add('hidden');
+    langBtn.setAttribute('aria-expanded', 'false');
+    updateLangLabel(false);
+  });
+  updateLangLabel(false);
   document.getElementById('btn-geolocate').onclick = () => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition((pos) => loadCustomCoordinate(pos.coords.latitude, pos.coords.longitude));

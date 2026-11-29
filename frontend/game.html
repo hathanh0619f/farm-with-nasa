@@ -29,7 +29,15 @@
     <nav class="topbar-actions">
       <button id="btn-dict" class="btn-outline" type="button">📖 Science Dictionary</button>
       <button id="btn-limits" class="btn-outline" type="button">🛰️ Data &amp; Model Limits</button>
-      <button id="btn-lang" class="btn-outline" type="button">EN / VI</button>
+      <div class="lang-picker" id="lang-picker">
+        <button id="home-lang-btn" class="btn-outline" type="button" aria-haspopup="listbox" aria-expanded="false">
+          🌐 <span id="current-lang-label">EN</span> ▾
+        </button>
+        <div id="lang-dropdown" class="lang-dropdown hidden" role="listbox">
+          <input id="lang-search" class="lang-search" type="search" placeholder="Search country or language..." autocomplete="off" />
+          <div id="lang-list" class="lang-list"></div>
+        </div>
+      </div>
       <button id="theme-toggle-btn" class="btn-outline theme-toggle-btn" type="button" aria-label="Toggle Day/Night">
         <span id="theme-icon">🌙</span>
       </button>
