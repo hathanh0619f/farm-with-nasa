@@ -50,8 +50,8 @@
       <a href="#developers" id="nav-devs-btn" class="btn-outline nav-link">Developers</a>
       <a href="./api.html" target="_blank" rel="noopener noreferrer" id="nav-api-btn" class="btn-outline nav-link">API ↗</a>
 
-      <button id="theme-toggle-btn" class="btn-outline" type="button" title="Auto Day/Night by local time (click to preview morph)">
-        <span id="theme-icon">🌙</span> <span id="theme-time"></span>
+      <button id="theme-toggle-btn" class="btn-outline theme-toggle-btn" type="button" title="Auto Day/Night by local time (click to preview morph)" aria-label="Toggle Day/Night">
+        <span id="theme-icon">🌙</span>
       </button>
 
       <div class="lang-picker" id="lang-picker">
@@ -176,10 +176,7 @@
     function applyTheme() {
       const theme = manualThemeOverride || getAutoTheme();
       document.documentElement.setAttribute('data-theme', theme);
-      const now = new Date();
-      const hhmm = now.toTimeString().slice(0, 5);
       document.getElementById('theme-icon').textContent = theme === 'day' ? '☀️' : '🌙';
-      document.getElementById('theme-time').textContent = hhmm;
     }
     document.getElementById('theme-toggle-btn').onclick = () => {
       const current = document.documentElement.getAttribute('data-theme') || 'night';

@@ -77,6 +77,12 @@ body {
   border-radius: 6px;
 }
 .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.theme-toggle-btn {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+.theme-toggle-btn:hover {
+  transform: rotate(30deg);
+}
 
 .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
 .stepper { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
