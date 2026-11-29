@@ -128,8 +128,20 @@ const EN_BASE = {
   ctaTitle: 'Ready to farm with NASA satellite data?',
   ctaDesc: 'Open the interactive web game in a new browser tab.',
   ctaBtn: '🚀 Play Web Game (New Tab) ↗',
-  footerOrg: 'Organization: University of Engineering and Technology - Vietnam National University, Hanoi (VNU-UET)',
-  footerCredits: 'Independent educational project for NASA Space Apps Challenge. Data: NASA POWER, NASA GIBS/Worldview, FAO EcoCrop, OpenStreetMap/Leaflet. No NASA logos used; not endorsed by NASA.',
+  footerNoteLeft: 'Simulated agronomic outcomes do not replace real-world field advice or official forecasts.',
+  footerAiNote: 'AI-assisted implementation · Project source & docs · Feedback',
+  footerCol1Title: 'Schools & Institutes',
+  footerCol1Links: [
+    ['University of Engineering and Technology - VNU Hanoi (VNU-UET)', 'https://uet.vnu.edu.vn/'],
+    ['Faculty / Research Lab (To be updated)', '#developers'],
+  ],
+  footerCol2Title: 'Contact Farm with NASA Team',
+  footerCol2Items: [
+    ['Email: contact@farmwithnasa.edu.vn (placeholder)', 'mailto:contact@farmwithnasa.edu.vn'],
+    ['Phone: +84 (to be updated)', '#developers'],
+  ],
+  footerSourcesLine: 'Data & maps: NASA POWER · NASA GIBS/Worldview · SMAP/Crop-CASMA · FAO EcoCrop · OpenStreetMap/Leaflet',
+  footerCredits: '© 2026 Farm with NASA · MIT License · Independent educational project; no NASA logos used and not endorsed by NASA.',
 };
 
 const VI_TEXT = {
@@ -210,8 +222,20 @@ const VI_TEXT = {
   ctaTitle: 'Sẵn sàng trải nghiệm làm nông cùng dữ liệu vệ tinh NASA?',
   ctaDesc: 'Nhấn nút bên cạnh để mở web game tương tác trong một tab trình duyệt mới.',
   ctaBtn: '🚀 Chơi Web Game (Mở tab mới) ↗',
-  footerOrg: 'Tổ chức: Trường Đại học Công Nghệ - Đại học Quốc gia Hà Nội (VNU-UET)',
-  footerCredits: 'Dự án giáo dục độc lập tham gia NASA Space Apps Challenge. Nguồn dữ liệu: NASA POWER, NASA GIBS/Worldview, FAO EcoCrop, OpenStreetMap/Leaflet. Không sử dụng logo NASA và không được NASA bảo chứng.',
+  footerNoteLeft: 'Kết quả mô phỏng nông học mang tính giáo dục, không thay thế khuyến cáo canh tác ngoài thực địa.',
+  footerAiNote: 'Triển khai có AI hỗ trợ · Kho mã nguồn dự án · Góp ý cho dự án',
+  footerCol1Title: 'Trường và viện',
+  footerCol1Links: [
+    ['Trường Đại học Công Nghệ - Đại học Quốc gia Hà Nội (VNU-UET)', 'https://uet.vnu.edu.vn/'],
+    ['Đơn vị / Phòng thí nghiệm (Bổ sung sau)', '#developers'],
+  ],
+  footerCol2Title: 'Liên hệ nhóm Farm with NASA',
+  footerCol2Items: [
+    ['Email: contact@farmwithnasa.edu.vn (bổ sung sau)', 'mailto:contact@farmwithnasa.edu.vn'],
+    ['SĐT: +84 ... (bổ sung sau)', '#developers'],
+  ],
+  footerSourcesLine: 'Dữ liệu & bản đồ: NASA POWER · NASA GIBS/Worldview · SMAP/Crop-CASMA · FAO EcoCrop · OpenStreetMap/Leaflet',
+  footerCredits: '© 2026 Farm with NASA · Giấy phép MIT · Dự án giáo dục độc lập; không sử dụng logo NASA và không được NASA bảo chứng.',
 };
 
 export const HOME_I18N = {

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API &amp; Technical Architecture — Farm with NASA</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">NASA SPACE APPS</span>
+    </div>
+    <nav class="topbar-actions" aria-label="API Navigation">
+      <a href="./index.html" id="api-back-home" class="btn-outline nav-link">← Home</a>
+      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="api-play-btn" class="btn-primary-sm nav-link">🚀 Play Web Game ↗</a>
+    </nav>
+  </header>
+
+  <main class="container home-main">
+    <section class="hero-card api-hero">
+      <div class="hero-content">
+        <span class="tag">API &amp; Architecture</span>
+        <h1 id="api-page-h1" class="hero-project-title">API &amp; Technical Architecture</h1>
+        <p id="api-page-desc" class="hero-overview"></p>
+      </div>
+    </section>
+
+    <section class="home-section">
+      <div id="api-detail-cards" class="three-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 id="api-test-title">Live NASA POWER Endpoint Check</h2>
+        <button id="btn-test-power" class="btn-primary-sm" type="button">Test Live Query</button>
+      </div>
+      <p id="api-test-desc" class="muted"></p>
+      <pre id="api-test-output" class="mini-log" style="max-height:220px">Click "Test Live Query" to fetch real 20-year climatology from power.larc.nasa.gov for Mekong Delta (10.03°N, 105.78°E).</pre>
+    </section>
+  </main>
+
+  <script type="module">
+    import { resolveHomeTranslation } from './languages.js';
+
+    const lang = localStorage.getItem('farm_with_nasa_lang') || 'en';
+    const { entry, dict: t } = resolveHomeTranslation(lang);
+    document.documentElement.lang = entry.code;
+    document.title = `${t.apiTitle} — Farm with NASA`;
+    document.getElementById('api-back-home').textContent = entry.code === 'vi' ? '← Trang chủ' : '← Home';
+    document.getElementById('api-play-btn').textContent = t.heroPlay;
+    document.getElementById('api-page-h1').textContent = t.apiTitle;
+    document.getElementById('api-page-desc').textContent = t.apiDesc;
+
+    document.getElementById('api-detail-cards').innerHTML = t.apiItems
+      .map(([name, url, desc]) => `
+        <a href="${url}" target="_blank" rel="noopener noreferrer" class="ref-card">
+          <div class="ref-title">${name} ↗</div>
+          <p class="ref-desc">${desc}</p>
+        </a>
+      `)
+      .join('');
+
+    const out = document.getElementById('api-test-output');
+    document.getElementById('btn-test-power').onclick = async () => {
+      out.textContent = 'Querying NASA POWER API...';
+      try {
+        const url = 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,RH2M&community=AG&longitude=105.78&latitude=10.03&format=JSON';
+        const res = await fetch(url);
+        const data = await res.json();
+        out.textContent = JSON.stringify({
+          source: 'NASA POWER API (AG)',
+          coords: [10.03, 105.78],
+          T2M_ANN_C: data.properties.parameter.T2M.ANN,
+          PRECTOTCORR_ANN_mm_day: data.properties.parameter.PRECTOTCORR.ANN,
+          RH2M_ANN_pct: data.properties.parameter.RH2M.ANN,
+        }, null, 2);
+      } catch (err) {
+        out.textContent = 'Live request failed or offline: ' + err.message;
+      }
+    };
+  </script>
+</body>
+</html>
