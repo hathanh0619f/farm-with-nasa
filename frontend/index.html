@@ -7,39 +7,36 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Clean Top Toolbar: NO project h1 or subtitle here -->
+  <!-- 1. Top Toolbar: How to Play, Data, API, Developers, Multi-language Selector (NO h1, NO subtitle, NO Play button) -->
   <header class="topbar">
     <div class="brand">
       <span class="badge">NASA SPACE APPS</span>
     </div>
     <nav class="topbar-actions" aria-label="Top Toolbar">
-      <a href="#how-it-works" id="nav-how-btn" class="btn-outline nav-link">How It Works ↓</a>
+      <a href="#how-to-play" id="nav-how-btn" class="btn-outline nav-link">How to Play</a>
+      <a href="#data-sources" id="nav-data-btn" class="btn-outline nav-link">Data</a>
+      <a href="#api-section" id="nav-api-btn" class="btn-outline nav-link">API</a>
+      <a href="#developers" id="nav-devs-btn" class="btn-outline nav-link">Developers</a>
 
       <div class="lang-picker" id="lang-picker">
         <button id="home-lang-btn" class="btn-outline" type="button" aria-haspopup="listbox" aria-expanded="false">
-          🌐 <span id="current-lang-label">English</span> ▾
+          🌐 <span id="current-lang-label">🇺🇸 English</span> ▾
         </button>
         <div id="lang-dropdown" class="lang-dropdown hidden" role="listbox">
           <input id="lang-search" class="lang-search" type="search" placeholder="Search country or language..." autocomplete="off" />
           <div id="lang-list" class="lang-list"></div>
         </div>
       </div>
-
-      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="home-nav-play" class="btn-primary-sm nav-link">
-        🎮 Play Game (New Tab) ↗
-      </a>
     </nav>
   </header>
 
   <main class="container home-main">
-    <!-- Hero / Page Header Block (contains Project Name H1 & Subtitle) -->
+    <!-- 2. Title + Short 2-3 sentence Overview + Launch Game Button -->
     <section class="hero-card">
       <div class="hero-content">
         <span class="tag" id="hero-tag"></span>
         <h1 id="project-h1" class="hero-project-title">Farm with NASA</h1>
-        <p id="home-subtitle" class="hero-subtitle"></p>
-        <h2 id="hero-title"></h2>
-        <p id="hero-desc" class="muted"></p>
+        <p id="hero-overview" class="hero-overview"></p>
         <div class="hero-actions">
           <a href="./game.html" target="_blank" rel="noopener noreferrer" id="hero-play-btn" class="btn-hero-play nav-link"></a>
         </div>
@@ -65,26 +62,46 @@
       </div>
     </section>
 
-    <!-- How it works (4 steps) -->
-    <section id="how-it-works" class="home-section">
-      <h2 id="sec-flow-title" class="sec-title"></h2>
-      <div class="four-grid" id="flow-cards"></div>
+    <!-- 3. About & Purpose of the Web Game -->
+    <section id="purpose" class="home-section">
+      <h2 id="sec-purpose-title" class="sec-title"></h2>
+      <div class="three-grid" id="purpose-cards"></div>
     </section>
 
-    <!-- 5 Continents & NASA Data -->
-    <section class="home-section">
-      <h2 id="sec-nasa-title" class="sec-title"></h2>
-      <p id="sec-nasa-desc" class="muted"></p>
-      <div class="five-grid" id="continent-cards"></div>
+    <!-- 4. How to Play -->
+    <section id="how-to-play" class="home-section">
+      <h2 id="sec-how-title" class="sec-title"></h2>
+      <div class="four-grid" id="how-cards"></div>
     </section>
 
-    <!-- Key Innovations -->
-    <section class="home-section">
-      <h2 id="sec-feat-title" class="sec-title"></h2>
-      <div class="three-grid" id="feature-cards"></div>
+    <!-- 5. Game Mechanics, Scoring & Point Exchange -->
+    <section id="mechanics" class="home-section">
+      <h2 id="sec-mech-title" class="sec-title"></h2>
+      <div class="two-grid" id="mech-cards"></div>
     </section>
 
-    <!-- Bottom CTA -->
+    <!-- 6. Data Sources & Reference Links -->
+    <section id="data-sources" class="home-section">
+      <h2 id="sec-data-title" class="sec-title"></h2>
+      <p id="sec-data-desc" class="muted"></p>
+      <div class="three-grid" id="data-cards"></div>
+    </section>
+
+    <!-- 7. API & Technical Architecture -->
+    <section id="api-section" class="home-section">
+      <h2 id="sec-api-title" class="sec-title"></h2>
+      <p id="sec-api-desc" class="muted"></p>
+      <div class="three-grid" id="api-cards"></div>
+    </section>
+
+    <!-- 8. Developers (8 Team Members - Placeholder Slots) -->
+    <section id="developers" class="home-section">
+      <h2 id="sec-dev-title" class="sec-title"></h2>
+      <p id="sec-dev-desc" class="muted"></p>
+      <div class="four-grid" id="dev-cards"></div>
+    </section>
+
+    <!-- Bottom Launch Banner -->
     <section class="cta-banner">
       <div>
         <h3 id="cta-title"></h3>
@@ -93,8 +110,10 @@
       <a href="./game.html" target="_blank" rel="noopener noreferrer" id="cta-play-btn" class="btn-hero-play nav-link"></a>
     </section>
 
-    <footer class="home-footer muted">
-      <span id="footer-credits"></span>
+    <!-- 9. Footer with Organization: University of Engineering and Technology - VNU Hanoi -->
+    <footer class="home-footer">
+      <div id="footer-org" class="footer-org"></div>
+      <div id="footer-credits" class="muted"></div>
     </footer>
   </main>
 
@@ -157,42 +176,88 @@
     function renderHome() {
       const { entry, dict: t } = resolveHomeTranslation(currentLang);
       document.documentElement.lang = entry.code;
-      document.documentElement.dir = entry.code === 'ar' || entry.code === 'he' || entry.code === 'ur' || entry.code === 'fa' ? 'rtl' : 'ltr';
+      document.documentElement.dir = ['ar', 'he', 'ur', 'fa'].includes(entry.code) ? 'rtl' : 'ltr';
       document.title = t.pageTitle;
       document.getElementById('current-lang-label').textContent = `${entry.flag} ${entry.label}`;
       langSearch.placeholder = t.searchLangPlaceholder;
 
       document.getElementById('nav-how-btn').textContent = t.navHow;
-      document.getElementById('home-nav-play').textContent = t.navPlay;
-      document.getElementById('project-h1').textContent = t.projectName;
-      document.getElementById('home-subtitle').textContent = t.subtitle;
+      document.getElementById('nav-data-btn').textContent = t.navData;
+      document.getElementById('nav-api-btn').textContent = t.navApi;
+      document.getElementById('nav-devs-btn').textContent = t.navDevs;
+
       document.getElementById('hero-tag').textContent = t.heroTag;
-      document.getElementById('hero-title').textContent = t.heroTitle;
-      document.getElementById('hero-desc').textContent = t.heroDesc;
+      document.getElementById('project-h1').textContent = t.projectName;
+      document.getElementById('hero-overview').textContent = t.heroOverview;
       document.getElementById('hero-play-btn').textContent = t.heroPlay;
       document.getElementById('hero-note').textContent = t.heroNote;
       document.getElementById('stat-1').textContent = t.stat1;
       document.getElementById('stat-2').textContent = t.stat2;
       document.getElementById('stat-3').textContent = t.stat3;
       document.getElementById('stat-4').textContent = t.stat4;
-      document.getElementById('sec-flow-title').textContent = t.flowTitle;
-      document.getElementById('sec-nasa-title').textContent = t.nasaTitle;
-      document.getElementById('sec-nasa-desc').textContent = t.nasaDesc;
-      document.getElementById('sec-feat-title').textContent = t.featTitle;
+
+      document.getElementById('sec-purpose-title').textContent = t.purposeTitle;
+      document.getElementById('purpose-cards').innerHTML = t.purposeCards
+        .map(([h, b]) => `<div class="card"><h3>${h}</h3><p class="muted">${b}</p></div>`)
+        .join('');
+
+      document.getElementById('sec-how-title').textContent = t.howTitle;
+      document.getElementById('how-cards').innerHTML = t.howSteps
+        .map(([h, b]) => `<div class="card"><h3>${h}</h3><p class="muted">${b}</p></div>`)
+        .join('');
+
+      document.getElementById('sec-mech-title').textContent = t.mechTitle;
+      document.getElementById('mech-cards').innerHTML = t.mechCards
+        .map(([h, b]) => `<div class="card"><h3>${h}</h3><p class="muted">${b}</p></div>`)
+        .join('');
+
+      document.getElementById('sec-data-title').textContent = t.dataTitle;
+      document.getElementById('sec-data-desc').textContent = t.dataDesc;
+      document.getElementById('data-cards').innerHTML = t.dataLinks
+        .map(([name, url, desc]) => `
+          <div class="card flex-col-between">
+            <div>
+              <h3>${name}</h3>
+              <p class="muted">${desc}</p>
+            </div>
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="source-link">${url} ↗</a>
+          </div>
+        `)
+        .join('');
+
+      document.getElementById('sec-api-title').textContent = t.apiTitle;
+      document.getElementById('sec-api-desc').textContent = t.apiDesc;
+      document.getElementById('api-cards').innerHTML = t.apiItems
+        .map(([name, url, desc]) => `
+          <div class="card flex-col-between">
+            <div>
+              <h3>${name}</h3>
+              <p class="muted">${desc}</p>
+            </div>
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="source-link code-link">${url}</a>
+          </div>
+        `)
+        .join('');
+
+      document.getElementById('sec-dev-title').textContent = t.devTitle;
+      document.getElementById('sec-dev-desc').textContent = t.devDesc;
+      document.getElementById('dev-cards').innerHTML = t.devRoles
+        .map((role, idx) => `
+          <div class="card dev-card">
+            <div class="dev-avatar" aria-label="Avatar placeholder">${idx + 1}</div>
+            <h3>${t.devPlaceholderName} ${idx + 1}</h3>
+            <div class="tag ds-tag">${role}</div>
+            <p class="muted">${t.devPlaceholderBio}</p>
+          </div>
+        `)
+        .join('');
+
       document.getElementById('cta-title').textContent = t.ctaTitle;
       document.getElementById('cta-desc').textContent = t.ctaDesc;
       document.getElementById('cta-play-btn').textContent = t.ctaBtn;
-      document.getElementById('footer-credits').textContent = t.footer;
 
-      document.getElementById('flow-cards').innerHTML = t.flowCards
-        .map(([h, b]) => `<div class="card"><h3>${h}</h3><p class="muted">${b}</p></div>`)
-        .join('');
-      document.getElementById('continent-cards').innerHTML = t.continents
-        .map(([h, ds, b]) => `<div class="card"><h3>${h}</h3><div class="tag ds-tag">${ds}</div><p class="muted">${b}</p></div>`)
-        .join('');
-      document.getElementById('feature-cards').innerHTML = t.features
-        .map(([h, b]) => `<div class="card"><h3>${h}</h3><p class="muted">${b}</p></div>`)
-        .join('');
+      document.getElementById('footer-org').textContent = t.footerOrg;
+      document.getElementById('footer-credits').textContent = t.footerCredits;
     }
 
     renderHome();
