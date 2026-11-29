@@ -6,7 +6,7 @@ An interactive, bilingual (English / Vietnamese) educational farming game powere
 
 | | |
 |---|---|
-| 🎮 Playable Web Game | [`frontend/`](frontend/) (Zero-build static app — GitHub Pages ready) |
+| 🎮 Playable Web Game | [`frontend/`](frontend/) (`index.html` Landing Page → `game.html` 4-step game; GitHub Pages ready) |
 | 🧪 Simulation & Data Pipeline | [`farm-nav/`](farm-nav/) (`farmnav` Python package + unit tests) |
 | 📐 Schemas & Contracts | [`contracts/`](contracts/) |
 | 📚 Methodology & Validation | [`docs/METHOD.md`](docs/METHOD.md) · [`docs/VALIDATION.md`](docs/VALIDATION.md) |
@@ -69,9 +69,9 @@ flowchart LR
 python -m unittest discover -s farm-nav/tests -v
 python qa/verify_repo.py
 
-# 2. Launch the playable web game
+# 2. Launch the landing page & playable web game
 cd frontend && python -m http.server 8080
-# Open http://localhost:8080
+# Open http://localhost:8080 (landing page) or http://localhost:8080/game.html (game)
 ```
 
 ## AI use
@@ -83,4 +83,4 @@ The team defined the game concept, selected the NASA Space Apps challenge, verif
 Code: [MIT](LICENSE). Data & references: NASA POWER, NASA GIBS/Worldview, FAO EcoCrop, OpenStreetMap/Leaflet (see [docs/CREDITS.md](docs/CREDITS.md)).
 No NASA logos are used, and NASA has not endorsed this project.
 
-Team workflow: [AGENTS.md](AGENTS.md) · [HANDOFF.md](HANDOFF.md)
+Team workflow: [AGENTS.md](AGENTS.md) · [GEMINI.md](GEMINI.md) · [HANDOFF.md](HANDOFF.md)
