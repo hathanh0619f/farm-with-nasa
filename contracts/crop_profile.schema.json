@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TerraPulse Crop & Livestock Profiles",
+  "type": "object",
+  "required": ["metadata", "crops", "livestock"],
+  "properties": {
+    "crops": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "temp_opt_c", "rain_season_mm", "gdd_base_c", "gdd_maturity", "root_depth_cm", "price_per_kg_usd", "drought_sensitivity_by_week"]
+      }
+    },
+    "livestock": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "thi_comfort_max", "thi_severe", "base_output_usd_per_ha", "organic_manure_bonus"]
+      }
+    }
+  }
+}

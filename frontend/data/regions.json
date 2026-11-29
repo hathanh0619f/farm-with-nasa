@@ -1,0 +1,6040 @@
+{
+  "metadata": {
+    "source": "NASA POWER API (AG community)",
+    "fetched_utc": "2026-11-29T08:06:06Z",
+    "years": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "note": "Observed historical satellite/model reanalysis data from NASA POWER; game yields and forecasts are modeled simulations."
+  },
+  "regions": [
+    {
+      "id": "asia_mekong",
+      "continent": {
+        "en": "Asia",
+        "vi": "Chau A"
+      },
+      "name": {
+        "en": "Mekong Delta, Vietnam",
+        "vi": "Dong bang song Cuu Long, Viet Nam"
+      },
+      "lat": 10.03,
+      "lon": 105.78,
+      "elevation_m": 2,
+      "slope_deg": 0.4,
+      "focus_datasets": [
+        "NASA POWER",
+        "GPM IMERG",
+        "SMAP",
+        "NASADEM"
+      ],
+      "season_start_mmdd": "0601",
+      "season_weeks": 12,
+      "primary_risk": {
+        "en": "Flooding & Nitrogen Leaching",
+        "vi": "Ngap ung & Rua troi dam"
+      },
+      "recommended_crops": [
+        "rice",
+        "maize"
+      ],
+      "recommended_livestock": [
+        "duck",
+        "zebu"
+      ],
+      "summary": {
+        "en": "Tropical monsoon delta with intense wet-season rainfall and flat low-lying terrain.",
+        "vi": "Vung chau tho nhiet doi gio mua, mua lon tap trung va dia hinh bang phang thap."
+      },
+      "target_revenue_small": 1400,
+      "target_revenue_large": 52000,
+      "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG&longitude=105.78&latitude=10.03&format=JSON",
+      "climatology": {
+        "t2m_monthly": [
+          26.04,
+          27.62,
+          29.45,
+          30.54,
+          29.27,
+          27.66,
+          27.02,
+          26.88,
+          26.77,
+          26.61,
+          26.32,
+          25.66
+        ],
+        "rain_monthly_mm_day": [
+          0.62,
+          0.33,
+          0.66,
+          1.47,
+          4.64,
+          7.34,
+          6.47,
+          6.26,
+          7.44,
+          6.66,
+          4.0,
+          1.29
+        ],
+        "solar_monthly": [
+          17.84,
+          19.7,
+          20.65,
+          21.09,
+          19.3,
+          18.07,
+          17.39,
+          17.54,
+          17.34,
+          17.26,
+          17.33,
+          17.12
+        ],
+        "rh_monthly": [
+          75.1,
+          67.0,
+          63.1,
+          63.6,
+          75.8,
+          84.4,
+          86.9,
+          87.6,
+          87.9,
+          87.9,
+          86.6,
+          82.3
+        ],
+        "t2m_annual": 27.48,
+        "rain_annual_mm": 1442.0
+      },
+      "seasons_by_year": {
+        "2015": [
+          {
+            "week": 1,
+            "start_date": "20150601",
+            "t2m_c": 29.98,
+            "rain_mm": 14.3,
+            "solar_mj_m2": 21.05,
+            "rh_pct": 71.1,
+            "gwetroot": 0.536
+          },
+          {
+            "week": 2,
+            "start_date": "20150608",
+            "t2m_c": 30.24,
+            "rain_mm": 18.1,
+            "solar_mj_m2": 20.48,
+            "rh_pct": 69.3,
+            "gwetroot": 0.537
+          },
+          {
+            "week": 3,
+            "start_date": "20150615",
+            "t2m_c": 27.71,
+            "rain_mm": 78.9,
+            "solar_mj_m2": 15.37,
+            "rh_pct": 80.1,
+            "gwetroot": 0.587
+          },
+          {
+            "week": 4,
+            "start_date": "20150622",
+            "t2m_c": 27.27,
+            "rain_mm": 75.2,
+            "solar_mj_m2": 16.47,
+            "rh_pct": 84.6,
+            "gwetroot": 0.696
+          },
+          {
+            "week": 5,
+            "start_date": "20150629",
+            "t2m_c": 27.85,
+            "rain_mm": 16.1,
+            "solar_mj_m2": 20.77,
+            "rh_pct": 84.8,
+            "gwetroot": 0.697
+          },
+          {
+            "week": 6,
+            "start_date": "20150706",
+            "t2m_c": 27.56,
+            "rain_mm": 28.1,
+            "solar_mj_m2": 17.23,
+            "rh_pct": 86.1,
+            "gwetroot": 0.7
+          },
+          {
+            "week": 7,
+            "start_date": "20150713",
+            "t2m_c": 27.37,
+            "rain_mm": 37.4,
+            "solar_mj_m2": 14.66,
+            "rh_pct": 86.4,
+            "gwetroot": 0.714
+          },
+          {
+            "week": 8,
+            "start_date": "20150720",
+            "t2m_c": 27.77,
+            "rain_mm": 19.1,
+            "solar_mj_m2": 19.94,
+            "rh_pct": 80.7,
+            "gwetroot": 0.709
+          },
+          {
+            "week": 9,
+            "start_date": "20150727",
+            "t2m_c": 27.69,
+            "rain_mm": 19.4,
+            "solar_mj_m2": 18.24,
+            "rh_pct": 80.1,
+            "gwetroot": 0.684
+          },
+          {
+            "week": 10,
+            "start_date": "20150803",
+            "t2m_c": 26.55,
+            "rain_mm": 53.6,
+            "solar_mj_m2": 19.11,
+            "rh_pct": 86.8,
+            "gwetroot": 0.704
+          },
+          {
+            "week": 11,
+            "start_date": "20150810",
+            "t2m_c": 27.56,
+            "rain_mm": 34.8,
+            "solar_mj_m2": 19.59,
+            "rh_pct": 85.2,
+            "gwetroot": 0.729
+          },
+          {
+            "week": 12,
+            "start_date": "20150817",
+            "t2m_c": 27.73,
+            "rain_mm": 9.0,
+            "solar_mj_m2": 20.05,
+            "rh_pct": 84.6,
+            "gwetroot": 0.72
+          }
+        ],
+        "2016": [
+          {
+            "week": 1,
+            "start_date": "20160601",
+            "t2m_c": 27.82,
+            "rain_mm": 22.9,
+            "solar_mj_m2": 19.55,
+            "rh_pct": 86.9,
+            "gwetroot": 0.791
+          },
+          {
+            "week": 2,
+            "start_date": "20160608",
+            "t2m_c": 28.27,
+            "rain_mm": 2.8,
+            "solar_mj_m2": 19.71,
+            "rh_pct": 85.3,
+            "gwetroot": 0.77
+          },
+          {
+            "week": 3,
+            "start_date": "20160615",
+            "t2m_c": 27.05,
+            "rain_mm": 64.3,
+            "solar_mj_m2": 17.25,
+            "rh_pct": 86.7,
+            "gwetroot": 0.769
+          },
+          {
+            "week": 4,
+            "start_date": "20160622",
+            "t2m_c": 26.45,
+            "rain_mm": 90.8,
+            "solar_mj_m2": 13.47,
+            "rh_pct": 89.2,
+            "gwetroot": 0.844
+          },
+          {
+            "week": 5,
+            "start_date": "20160629",
+            "t2m_c": 27.07,
+            "rain_mm": 40.3,
+            "solar_mj_m2": 20.73,
+            "rh_pct": 88.5,
+            "gwetroot": 0.87
+          },
+          {
+            "week": 6,
+            "start_date": "20160706",
+            "t2m_c": 26.58,
+            "rain_mm": 115.5,
+            "solar_mj_m2": 16.12,
+            "rh_pct": 90.8,
+            "gwetroot": 0.899
+          },
+          {
+            "week": 7,
+            "start_date": "20160713",
+            "t2m_c": 27.34,
+            "rain_mm": 11.7,
+            "solar_mj_m2": 19.64,
+            "rh_pct": 89.7,
+            "gwetroot": 0.914
+          },
+          {
+            "week": 8,
+            "start_date": "20160720",
+            "t2m_c": 26.94,
+            "rain_mm": 36.2,
+            "solar_mj_m2": 19.04,
+            "rh_pct": 87.3,
+            "gwetroot": 0.896
+          },
+          {
+            "week": 9,
+            "start_date": "20160727",
+            "t2m_c": 26.63,
+            "rain_mm": 58.1,
+            "solar_mj_m2": 18.61,
+            "rh_pct": 88.3,
+            "gwetroot": 0.907
+          },
+          {
+            "week": 10,
+            "start_date": "20160803",
+            "t2m_c": 26.28,
+            "rain_mm": 53.0,
+            "solar_mj_m2": 17.64,
+            "rh_pct": 90.4,
+            "gwetroot": 0.929
+          },
+          {
+            "week": 11,
+            "start_date": "20160810",
+            "t2m_c": 26.92,
+            "rain_mm": 46.3,
+            "solar_mj_m2": 16.87,
+            "rh_pct": 89.0,
+            "gwetroot": 0.926
+          },
+          {
+            "week": 12,
+            "start_date": "20160817",
+            "t2m_c": 27.47,
+            "rain_mm": 9.4,
+            "solar_mj_m2": 17.26,
+            "rh_pct": 88.4,
+            "gwetroot": 0.896
+          }
+        ],
+        "2017": [
+          {
+            "week": 1,
+            "start_date": "20170601",
+            "t2m_c": 27.55,
+            "rain_mm": 57.8,
+            "solar_mj_m2": 17.42,
+            "rh_pct": 88.1,
+            "gwetroot": 0.793
+          },
+          {
+            "week": 2,
+            "start_date": "20170608",
+            "t2m_c": 27.62,
+            "rain_mm": 7.4,
+            "solar_mj_m2": 18.13,
+            "rh_pct": 85.6,
+            "gwetroot": 0.794
+          },
+          {
+            "week": 3,
+            "start_date": "20170615",
+            "t2m_c": 27.96,
+            "rain_mm": 16.7,
+            "solar_mj_m2": 21.41,
+            "rh_pct": 84.3,
+            "gwetroot": 0.754
+          },
+          {
+            "week": 4,
+            "start_date": "20170622",
+            "t2m_c": 26.87,
+            "rain_mm": 44.8,
+            "solar_mj_m2": 17.89,
+            "rh_pct": 88.0,
+            "gwetroot": 0.781
+          },
+          {
+            "week": 5,
+            "start_date": "20170629",
+            "t2m_c": 27.36,
+            "rain_mm": 13.1,
+            "solar_mj_m2": 19.04,
+            "rh_pct": 86.8,
+            "gwetroot": 0.763
+          },
+          {
+            "week": 6,
+            "start_date": "20170706",
+            "t2m_c": 27.15,
+            "rain_mm": 29.7,
+            "solar_mj_m2": 18.43,
+            "rh_pct": 86.2,
+            "gwetroot": 0.753
+          },
+          {
+            "week": 7,
+            "start_date": "20170713",
+            "t2m_c": 26.23,
+            "rain_mm": 88.9,
+            "solar_mj_m2": 14.01,
+            "rh_pct": 88.1,
+            "gwetroot": 0.816
+          },
+          {
+            "week": 8,
+            "start_date": "20170720",
+            "t2m_c": 26.6,
+            "rain_mm": 66.8,
+            "solar_mj_m2": 15.0,
+            "rh_pct": 88.3,
+            "gwetroot": 0.844
+          },
+          {
+            "week": 9,
+            "start_date": "20170727",
+            "t2m_c": 27.41,
+            "rain_mm": 29.1,
+            "solar_mj_m2": 16.71,
+            "rh_pct": 89.4,
+            "gwetroot": 0.867
+          },
+          {
+            "week": 10,
+            "start_date": "20170803",
+            "t2m_c": 27.11,
+            "rain_mm": 65.4,
+            "solar_mj_m2": 17.68,
+            "rh_pct": 89.9,
+            "gwetroot": 0.887
+          },
+          {
+            "week": 11,
+            "start_date": "20170810",
+            "t2m_c": 27.06,
+            "rain_mm": 78.8,
+            "solar_mj_m2": 18.99,
+            "rh_pct": 89.4,
+            "gwetroot": 0.889
+          },
+          {
+            "week": 12,
+            "start_date": "20170817",
+            "t2m_c": 26.47,
+            "rain_mm": 88.7,
+            "solar_mj_m2": 17.14,
+            "rh_pct": 89.7,
+            "gwetroot": 0.936
+          }
+        ],
+        "2018": [
+          {
+            "week": 1,
+            "start_date": "20180601",
+            "t2m_c": 27.23,
+            "rain_mm": 94.3,
+            "solar_mj_m2": 15.9,
+            "rh_pct": 87.0,
+            "gwetroot": 0.783
+          },
+          {
+            "week": 2,
+            "start_date": "20180608",
+            "t2m_c": 27.11,
+            "rain_mm": 58.6,
+            "solar_mj_m2": 15.36,
+            "rh_pct": 85.8,
+            "gwetroot": 0.84
+          },
+          {
+            "week": 3,
+            "start_date": "20180615",
+            "t2m_c": 26.95,
+            "rain_mm": 111.0,
+            "solar_mj_m2": 17.02,
+            "rh_pct": 90.7,
+            "gwetroot": 0.893
+          },
+          {
+            "week": 4,
+            "start_date": "20180622",
+            "t2m_c": 26.81,
+            "rain_mm": 44.0,
+            "solar_mj_m2": 19.68,
+            "rh_pct": 88.6,
+            "gwetroot": 0.913
+          },
+          {
+            "week": 5,
+            "start_date": "20180629",
+            "t2m_c": 26.95,
+            "rain_mm": 86.5,
+            "solar_mj_m2": 20.57,
+            "rh_pct": 88.0,
+            "gwetroot": 0.914
+          },
+          {
+            "week": 6,
+            "start_date": "20180706",
+            "t2m_c": 26.41,
+            "rain_mm": 155.3,
+            "solar_mj_m2": 17.11,
+            "rh_pct": 90.7,
+            "gwetroot": 0.981
+          },
+          {
+            "week": 7,
+            "start_date": "20180713",
+            "t2m_c": 26.52,
+            "rain_mm": 119.0,
+            "solar_mj_m2": 12.15,
+            "rh_pct": 91.7,
+            "gwetroot": 0.999
+          },
+          {
+            "week": 8,
+            "start_date": "20180720",
+            "t2m_c": 26.88,
+            "rain_mm": 21.8,
+            "solar_mj_m2": 18.11,
+            "rh_pct": 91.6,
+            "gwetroot": 0.987
+          },
+          {
+            "week": 9,
+            "start_date": "20180727",
+            "t2m_c": 26.66,
+            "rain_mm": 69.5,
+            "solar_mj_m2": 19.56,
+            "rh_pct": 90.1,
+            "gwetroot": 0.98
+          },
+          {
+            "week": 10,
+            "start_date": "20180803",
+            "t2m_c": 26.11,
+            "rain_mm": 95.2,
+            "solar_mj_m2": 15.87,
+            "rh_pct": 90.9,
+            "gwetroot": 0.987
+          },
+          {
+            "week": 11,
+            "start_date": "20180810",
+            "t2m_c": 26.45,
+            "rain_mm": 79.4,
+            "solar_mj_m2": 13.7,
+            "rh_pct": 90.5,
+            "gwetroot": 0.993
+          },
+          {
+            "week": 12,
+            "start_date": "20180817",
+            "t2m_c": 26.64,
+            "rain_mm": 58.7,
+            "solar_mj_m2": 15.88,
+            "rh_pct": 91.5,
+            "gwetroot": 0.986
+          }
+        ],
+        "2019": [
+          {
+            "week": 1,
+            "start_date": "20190601",
+            "t2m_c": 28.0,
+            "rain_mm": 78.7,
+            "solar_mj_m2": 18.73,
+            "rh_pct": 83.8,
+            "gwetroot": 0.757
+          },
+          {
+            "week": 2,
+            "start_date": "20190608",
+            "t2m_c": 27.83,
+            "rain_mm": 169.5,
+            "solar_mj_m2": 18.18,
+            "rh_pct": 89.7,
+            "gwetroot": 0.906
+          },
+          {
+            "week": 3,
+            "start_date": "20190615",
+            "t2m_c": 27.32,
+            "rain_mm": 108.6,
+            "solar_mj_m2": 18.11,
+            "rh_pct": 91.6,
+            "gwetroot": 0.957
+          },
+          {
+            "week": 4,
+            "start_date": "20190622",
+            "t2m_c": 27.02,
+            "rain_mm": 98.3,
+            "solar_mj_m2": 17.94,
+            "rh_pct": 91.5,
+            "gwetroot": 0.984
+          },
+          {
+            "week": 5,
+            "start_date": "20190629",
+            "t2m_c": 26.73,
+            "rain_mm": 127.0,
+            "solar_mj_m2": 13.49,
+            "rh_pct": 90.0,
+            "gwetroot": 0.993
+          },
+          {
+            "week": 6,
+            "start_date": "20190706",
+            "t2m_c": 27.16,
+            "rain_mm": 6.1,
+            "solar_mj_m2": 21.18,
+            "rh_pct": 89.5,
+            "gwetroot": 0.979
+          },
+          {
+            "week": 7,
+            "start_date": "20190713",
+            "t2m_c": 26.99,
+            "rain_mm": 81.3,
+            "solar_mj_m2": 18.32,
+            "rh_pct": 91.2,
+            "gwetroot": 0.964
+          },
+          {
+            "week": 8,
+            "start_date": "20190720",
+            "t2m_c": 27.0,
+            "rain_mm": 31.6,
+            "solar_mj_m2": 18.16,
+            "rh_pct": 88.8,
+            "gwetroot": 0.984
+          },
+          {
+            "week": 9,
+            "start_date": "20190727",
+            "t2m_c": 26.94,
+            "rain_mm": 99.8,
+            "solar_mj_m2": 16.2,
+            "rh_pct": 90.3,
+            "gwetroot": 0.973
+          },
+          {
+            "week": 10,
+            "start_date": "20190803",
+            "t2m_c": 26.24,
+            "rain_mm": 178.9,
+            "solar_mj_m2": 11.57,
+            "rh_pct": 92.5,
+            "gwetroot": 1.0
+          },
+          {
+            "week": 11,
+            "start_date": "20190810",
+            "t2m_c": 27.07,
+            "rain_mm": 26.0,
+            "solar_mj_m2": 17.55,
+            "rh_pct": 92.3,
+            "gwetroot": 0.993
+          },
+          {
+            "week": 12,
+            "start_date": "20190817",
+            "t2m_c": 27.15,
+            "rain_mm": 9.3,
+            "solar_mj_m2": 18.36,
+            "rh_pct": 90.2,
+            "gwetroot": 0.966
+          }
+        ],
+        "2020": [
+          {
+            "week": 1,
+            "start_date": "20200601",
+            "t2m_c": 28.14,
+            "rain_mm": 87.5,
+            "solar_mj_m2": 20.02,
+            "rh_pct": 83.6,
+            "gwetroot": 0.704
+          },
+          {
+            "week": 2,
+            "start_date": "20200608",
+            "t2m_c": 27.69,
+            "rain_mm": 587.8,
+            "solar_mj_m2": 16.74,
+            "rh_pct": 86.9,
+            "gwetroot": 0.767
+          },
+          {
+            "week": 3,
+            "start_date": "20200615",
+            "t2m_c": 27.53,
+            "rain_mm": 164.9,
+            "solar_mj_m2": 18.14,
+            "rh_pct": 88.8,
+            "gwetroot": 0.896
+          },
+          {
+            "week": 4,
+            "start_date": "20200622",
+            "t2m_c": 27.09,
+            "rain_mm": 67.8,
+            "solar_mj_m2": 19.73,
+            "rh_pct": 89.2,
+            "gwetroot": 0.911
+          },
+          {
+            "week": 5,
+            "start_date": "20200629",
+            "t2m_c": 26.76,
+            "rain_mm": 85.9,
+            "solar_mj_m2": 15.52,
+            "rh_pct": 88.4,
+            "gwetroot": 0.96
+          },
+          {
+            "week": 6,
+            "start_date": "20200706",
+            "t2m_c": 26.9,
+            "rain_mm": 49.5,
+            "solar_mj_m2": 18.27,
+            "rh_pct": 88.8,
+            "gwetroot": 0.964
+          },
+          {
+            "week": 7,
+            "start_date": "20200713",
+            "t2m_c": 27.18,
+            "rain_mm": 40.3,
+            "solar_mj_m2": 19.38,
+            "rh_pct": 88.1,
+            "gwetroot": 0.963
+          },
+          {
+            "week": 8,
+            "start_date": "20200720",
+            "t2m_c": 27.55,
+            "rain_mm": 30.9,
+            "solar_mj_m2": 19.03,
+            "rh_pct": 85.2,
+            "gwetroot": 0.954
+          },
+          {
+            "week": 9,
+            "start_date": "20200727",
+            "t2m_c": 27.04,
+            "rain_mm": 203.6,
+            "solar_mj_m2": 16.79,
+            "rh_pct": 90.4,
+            "gwetroot": 0.964
+          },
+          {
+            "week": 10,
+            "start_date": "20200803",
+            "t2m_c": 26.4,
+            "rain_mm": 64.4,
+            "solar_mj_m2": 15.65,
+            "rh_pct": 92.4,
+            "gwetroot": 0.993
+          },
+          {
+            "week": 11,
+            "start_date": "20200810",
+            "t2m_c": 26.76,
+            "rain_mm": 36.6,
+            "solar_mj_m2": 17.39,
+            "rh_pct": 90.5,
+            "gwetroot": 0.99
+          },
+          {
+            "week": 12,
+            "start_date": "20200817",
+            "t2m_c": 27.16,
+            "rain_mm": 10.2,
+            "solar_mj_m2": 20.1,
+            "rh_pct": 87.4,
+            "gwetroot": 0.96
+          }
+        ],
+        "2021": [
+          {
+            "week": 1,
+            "start_date": "20210601",
+            "t2m_c": 27.99,
+            "rain_mm": 43.9,
+            "solar_mj_m2": 20.17,
+            "rh_pct": 87.8,
+            "gwetroot": 0.881
+          },
+          {
+            "week": 2,
+            "start_date": "20210608",
+            "t2m_c": 26.62,
+            "rain_mm": 119.8,
+            "solar_mj_m2": 15.45,
+            "rh_pct": 89.3,
+            "gwetroot": 0.943
+          },
+          {
+            "week": 3,
+            "start_date": "20210615",
+            "t2m_c": 26.91,
+            "rain_mm": 22.2,
+            "solar_mj_m2": 21.8,
+            "rh_pct": 88.4,
+            "gwetroot": 0.953
+          },
+          {
+            "week": 4,
+            "start_date": "20210622",
+            "t2m_c": 27.28,
+            "rain_mm": 14.6,
+            "solar_mj_m2": 20.65,
+            "rh_pct": 87.4,
+            "gwetroot": 0.923
+          },
+          {
+            "week": 5,
+            "start_date": "20210629",
+            "t2m_c": 27.25,
+            "rain_mm": 19.7,
+            "solar_mj_m2": 19.69,
+            "rh_pct": 87.3,
+            "gwetroot": 0.883
+          },
+          {
+            "week": 6,
+            "start_date": "20210706",
+            "t2m_c": 26.42,
+            "rain_mm": 196.8,
+            "solar_mj_m2": 16.18,
+            "rh_pct": 91.0,
+            "gwetroot": 0.971
+          },
+          {
+            "week": 7,
+            "start_date": "20210713",
+            "t2m_c": 26.69,
+            "rain_mm": 81.7,
+            "solar_mj_m2": 17.8,
+            "rh_pct": 89.0,
+            "gwetroot": 0.989
+          },
+          {
+            "week": 8,
+            "start_date": "20210720",
+            "t2m_c": 27.15,
+            "rain_mm": 58.4,
+            "solar_mj_m2": 14.74,
+            "rh_pct": 89.9,
+            "gwetroot": 0.979
+          },
+          {
+            "week": 9,
+            "start_date": "20210727",
+            "t2m_c": 27.07,
+            "rain_mm": 114.5,
+            "solar_mj_m2": 16.08,
+            "rh_pct": 91.4,
+            "gwetroot": 0.993
+          },
+          {
+            "week": 10,
+            "start_date": "20210803",
+            "t2m_c": 27.21,
+            "rain_mm": 10.5,
+            "solar_mj_m2": 19.8,
+            "rh_pct": 90.3,
+            "gwetroot": 0.98
+          },
+          {
+            "week": 11,
+            "start_date": "20210810",
+            "t2m_c": 27.01,
+            "rain_mm": 50.5,
+            "solar_mj_m2": 16.73,
+            "rh_pct": 88.9,
+            "gwetroot": 0.971
+          },
+          {
+            "week": 12,
+            "start_date": "20210817",
+            "t2m_c": 26.98,
+            "rain_mm": 75.4,
+            "solar_mj_m2": 19.94,
+            "rh_pct": 88.2,
+            "gwetroot": 0.979
+          }
+        ],
+        "2022": [
+          {
+            "week": 1,
+            "start_date": "20220601",
+            "t2m_c": 27.14,
+            "rain_mm": 35.2,
+            "solar_mj_m2": 17.95,
+            "rh_pct": 89.2,
+            "gwetroot": 0.904
+          },
+          {
+            "week": 2,
+            "start_date": "20220608",
+            "t2m_c": 27.61,
+            "rain_mm": 23.6,
+            "solar_mj_m2": 20.76,
+            "rh_pct": 86.2,
+            "gwetroot": 0.889
+          },
+          {
+            "week": 3,
+            "start_date": "20220615",
+            "t2m_c": 27.57,
+            "rain_mm": 53.8,
+            "solar_mj_m2": 20.81,
+            "rh_pct": 86.3,
+            "gwetroot": 0.879
+          },
+          {
+            "week": 4,
+            "start_date": "20220622",
+            "t2m_c": 27.22,
+            "rain_mm": 68.0,
+            "solar_mj_m2": 19.1,
+            "rh_pct": 87.6,
+            "gwetroot": 0.931
+          },
+          {
+            "week": 5,
+            "start_date": "20220629",
+            "t2m_c": 27.09,
+            "rain_mm": 82.0,
+            "solar_mj_m2": 15.25,
+            "rh_pct": 91.2,
+            "gwetroot": 0.959
+          },
+          {
+            "week": 6,
+            "start_date": "20220706",
+            "t2m_c": 26.57,
+            "rain_mm": 230.5,
+            "solar_mj_m2": 16.33,
+            "rh_pct": 91.8,
+            "gwetroot": 0.983
+          },
+          {
+            "week": 7,
+            "start_date": "20220713",
+            "t2m_c": 26.75,
+            "rain_mm": 85.8,
+            "solar_mj_m2": 16.64,
+            "rh_pct": 92.0,
+            "gwetroot": 0.997
+          },
+          {
+            "week": 8,
+            "start_date": "20220720",
+            "t2m_c": 27.03,
+            "rain_mm": 55.9,
+            "solar_mj_m2": 16.72,
+            "rh_pct": 87.3,
+            "gwetroot": 0.99
+          },
+          {
+            "week": 9,
+            "start_date": "20220727",
+            "t2m_c": 27.21,
+            "rain_mm": 49.9,
+            "solar_mj_m2": 18.45,
+            "rh_pct": 88.3,
+            "gwetroot": 0.97
+          },
+          {
+            "week": 10,
+            "start_date": "20220803",
+            "t2m_c": 25.97,
+            "rain_mm": 82.8,
+            "solar_mj_m2": 15.44,
+            "rh_pct": 90.6,
+            "gwetroot": 0.987
+          },
+          {
+            "week": 11,
+            "start_date": "20220810",
+            "t2m_c": 26.77,
+            "rain_mm": 50.0,
+            "solar_mj_m2": 16.81,
+            "rh_pct": 89.3,
+            "gwetroot": 0.989
+          },
+          {
+            "week": 12,
+            "start_date": "20220817",
+            "t2m_c": 26.92,
+            "rain_mm": 29.3,
+            "solar_mj_m2": 18.15,
+            "rh_pct": 89.6,
+            "gwetroot": 0.966
+          }
+        ],
+        "2023": [
+          {
+            "week": 1,
+            "start_date": "20230601",
+            "t2m_c": 27.94,
+            "rain_mm": 64.4,
+            "solar_mj_m2": 17.31,
+            "rh_pct": 87.4,
+            "gwetroot": 0.716
+          },
+          {
+            "week": 2,
+            "start_date": "20230608",
+            "t2m_c": 27.53,
+            "rain_mm": 52.9,
+            "solar_mj_m2": 15.92,
+            "rh_pct": 87.8,
+            "gwetroot": 0.783
+          },
+          {
+            "week": 3,
+            "start_date": "20230615",
+            "t2m_c": 27.8,
+            "rain_mm": 42.9,
+            "solar_mj_m2": 20.21,
+            "rh_pct": 86.6,
+            "gwetroot": 0.804
+          },
+          {
+            "week": 4,
+            "start_date": "20230622",
+            "t2m_c": 27.78,
+            "rain_mm": 62.2,
+            "solar_mj_m2": 18.51,
+            "rh_pct": 87.2,
+            "gwetroot": 0.807
+          },
+          {
+            "week": 5,
+            "start_date": "20230629",
+            "t2m_c": 27.77,
+            "rain_mm": 38.7,
+            "solar_mj_m2": 16.38,
+            "rh_pct": 86.9,
+            "gwetroot": 0.846
+          },
+          {
+            "week": 6,
+            "start_date": "20230706",
+            "t2m_c": 27.78,
+            "rain_mm": 25.5,
+            "solar_mj_m2": 19.09,
+            "rh_pct": 86.5,
+            "gwetroot": 0.847
+          },
+          {
+            "week": 7,
+            "start_date": "20230713",
+            "t2m_c": 27.28,
+            "rain_mm": 184.3,
+            "solar_mj_m2": 14.75,
+            "rh_pct": 89.7,
+            "gwetroot": 0.877
+          },
+          {
+            "week": 8,
+            "start_date": "20230720",
+            "t2m_c": 26.66,
+            "rain_mm": 93.7,
+            "solar_mj_m2": 13.87,
+            "rh_pct": 91.0,
+            "gwetroot": 0.961
+          },
+          {
+            "week": 9,
+            "start_date": "20230727",
+            "t2m_c": 27.21,
+            "rain_mm": 166.6,
+            "solar_mj_m2": 14.97,
+            "rh_pct": 91.4,
+            "gwetroot": 0.983
+          },
+          {
+            "week": 10,
+            "start_date": "20230803",
+            "t2m_c": 27.28,
+            "rain_mm": 13.2,
+            "solar_mj_m2": 19.62,
+            "rh_pct": 88.8,
+            "gwetroot": 0.969
+          },
+          {
+            "week": 11,
+            "start_date": "20230810",
+            "t2m_c": 27.77,
+            "rain_mm": 50.7,
+            "solar_mj_m2": 20.27,
+            "rh_pct": 88.2,
+            "gwetroot": 0.931
+          },
+          {
+            "week": 12,
+            "start_date": "20230817",
+            "t2m_c": 27.31,
+            "rain_mm": 77.7,
+            "solar_mj_m2": 17.86,
+            "rh_pct": 89.6,
+            "gwetroot": 0.969
+          }
+        ],
+        "2024": [
+          {
+            "week": 1,
+            "start_date": "20240601",
+            "t2m_c": 29.04,
+            "rain_mm": 21.3,
+            "solar_mj_m2": 20.05,
+            "rh_pct": 82.8,
+            "gwetroot": 0.677
+          },
+          {
+            "week": 2,
+            "start_date": "20240608",
+            "t2m_c": 28.55,
+            "rain_mm": 45.6,
+            "solar_mj_m2": 19.29,
+            "rh_pct": 83.6,
+            "gwetroot": 0.7
+          },
+          {
+            "week": 3,
+            "start_date": "20240615",
+            "t2m_c": 28.44,
+            "rain_mm": 48.4,
+            "solar_mj_m2": 18.91,
+            "rh_pct": 84.8,
+            "gwetroot": 0.701
+          },
+          {
+            "week": 4,
+            "start_date": "20240622",
+            "t2m_c": 27.24,
+            "rain_mm": 126.4,
+            "solar_mj_m2": 16.5,
+            "rh_pct": 88.3,
+            "gwetroot": 0.831
+          },
+          {
+            "week": 5,
+            "start_date": "20240629",
+            "t2m_c": 27.62,
+            "rain_mm": 54.6,
+            "solar_mj_m2": 18.95,
+            "rh_pct": 87.1,
+            "gwetroot": 0.846
+          },
+          {
+            "week": 6,
+            "start_date": "20240706",
+            "t2m_c": 27.61,
+            "rain_mm": 137.8,
+            "solar_mj_m2": 17.54,
+            "rh_pct": 87.8,
+            "gwetroot": 0.877
+          },
+          {
+            "week": 7,
+            "start_date": "20240713",
+            "t2m_c": 26.77,
+            "rain_mm": 165.9,
+            "solar_mj_m2": 12.59,
+            "rh_pct": 91.8,
+            "gwetroot": 0.964
+          },
+          {
+            "week": 8,
+            "start_date": "20240720",
+            "t2m_c": 27.26,
+            "rain_mm": 86.0,
+            "solar_mj_m2": 15.19,
+            "rh_pct": 91.4,
+            "gwetroot": 0.993
+          },
+          {
+            "week": 9,
+            "start_date": "20240727",
+            "t2m_c": 27.22,
+            "rain_mm": 46.8,
+            "solar_mj_m2": 17.71,
+            "rh_pct": 90.4,
+            "gwetroot": 0.989
+          },
+          {
+            "week": 10,
+            "start_date": "20240803",
+            "t2m_c": 27.25,
+            "rain_mm": 67.8,
+            "solar_mj_m2": 18.13,
+            "rh_pct": 90.5,
+            "gwetroot": 0.987
+          },
+          {
+            "week": 11,
+            "start_date": "20240810",
+            "t2m_c": 27.93,
+            "rain_mm": 29.5,
+            "solar_mj_m2": 20.39,
+            "rh_pct": 89.4,
+            "gwetroot": 0.967
+          },
+          {
+            "week": 12,
+            "start_date": "20240817",
+            "t2m_c": 28.18,
+            "rain_mm": 23.1,
+            "solar_mj_m2": 20.32,
+            "rh_pct": 85.9,
+            "gwetroot": 0.944
+          }
+        ]
+      }
+    },
+    {
+      "id": "europe_andalusia",
+      "continent": {
+        "en": "Europe",
+        "vi": "Chau Au"
+      },
+      "name": {
+        "en": "Andalusia, Spain",
+        "vi": "Andalusia, Tay Ban Nha"
+      },
+      "lat": 37.39,
+      "lon": -5.98,
+      "elevation_m": 18,
+      "slope_deg": 2.1,
+      "focus_datasets": [
+        "NASA POWER",
+        "SMAP",
+        "ESI / OpenET",
+        "GIBS"
+      ],
+      "season_start_mmdd": "0401",
+      "season_weeks": 12,
+      "primary_risk": {
+        "en": "Flash Drought & Evaporative Stress",
+        "vi": "Han han bat thuong & Cang thang bay hoi"
+      },
+      "recommended_crops": [
+        "wheat",
+        "grape"
+      ],
+      "recommended_livestock": [
+        "sheep",
+        "dairy_cow"
+      ],
+      "summary": {
+        "en": "Mediterranean basin where spring-summer evaporative demand spikes rapidly.",
+        "vi": "Vung Dia Trung Hai noi nhu cau bay hoi nuoc tang vot vao cuoi xuan dau he."
+      },
+      "target_revenue_small": 1500,
+      "target_revenue_large": 56000,
+      "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG&longitude=-5.98&latitude=37.39&format=JSON",
+      "climatology": {
+        "t2m_monthly": [
+          8.96,
+          10.01,
+          12.66,
+          15.56,
+          19.91,
+          25.31,
+          28.61,
+          28.63,
+          24.25,
+          19.06,
+          12.85,
+          9.78
+        ],
+        "rain_monthly_mm_day": [
+          1.56,
+          1.72,
+          1.86,
+          1.76,
+          0.91,
+          0.18,
+          0.02,
+          0.11,
+          0.8,
+          2.28,
+          2.38,
+          1.84
+        ],
+        "solar_monthly": [
+          9.32,
+          12.38,
+          16.49,
+          20.43,
+          24.69,
+          27.89,
+          28.5,
+          25.24,
+          19.39,
+          13.92,
+          10.06,
+          8.35
+        ],
+        "rh_monthly": [
+          81.6,
+          77.7,
+          73.6,
+          68.5,
+          57.8,
+          44.9,
+          35.8,
+          37.4,
+          50.9,
+          65.7,
+          76.2,
+          81.4
+        ],
+        "t2m_annual": 18.01,
+        "rain_annual_mm": 467.0
+      },
+      "seasons_by_year": {
+        "2015": [
+          {
+            "week": 1,
+            "start_date": "20150401",
+            "t2m_c": 17.38,
+            "rain_mm": 2.9,
+            "solar_mj_m2": 21.28,
+            "rh_pct": 66.7,
+            "gwetroot": 0.641
+          },
+          {
+            "week": 2,
+            "start_date": "20150408",
+            "t2m_c": 14.94,
+            "rain_mm": 17.4,
+            "solar_mj_m2": 17.32,
+            "rh_pct": 72.4,
+            "gwetroot": 0.643
+          },
+          {
+            "week": 3,
+            "start_date": "20150415",
+            "t2m_c": 16.15,
+            "rain_mm": 12.1,
+            "solar_mj_m2": 22.37,
+            "rh_pct": 66.0,
+            "gwetroot": 0.646
+          },
+          {
+            "week": 4,
+            "start_date": "20150422",
+            "t2m_c": 16.84,
+            "rain_mm": 6.8,
+            "solar_mj_m2": 18.71,
+            "rh_pct": 67.3,
+            "gwetroot": 0.626
+          },
+          {
+            "week": 5,
+            "start_date": "20150429",
+            "t2m_c": 20.0,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 24.42,
+            "rh_pct": 57.3,
+            "gwetroot": 0.606
+          },
+          {
+            "week": 6,
+            "start_date": "20150506",
+            "t2m_c": 22.11,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.3,
+            "rh_pct": 49.2,
+            "gwetroot": 0.581
+          },
+          {
+            "week": 7,
+            "start_date": "20150513",
+            "t2m_c": 24.35,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.91,
+            "rh_pct": 36.7,
+            "gwetroot": 0.559
+          },
+          {
+            "week": 8,
+            "start_date": "20150520",
+            "t2m_c": 21.63,
+            "rain_mm": 1.5,
+            "solar_mj_m2": 26.0,
+            "rh_pct": 44.9,
+            "gwetroot": 0.547
+          },
+          {
+            "week": 9,
+            "start_date": "20150527",
+            "t2m_c": 24.94,
+            "rain_mm": 1.0,
+            "solar_mj_m2": 28.17,
+            "rh_pct": 43.4,
+            "gwetroot": 0.539
+          },
+          {
+            "week": 10,
+            "start_date": "20150603",
+            "t2m_c": 25.82,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.44,
+            "rh_pct": 35.6,
+            "gwetroot": 0.529
+          },
+          {
+            "week": 11,
+            "start_date": "20150610",
+            "t2m_c": 20.98,
+            "rain_mm": 3.5,
+            "solar_mj_m2": 22.26,
+            "rh_pct": 53.3,
+            "gwetroot": 0.523
+          },
+          {
+            "week": 12,
+            "start_date": "20150617",
+            "t2m_c": 27.07,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.73,
+            "rh_pct": 36.8,
+            "gwetroot": 0.52
+          }
+        ],
+        "2016": [
+          {
+            "week": 1,
+            "start_date": "20160401",
+            "t2m_c": 13.03,
+            "rain_mm": 22.4,
+            "solar_mj_m2": 19.4,
+            "rh_pct": 66.5,
+            "gwetroot": 0.641
+          },
+          {
+            "week": 2,
+            "start_date": "20160408",
+            "t2m_c": 13.31,
+            "rain_mm": 20.4,
+            "solar_mj_m2": 18.82,
+            "rh_pct": 73.6,
+            "gwetroot": 0.646
+          },
+          {
+            "week": 3,
+            "start_date": "20160415",
+            "t2m_c": 14.88,
+            "rain_mm": 30.6,
+            "solar_mj_m2": 16.35,
+            "rh_pct": 77.2,
+            "gwetroot": 0.659
+          },
+          {
+            "week": 4,
+            "start_date": "20160422",
+            "t2m_c": 17.76,
+            "rain_mm": 1.1,
+            "solar_mj_m2": 23.31,
+            "rh_pct": 62.9,
+            "gwetroot": 0.654
+          },
+          {
+            "week": 5,
+            "start_date": "20160429",
+            "t2m_c": 17.81,
+            "rain_mm": 5.0,
+            "solar_mj_m2": 22.02,
+            "rh_pct": 56.0,
+            "gwetroot": 0.624
+          },
+          {
+            "week": 6,
+            "start_date": "20160506",
+            "t2m_c": 14.34,
+            "rain_mm": 113.3,
+            "solar_mj_m2": 12.63,
+            "rh_pct": 84.0,
+            "gwetroot": 0.7
+          },
+          {
+            "week": 7,
+            "start_date": "20160513",
+            "t2m_c": 18.67,
+            "rain_mm": 1.4,
+            "solar_mj_m2": 26.05,
+            "rh_pct": 67.8,
+            "gwetroot": 0.733
+          },
+          {
+            "week": 8,
+            "start_date": "20160520",
+            "t2m_c": 19.65,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.67,
+            "rh_pct": 63.5,
+            "gwetroot": 0.679
+          },
+          {
+            "week": 9,
+            "start_date": "20160527",
+            "t2m_c": 19.7,
+            "rain_mm": 5.6,
+            "solar_mj_m2": 27.42,
+            "rh_pct": 59.4,
+            "gwetroot": 0.65
+          },
+          {
+            "week": 10,
+            "start_date": "20160603",
+            "t2m_c": 24.22,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.37,
+            "rh_pct": 52.3,
+            "gwetroot": 0.613
+          },
+          {
+            "week": 11,
+            "start_date": "20160610",
+            "t2m_c": 23.41,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 28.73,
+            "rh_pct": 51.6,
+            "gwetroot": 0.579
+          },
+          {
+            "week": 12,
+            "start_date": "20160617",
+            "t2m_c": 24.78,
+            "rain_mm": 1.1,
+            "solar_mj_m2": 31.04,
+            "rh_pct": 41.8,
+            "gwetroot": 0.559
+          }
+        ],
+        "2017": [
+          {
+            "week": 1,
+            "start_date": "20170401",
+            "t2m_c": 15.21,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 24.79,
+            "rh_pct": 62.3,
+            "gwetroot": 0.711
+          },
+          {
+            "week": 2,
+            "start_date": "20170408",
+            "t2m_c": 17.15,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 24.91,
+            "rh_pct": 62.4,
+            "gwetroot": 0.673
+          },
+          {
+            "week": 3,
+            "start_date": "20170415",
+            "t2m_c": 18.81,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 23.63,
+            "rh_pct": 57.5,
+            "gwetroot": 0.643
+          },
+          {
+            "week": 4,
+            "start_date": "20170422",
+            "t2m_c": 16.68,
+            "rain_mm": 61.1,
+            "solar_mj_m2": 17.85,
+            "rh_pct": 70.9,
+            "gwetroot": 0.633
+          },
+          {
+            "week": 5,
+            "start_date": "20170429",
+            "t2m_c": 16.58,
+            "rain_mm": 7.3,
+            "solar_mj_m2": 22.59,
+            "rh_pct": 67.3,
+            "gwetroot": 0.686
+          },
+          {
+            "week": 6,
+            "start_date": "20170506",
+            "t2m_c": 18.2,
+            "rain_mm": 26.4,
+            "solar_mj_m2": 23.86,
+            "rh_pct": 69.6,
+            "gwetroot": 0.661
+          },
+          {
+            "week": 7,
+            "start_date": "20170513",
+            "t2m_c": 20.54,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 26.91,
+            "rh_pct": 55.6,
+            "gwetroot": 0.653
+          },
+          {
+            "week": 8,
+            "start_date": "20170520",
+            "t2m_c": 22.01,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 25.4,
+            "rh_pct": 57.4,
+            "gwetroot": 0.614
+          },
+          {
+            "week": 9,
+            "start_date": "20170527",
+            "t2m_c": 23.08,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 26.11,
+            "rh_pct": 61.4,
+            "gwetroot": 0.59
+          },
+          {
+            "week": 10,
+            "start_date": "20170603",
+            "t2m_c": 25.24,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.86,
+            "rh_pct": 41.9,
+            "gwetroot": 0.563
+          },
+          {
+            "week": 11,
+            "start_date": "20170610",
+            "t2m_c": 28.32,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.21,
+            "rh_pct": 45.3,
+            "gwetroot": 0.546
+          },
+          {
+            "week": 12,
+            "start_date": "20170617",
+            "t2m_c": 29.67,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 29.4,
+            "rh_pct": 39.1,
+            "gwetroot": 0.533
+          }
+        ],
+        "2018": [
+          {
+            "week": 1,
+            "start_date": "20180401",
+            "t2m_c": 13.37,
+            "rain_mm": 12.2,
+            "solar_mj_m2": 19.46,
+            "rh_pct": 76.4,
+            "gwetroot": 0.744
+          },
+          {
+            "week": 2,
+            "start_date": "20180408",
+            "t2m_c": 10.77,
+            "rain_mm": 48.9,
+            "solar_mj_m2": 15.81,
+            "rh_pct": 80.6,
+            "gwetroot": 0.766
+          },
+          {
+            "week": 3,
+            "start_date": "20180415",
+            "t2m_c": 15.31,
+            "rain_mm": 13.4,
+            "solar_mj_m2": 21.75,
+            "rh_pct": 73.5,
+            "gwetroot": 0.766
+          },
+          {
+            "week": 4,
+            "start_date": "20180422",
+            "t2m_c": 17.99,
+            "rain_mm": 8.4,
+            "solar_mj_m2": 22.41,
+            "rh_pct": 74.1,
+            "gwetroot": 0.741
+          },
+          {
+            "week": 5,
+            "start_date": "20180429",
+            "t2m_c": 14.5,
+            "rain_mm": 2.2,
+            "solar_mj_m2": 23.53,
+            "rh_pct": 66.4,
+            "gwetroot": 0.71
+          },
+          {
+            "week": 6,
+            "start_date": "20180506",
+            "t2m_c": 18.53,
+            "rain_mm": 0.5,
+            "solar_mj_m2": 22.08,
+            "rh_pct": 68.1,
+            "gwetroot": 0.676
+          },
+          {
+            "week": 7,
+            "start_date": "20180513",
+            "t2m_c": 19.07,
+            "rain_mm": 4.6,
+            "solar_mj_m2": 26.68,
+            "rh_pct": 58.3,
+            "gwetroot": 0.643
+          },
+          {
+            "week": 8,
+            "start_date": "20180520",
+            "t2m_c": 18.3,
+            "rain_mm": 14.4,
+            "solar_mj_m2": 19.95,
+            "rh_pct": 70.3,
+            "gwetroot": 0.637
+          },
+          {
+            "week": 9,
+            "start_date": "20180527",
+            "t2m_c": 18.81,
+            "rain_mm": 0.9,
+            "solar_mj_m2": 23.21,
+            "rh_pct": 64.0,
+            "gwetroot": 0.621
+          },
+          {
+            "week": 10,
+            "start_date": "20180603",
+            "t2m_c": 18.72,
+            "rain_mm": 2.1,
+            "solar_mj_m2": 21.23,
+            "rh_pct": 66.5,
+            "gwetroot": 0.597
+          },
+          {
+            "week": 11,
+            "start_date": "20180610",
+            "t2m_c": 23.24,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 26.65,
+            "rh_pct": 55.0,
+            "gwetroot": 0.58
+          },
+          {
+            "week": 12,
+            "start_date": "20180617",
+            "t2m_c": 27.01,
+            "rain_mm": 0.9,
+            "solar_mj_m2": 28.47,
+            "rh_pct": 46.2,
+            "gwetroot": 0.556
+          }
+        ],
+        "2019": [
+          {
+            "week": 1,
+            "start_date": "20190401",
+            "t2m_c": 13.07,
+            "rain_mm": 26.1,
+            "solar_mj_m2": 17.98,
+            "rh_pct": 69.0,
+            "gwetroot": 0.603
+          },
+          {
+            "week": 2,
+            "start_date": "20190408",
+            "t2m_c": 15.25,
+            "rain_mm": 5.0,
+            "solar_mj_m2": 21.71,
+            "rh_pct": 63.6,
+            "gwetroot": 0.616
+          },
+          {
+            "week": 3,
+            "start_date": "20190415",
+            "t2m_c": 14.99,
+            "rain_mm": 9.4,
+            "solar_mj_m2": 17.9,
+            "rh_pct": 69.2,
+            "gwetroot": 0.603
+          },
+          {
+            "week": 4,
+            "start_date": "20190422",
+            "t2m_c": 15.86,
+            "rain_mm": 15.7,
+            "solar_mj_m2": 22.26,
+            "rh_pct": 62.2,
+            "gwetroot": 0.609
+          },
+          {
+            "week": 5,
+            "start_date": "20190429",
+            "t2m_c": 20.73,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 25.46,
+            "rh_pct": 57.2,
+            "gwetroot": 0.589
+          },
+          {
+            "week": 6,
+            "start_date": "20190506",
+            "t2m_c": 21.62,
+            "rain_mm": 0.6,
+            "solar_mj_m2": 25.02,
+            "rh_pct": 56.9,
+            "gwetroot": 0.566
+          },
+          {
+            "week": 7,
+            "start_date": "20190513",
+            "t2m_c": 21.61,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 28.88,
+            "rh_pct": 42.4,
+            "gwetroot": 0.55
+          },
+          {
+            "week": 8,
+            "start_date": "20190520",
+            "t2m_c": 23.16,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.69,
+            "rh_pct": 41.8,
+            "gwetroot": 0.539
+          },
+          {
+            "week": 9,
+            "start_date": "20190527",
+            "t2m_c": 25.89,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 30.52,
+            "rh_pct": 36.1,
+            "gwetroot": 0.529
+          },
+          {
+            "week": 10,
+            "start_date": "20190603",
+            "t2m_c": 22.54,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 30.31,
+            "rh_pct": 34.7,
+            "gwetroot": 0.52
+          },
+          {
+            "week": 11,
+            "start_date": "20190610",
+            "t2m_c": 22.32,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.43,
+            "rh_pct": 33.6,
+            "gwetroot": 0.52
+          },
+          {
+            "week": 12,
+            "start_date": "20190617",
+            "t2m_c": 23.78,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 30.23,
+            "rh_pct": 44.5,
+            "gwetroot": 0.52
+          }
+        ],
+        "2020": [
+          {
+            "week": 1,
+            "start_date": "20200401",
+            "t2m_c": 13.82,
+            "rain_mm": 15.3,
+            "solar_mj_m2": 16.65,
+            "rh_pct": 78.8,
+            "gwetroot": 0.689
+          },
+          {
+            "week": 2,
+            "start_date": "20200408",
+            "t2m_c": 16.58,
+            "rain_mm": 9.9,
+            "solar_mj_m2": 16.57,
+            "rh_pct": 71.8,
+            "gwetroot": 0.673
+          },
+          {
+            "week": 3,
+            "start_date": "20200415",
+            "t2m_c": 15.54,
+            "rain_mm": 28.9,
+            "solar_mj_m2": 17.14,
+            "rh_pct": 77.0,
+            "gwetroot": 0.68
+          },
+          {
+            "week": 4,
+            "start_date": "20200422",
+            "t2m_c": 16.22,
+            "rain_mm": 17.5,
+            "solar_mj_m2": 16.95,
+            "rh_pct": 72.7,
+            "gwetroot": 0.681
+          },
+          {
+            "week": 5,
+            "start_date": "20200429",
+            "t2m_c": 19.96,
+            "rain_mm": 0.5,
+            "solar_mj_m2": 25.91,
+            "rh_pct": 65.3,
+            "gwetroot": 0.664
+          },
+          {
+            "week": 6,
+            "start_date": "20200506",
+            "t2m_c": 18.01,
+            "rain_mm": 22.3,
+            "solar_mj_m2": 21.61,
+            "rh_pct": 69.3,
+            "gwetroot": 0.637
+          },
+          {
+            "week": 7,
+            "start_date": "20200513",
+            "t2m_c": 18.41,
+            "rain_mm": 34.3,
+            "solar_mj_m2": 22.43,
+            "rh_pct": 68.6,
+            "gwetroot": 0.68
+          },
+          {
+            "week": 8,
+            "start_date": "20200520",
+            "t2m_c": 25.76,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.19,
+            "rh_pct": 53.2,
+            "gwetroot": 0.639
+          },
+          {
+            "week": 9,
+            "start_date": "20200527",
+            "t2m_c": 23.64,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 26.26,
+            "rh_pct": 55.6,
+            "gwetroot": 0.599
+          },
+          {
+            "week": 10,
+            "start_date": "20200603",
+            "t2m_c": 21.56,
+            "rain_mm": 1.4,
+            "solar_mj_m2": 28.35,
+            "rh_pct": 56.0,
+            "gwetroot": 0.577
+          },
+          {
+            "week": 11,
+            "start_date": "20200610",
+            "t2m_c": 21.1,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 29.26,
+            "rh_pct": 51.4,
+            "gwetroot": 0.557
+          },
+          {
+            "week": 12,
+            "start_date": "20200617",
+            "t2m_c": 26.86,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 30.66,
+            "rh_pct": 37.4,
+            "gwetroot": 0.544
+          }
+        ],
+        "2021": [
+          {
+            "week": 1,
+            "start_date": "20210401",
+            "t2m_c": 17.44,
+            "rain_mm": 2.7,
+            "solar_mj_m2": 19.65,
+            "rh_pct": 67.6,
+            "gwetroot": 0.643
+          },
+          {
+            "week": 2,
+            "start_date": "20210408",
+            "t2m_c": 16.77,
+            "rain_mm": 4.1,
+            "solar_mj_m2": 18.61,
+            "rh_pct": 72.3,
+            "gwetroot": 0.627
+          },
+          {
+            "week": 3,
+            "start_date": "20210415",
+            "t2m_c": 16.59,
+            "rain_mm": 5.6,
+            "solar_mj_m2": 20.23,
+            "rh_pct": 65.2,
+            "gwetroot": 0.619
+          },
+          {
+            "week": 4,
+            "start_date": "20210422",
+            "t2m_c": 16.73,
+            "rain_mm": 17.9,
+            "solar_mj_m2": 17.23,
+            "rh_pct": 73.7,
+            "gwetroot": 0.611
+          },
+          {
+            "week": 5,
+            "start_date": "20210429",
+            "t2m_c": 16.99,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 23.9,
+            "rh_pct": 57.4,
+            "gwetroot": 0.607
+          },
+          {
+            "week": 6,
+            "start_date": "20210506",
+            "t2m_c": 18.76,
+            "rain_mm": 7.8,
+            "solar_mj_m2": 24.35,
+            "rh_pct": 57.4,
+            "gwetroot": 0.589
+          },
+          {
+            "week": 7,
+            "start_date": "20210513",
+            "t2m_c": 22.32,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 28.8,
+            "rh_pct": 51.7,
+            "gwetroot": 0.571
+          },
+          {
+            "week": 8,
+            "start_date": "20210520",
+            "t2m_c": 22.26,
+            "rain_mm": 0.3,
+            "solar_mj_m2": 27.99,
+            "rh_pct": 44.3,
+            "gwetroot": 0.553
+          },
+          {
+            "week": 9,
+            "start_date": "20210527",
+            "t2m_c": 23.26,
+            "rain_mm": 0.9,
+            "solar_mj_m2": 23.5,
+            "rh_pct": 52.9,
+            "gwetroot": 0.544
+          },
+          {
+            "week": 10,
+            "start_date": "20210603",
+            "t2m_c": 25.96,
+            "rain_mm": 0.5,
+            "solar_mj_m2": 27.72,
+            "rh_pct": 41.3,
+            "gwetroot": 0.536
+          },
+          {
+            "week": 11,
+            "start_date": "20210610",
+            "t2m_c": 25.97,
+            "rain_mm": 1.8,
+            "solar_mj_m2": 27.49,
+            "rh_pct": 47.4,
+            "gwetroot": 0.529
+          },
+          {
+            "week": 12,
+            "start_date": "20210617",
+            "t2m_c": 21.98,
+            "rain_mm": 6.1,
+            "solar_mj_m2": 24.95,
+            "rh_pct": 54.0,
+            "gwetroot": 0.53
+          }
+        ],
+        "2022": [
+          {
+            "week": 1,
+            "start_date": "20220401",
+            "t2m_c": 11.24,
+            "rain_mm": 12.6,
+            "solar_mj_m2": 18.1,
+            "rh_pct": 65.8,
+            "gwetroot": 0.68
+          },
+          {
+            "week": 2,
+            "start_date": "20220408",
+            "t2m_c": 15.28,
+            "rain_mm": 14.7,
+            "solar_mj_m2": 20.86,
+            "rh_pct": 73.7,
+            "gwetroot": 0.669
+          },
+          {
+            "week": 3,
+            "start_date": "20220415",
+            "t2m_c": 17.79,
+            "rain_mm": 0.5,
+            "solar_mj_m2": 23.35,
+            "rh_pct": 59.3,
+            "gwetroot": 0.649
+          },
+          {
+            "week": 4,
+            "start_date": "20220422",
+            "t2m_c": 14.86,
+            "rain_mm": 26.1,
+            "solar_mj_m2": 20.1,
+            "rh_pct": 70.6,
+            "gwetroot": 0.659
+          },
+          {
+            "week": 5,
+            "start_date": "20220429",
+            "t2m_c": 18.3,
+            "rain_mm": 7.1,
+            "solar_mj_m2": 24.52,
+            "rh_pct": 61.7,
+            "gwetroot": 0.633
+          },
+          {
+            "week": 6,
+            "start_date": "20220506",
+            "t2m_c": 22.66,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.46,
+            "rh_pct": 51.4,
+            "gwetroot": 0.607
+          },
+          {
+            "week": 7,
+            "start_date": "20220513",
+            "t2m_c": 23.68,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 27.0,
+            "rh_pct": 56.1,
+            "gwetroot": 0.58
+          },
+          {
+            "week": 8,
+            "start_date": "20220520",
+            "t2m_c": 22.82,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 25.6,
+            "rh_pct": 48.0,
+            "gwetroot": 0.556
+          },
+          {
+            "week": 9,
+            "start_date": "20220527",
+            "t2m_c": 22.15,
+            "rain_mm": 0.5,
+            "solar_mj_m2": 27.13,
+            "rh_pct": 56.1,
+            "gwetroot": 0.543
+          },
+          {
+            "week": 10,
+            "start_date": "20220603",
+            "t2m_c": 25.3,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 28.66,
+            "rh_pct": 46.2,
+            "gwetroot": 0.536
+          },
+          {
+            "week": 11,
+            "start_date": "20220610",
+            "t2m_c": 30.29,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 26.55,
+            "rh_pct": 33.5,
+            "gwetroot": 0.523
+          },
+          {
+            "week": 12,
+            "start_date": "20220617",
+            "t2m_c": 24.37,
+            "rain_mm": 0.4,
+            "solar_mj_m2": 25.37,
+            "rh_pct": 45.1,
+            "gwetroot": 0.52
+          }
+        ],
+        "2023": [
+          {
+            "week": 1,
+            "start_date": "20230401",
+            "t2m_c": 16.75,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 23.23,
+            "rh_pct": 50.6,
+            "gwetroot": 0.584
+          },
+          {
+            "week": 2,
+            "start_date": "20230408",
+            "t2m_c": 18.75,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 25.13,
+            "rh_pct": 49.3,
+            "gwetroot": 0.564
+          },
+          {
+            "week": 3,
+            "start_date": "20230415",
+            "t2m_c": 19.91,
+            "rain_mm": 0.9,
+            "solar_mj_m2": 25.74,
+            "rh_pct": 49.1,
+            "gwetroot": 0.551
+          },
+          {
+            "week": 4,
+            "start_date": "20230422",
+            "t2m_c": 23.78,
+            "rain_mm": 1.5,
+            "solar_mj_m2": 25.7,
+            "rh_pct": 40.8,
+            "gwetroot": 0.544
+          },
+          {
+            "week": 5,
+            "start_date": "20230429",
+            "t2m_c": 23.7,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 24.51,
+            "rh_pct": 44.1,
+            "gwetroot": 0.533
+          },
+          {
+            "week": 6,
+            "start_date": "20230506",
+            "t2m_c": 24.61,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.59,
+            "rh_pct": 35.1,
+            "gwetroot": 0.524
+          },
+          {
+            "week": 7,
+            "start_date": "20230513",
+            "t2m_c": 21.57,
+            "rain_mm": 4.2,
+            "solar_mj_m2": 24.81,
+            "rh_pct": 36.5,
+            "gwetroot": 0.521
+          },
+          {
+            "week": 8,
+            "start_date": "20230520",
+            "t2m_c": 18.77,
+            "rain_mm": 18.3,
+            "solar_mj_m2": 18.11,
+            "rh_pct": 66.7,
+            "gwetroot": 0.541
+          },
+          {
+            "week": 9,
+            "start_date": "20230527",
+            "t2m_c": 20.68,
+            "rain_mm": 9.9,
+            "solar_mj_m2": 21.91,
+            "rh_pct": 59.4,
+            "gwetroot": 0.546
+          },
+          {
+            "week": 10,
+            "start_date": "20230603",
+            "t2m_c": 23.4,
+            "rain_mm": 26.0,
+            "solar_mj_m2": 21.59,
+            "rh_pct": 60.6,
+            "gwetroot": 0.541
+          },
+          {
+            "week": 11,
+            "start_date": "20230610",
+            "t2m_c": 25.34,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.96,
+            "rh_pct": 52.9,
+            "gwetroot": 0.553
+          },
+          {
+            "week": 12,
+            "start_date": "20230617",
+            "t2m_c": 27.09,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.67,
+            "rh_pct": 44.6,
+            "gwetroot": 0.531
+          }
+        ],
+        "2024": [
+          {
+            "week": 1,
+            "start_date": "20240401",
+            "t2m_c": 15.88,
+            "rain_mm": 1.8,
+            "solar_mj_m2": 19.19,
+            "rh_pct": 75.8,
+            "gwetroot": 0.79
+          },
+          {
+            "week": 2,
+            "start_date": "20240408",
+            "t2m_c": 16.56,
+            "rain_mm": 1.4,
+            "solar_mj_m2": 24.7,
+            "rh_pct": 64.8,
+            "gwetroot": 0.744
+          },
+          {
+            "week": 3,
+            "start_date": "20240415",
+            "t2m_c": 19.06,
+            "rain_mm": 0.5,
+            "solar_mj_m2": 23.38,
+            "rh_pct": 70.9,
+            "gwetroot": 0.703
+          },
+          {
+            "week": 4,
+            "start_date": "20240422",
+            "t2m_c": 15.99,
+            "rain_mm": 2.9,
+            "solar_mj_m2": 24.08,
+            "rh_pct": 61.0,
+            "gwetroot": 0.673
+          },
+          {
+            "week": 5,
+            "start_date": "20240429",
+            "t2m_c": 15.95,
+            "rain_mm": 4.8,
+            "solar_mj_m2": 24.31,
+            "rh_pct": 62.5,
+            "gwetroot": 0.654
+          },
+          {
+            "week": 6,
+            "start_date": "20240506",
+            "t2m_c": 20.96,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 26.59,
+            "rh_pct": 53.5,
+            "gwetroot": 0.623
+          },
+          {
+            "week": 7,
+            "start_date": "20240513",
+            "t2m_c": 18.52,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 27.48,
+            "rh_pct": 58.2,
+            "gwetroot": 0.596
+          },
+          {
+            "week": 8,
+            "start_date": "20240520",
+            "t2m_c": 21.48,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 28.14,
+            "rh_pct": 47.8,
+            "gwetroot": 0.574
+          },
+          {
+            "week": 9,
+            "start_date": "20240527",
+            "t2m_c": 26.57,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.49,
+            "rh_pct": 44.4,
+            "gwetroot": 0.556
+          },
+          {
+            "week": 10,
+            "start_date": "20240603",
+            "t2m_c": 24.71,
+            "rain_mm": 0.7,
+            "solar_mj_m2": 23.51,
+            "rh_pct": 48.1,
+            "gwetroot": 0.544
+          },
+          {
+            "week": 11,
+            "start_date": "20240610",
+            "t2m_c": 24.85,
+            "rain_mm": 1.1,
+            "solar_mj_m2": 27.48,
+            "rh_pct": 46.4,
+            "gwetroot": 0.537
+          },
+          {
+            "week": 12,
+            "start_date": "20240617",
+            "t2m_c": 24.44,
+            "rain_mm": 5.0,
+            "solar_mj_m2": 26.69,
+            "rh_pct": 45.2,
+            "gwetroot": 0.531
+          }
+        ]
+      }
+    },
+    {
+      "id": "africa_kumasi",
+      "continent": {
+        "en": "Africa",
+        "vi": "Chau Phi"
+      },
+      "name": {
+        "en": "Kumasi, Ghana (West Africa)",
+        "vi": "Kumasi, Ghana (Tay Phi)"
+      },
+      "lat": 6.69,
+      "lon": -1.62,
+      "elevation_m": 250,
+      "slope_deg": 3.2,
+      "focus_datasets": [
+        "NASA POWER",
+        "MODIS LST",
+        "SMAP",
+        "GIBS"
+      ],
+      "season_start_mmdd": "0501",
+      "season_weeks": 12,
+      "primary_risk": {
+        "en": "Heat Stress (THI) & Dry Spells",
+        "vi": "Stress nhiet vat nuoi (THI) & Kho han xen ke"
+      },
+      "recommended_crops": [
+        "cacao",
+        "sorghum"
+      ],
+      "recommended_livestock": [
+        "goat",
+        "zebu"
+      ],
+      "summary": {
+        "en": "Equatorial agroforestry belt suited for shade-grown cacao and heat-tolerant livestock.",
+        "vi": "Vanh dai nong lam xich dao phu hop cacao tan che va vat nuoi chiu nong."
+      },
+      "target_revenue_small": 1450,
+      "target_revenue_large": 50000,
+      "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG&longitude=-1.62&latitude=6.69&format=JSON",
+      "climatology": {
+        "t2m_monthly": [
+          26.19,
+          27.85,
+          27.37,
+          26.86,
+          26.16,
+          24.95,
+          24.22,
+          24.28,
+          24.91,
+          25.2,
+          25.55,
+          25.58
+        ],
+        "rain_monthly_mm_day": [
+          0.59,
+          1.74,
+          3.75,
+          4.14,
+          5.57,
+          7.4,
+          4.5,
+          2.69,
+          5.68,
+          7.5,
+          3.09,
+          0.69
+        ],
+        "solar_monthly": [
+          17.71,
+          17.89,
+          18.88,
+          19.24,
+          18.3,
+          15.83,
+          14.49,
+          14.09,
+          14.86,
+          17.22,
+          17.94,
+          17.07
+        ],
+        "rh_monthly": [
+          61.6,
+          65.5,
+          76.0,
+          81.5,
+          85.1,
+          88.6,
+          88.1,
+          85.7,
+          85.7,
+          87.3,
+          84.5,
+          73.3
+        ],
+        "t2m_annual": 25.74,
+        "rain_annual_mm": 1442.0
+      },
+      "seasons_by_year": {
+        "2015": [
+          {
+            "week": 1,
+            "start_date": "20150501",
+            "t2m_c": 26.03,
+            "rain_mm": 27.3,
+            "solar_mj_m2": 19.14,
+            "rh_pct": 87.5,
+            "gwetroot": 0.676
+          },
+          {
+            "week": 2,
+            "start_date": "20150508",
+            "t2m_c": 26.3,
+            "rain_mm": 18.3,
+            "solar_mj_m2": 21.21,
+            "rh_pct": 87.0,
+            "gwetroot": 0.656
+          },
+          {
+            "week": 3,
+            "start_date": "20150515",
+            "t2m_c": 25.75,
+            "rain_mm": 41.7,
+            "solar_mj_m2": 18.6,
+            "rh_pct": 88.0,
+            "gwetroot": 0.661
+          },
+          {
+            "week": 4,
+            "start_date": "20150522",
+            "t2m_c": 25.35,
+            "rain_mm": 31.2,
+            "solar_mj_m2": 18.71,
+            "rh_pct": 89.6,
+            "gwetroot": 0.674
+          },
+          {
+            "week": 5,
+            "start_date": "20150529",
+            "t2m_c": 25.13,
+            "rain_mm": 91.4,
+            "solar_mj_m2": 15.93,
+            "rh_pct": 90.1,
+            "gwetroot": 0.677
+          },
+          {
+            "week": 6,
+            "start_date": "20150605",
+            "t2m_c": 24.97,
+            "rain_mm": 58.0,
+            "solar_mj_m2": 15.13,
+            "rh_pct": 89.2,
+            "gwetroot": 0.764
+          },
+          {
+            "week": 7,
+            "start_date": "20150612",
+            "t2m_c": 25.14,
+            "rain_mm": 34.4,
+            "solar_mj_m2": 15.34,
+            "rh_pct": 89.1,
+            "gwetroot": 0.754
+          },
+          {
+            "week": 8,
+            "start_date": "20150619",
+            "t2m_c": 24.82,
+            "rain_mm": 79.9,
+            "solar_mj_m2": 16.06,
+            "rh_pct": 88.6,
+            "gwetroot": 0.78
+          },
+          {
+            "week": 9,
+            "start_date": "20150626",
+            "t2m_c": 24.81,
+            "rain_mm": 52.7,
+            "solar_mj_m2": 14.5,
+            "rh_pct": 89.1,
+            "gwetroot": 0.801
+          },
+          {
+            "week": 10,
+            "start_date": "20150703",
+            "t2m_c": 25.03,
+            "rain_mm": 36.2,
+            "solar_mj_m2": 14.49,
+            "rh_pct": 89.0,
+            "gwetroot": 0.791
+          },
+          {
+            "week": 11,
+            "start_date": "20150710",
+            "t2m_c": 24.73,
+            "rain_mm": 54.6,
+            "solar_mj_m2": 16.14,
+            "rh_pct": 90.5,
+            "gwetroot": 0.817
+          },
+          {
+            "week": 12,
+            "start_date": "20150717",
+            "t2m_c": 24.47,
+            "rain_mm": 6.3,
+            "solar_mj_m2": 15.7,
+            "rh_pct": 87.7,
+            "gwetroot": 0.799
+          }
+        ],
+        "2016": [
+          {
+            "week": 1,
+            "start_date": "20160501",
+            "t2m_c": 27.67,
+            "rain_mm": 16.0,
+            "solar_mj_m2": 19.58,
+            "rh_pct": 78.0,
+            "gwetroot": 0.547
+          },
+          {
+            "week": 2,
+            "start_date": "20160508",
+            "t2m_c": 26.89,
+            "rain_mm": 19.9,
+            "solar_mj_m2": 17.7,
+            "rh_pct": 81.0,
+            "gwetroot": 0.551
+          },
+          {
+            "week": 3,
+            "start_date": "20160515",
+            "t2m_c": 26.41,
+            "rain_mm": 56.9,
+            "solar_mj_m2": 17.19,
+            "rh_pct": 82.8,
+            "gwetroot": 0.576
+          },
+          {
+            "week": 4,
+            "start_date": "20160522",
+            "t2m_c": 25.68,
+            "rain_mm": 91.7,
+            "solar_mj_m2": 15.27,
+            "rh_pct": 88.7,
+            "gwetroot": 0.649
+          },
+          {
+            "week": 5,
+            "start_date": "20160529",
+            "t2m_c": 25.97,
+            "rain_mm": 32.8,
+            "solar_mj_m2": 17.58,
+            "rh_pct": 86.6,
+            "gwetroot": 0.656
+          },
+          {
+            "week": 6,
+            "start_date": "20160605",
+            "t2m_c": 25.33,
+            "rain_mm": 72.1,
+            "solar_mj_m2": 17.24,
+            "rh_pct": 89.4,
+            "gwetroot": 0.68
+          },
+          {
+            "week": 7,
+            "start_date": "20160612",
+            "t2m_c": 24.28,
+            "rain_mm": 39.4,
+            "solar_mj_m2": 13.42,
+            "rh_pct": 89.8,
+            "gwetroot": 0.71
+          },
+          {
+            "week": 8,
+            "start_date": "20160619",
+            "t2m_c": 24.52,
+            "rain_mm": 37.7,
+            "solar_mj_m2": 15.89,
+            "rh_pct": 88.8,
+            "gwetroot": 0.716
+          },
+          {
+            "week": 9,
+            "start_date": "20160626",
+            "t2m_c": 24.68,
+            "rain_mm": 10.6,
+            "solar_mj_m2": 13.72,
+            "rh_pct": 88.6,
+            "gwetroot": 0.691
+          },
+          {
+            "week": 10,
+            "start_date": "20160703",
+            "t2m_c": 25.29,
+            "rain_mm": 12.0,
+            "solar_mj_m2": 14.98,
+            "rh_pct": 88.0,
+            "gwetroot": 0.671
+          },
+          {
+            "week": 11,
+            "start_date": "20160710",
+            "t2m_c": 24.2,
+            "rain_mm": 9.6,
+            "solar_mj_m2": 16.1,
+            "rh_pct": 86.7,
+            "gwetroot": 0.647
+          },
+          {
+            "week": 12,
+            "start_date": "20160717",
+            "t2m_c": 24.72,
+            "rain_mm": 11.8,
+            "solar_mj_m2": 14.59,
+            "rh_pct": 86.0,
+            "gwetroot": 0.623
+          }
+        ],
+        "2017": [
+          {
+            "week": 1,
+            "start_date": "20170501",
+            "t2m_c": 27.04,
+            "rain_mm": 48.5,
+            "solar_mj_m2": 19.09,
+            "rh_pct": 80.8,
+            "gwetroot": 0.583
+          },
+          {
+            "week": 2,
+            "start_date": "20170508",
+            "t2m_c": 27.05,
+            "rain_mm": 42.5,
+            "solar_mj_m2": 19.5,
+            "rh_pct": 82.5,
+            "gwetroot": 0.586
+          },
+          {
+            "week": 3,
+            "start_date": "20170515",
+            "t2m_c": 26.04,
+            "rain_mm": 70.5,
+            "solar_mj_m2": 19.26,
+            "rh_pct": 88.0,
+            "gwetroot": 0.641
+          },
+          {
+            "week": 4,
+            "start_date": "20170522",
+            "t2m_c": 25.67,
+            "rain_mm": 50.4,
+            "solar_mj_m2": 17.84,
+            "rh_pct": 87.6,
+            "gwetroot": 0.67
+          },
+          {
+            "week": 5,
+            "start_date": "20170529",
+            "t2m_c": 25.72,
+            "rain_mm": 91.5,
+            "solar_mj_m2": 18.3,
+            "rh_pct": 88.8,
+            "gwetroot": 0.68
+          },
+          {
+            "week": 6,
+            "start_date": "20170605",
+            "t2m_c": 25.88,
+            "rain_mm": 45.6,
+            "solar_mj_m2": 17.7,
+            "rh_pct": 89.9,
+            "gwetroot": 0.736
+          },
+          {
+            "week": 7,
+            "start_date": "20170612",
+            "t2m_c": 24.65,
+            "rain_mm": 47.1,
+            "solar_mj_m2": 12.72,
+            "rh_pct": 91.1,
+            "gwetroot": 0.767
+          },
+          {
+            "week": 8,
+            "start_date": "20170619",
+            "t2m_c": 24.61,
+            "rain_mm": 70.1,
+            "solar_mj_m2": 14.61,
+            "rh_pct": 90.2,
+            "gwetroot": 0.797
+          },
+          {
+            "week": 9,
+            "start_date": "20170626",
+            "t2m_c": 24.41,
+            "rain_mm": 127.2,
+            "solar_mj_m2": 15.01,
+            "rh_pct": 91.1,
+            "gwetroot": 0.843
+          },
+          {
+            "week": 10,
+            "start_date": "20170703",
+            "t2m_c": 24.22,
+            "rain_mm": 73.8,
+            "solar_mj_m2": 12.42,
+            "rh_pct": 91.2,
+            "gwetroot": 0.903
+          },
+          {
+            "week": 11,
+            "start_date": "20170710",
+            "t2m_c": 23.83,
+            "rain_mm": 4.2,
+            "solar_mj_m2": 18.31,
+            "rh_pct": 87.5,
+            "gwetroot": 0.889
+          },
+          {
+            "week": 12,
+            "start_date": "20170717",
+            "t2m_c": 24.78,
+            "rain_mm": 17.1,
+            "solar_mj_m2": 14.39,
+            "rh_pct": 89.4,
+            "gwetroot": 0.857
+          }
+        ],
+        "2018": [
+          {
+            "week": 1,
+            "start_date": "20180501",
+            "t2m_c": 26.33,
+            "rain_mm": 21.1,
+            "solar_mj_m2": 17.26,
+            "rh_pct": 83.4,
+            "gwetroot": 0.586
+          },
+          {
+            "week": 2,
+            "start_date": "20180508",
+            "t2m_c": 25.34,
+            "rain_mm": 56.6,
+            "solar_mj_m2": 16.37,
+            "rh_pct": 87.1,
+            "gwetroot": 0.619
+          },
+          {
+            "week": 3,
+            "start_date": "20180515",
+            "t2m_c": 25.61,
+            "rain_mm": 36.2,
+            "solar_mj_m2": 18.27,
+            "rh_pct": 86.5,
+            "gwetroot": 0.629
+          },
+          {
+            "week": 4,
+            "start_date": "20180522",
+            "t2m_c": 25.28,
+            "rain_mm": 87.0,
+            "solar_mj_m2": 18.02,
+            "rh_pct": 89.6,
+            "gwetroot": 0.676
+          },
+          {
+            "week": 5,
+            "start_date": "20180529",
+            "t2m_c": 25.63,
+            "rain_mm": 31.4,
+            "solar_mj_m2": 16.84,
+            "rh_pct": 88.5,
+            "gwetroot": 0.69
+          },
+          {
+            "week": 6,
+            "start_date": "20180605",
+            "t2m_c": 25.56,
+            "rain_mm": 36.0,
+            "solar_mj_m2": 17.08,
+            "rh_pct": 88.3,
+            "gwetroot": 0.689
+          },
+          {
+            "week": 7,
+            "start_date": "20180612",
+            "t2m_c": 25.08,
+            "rain_mm": 29.1,
+            "solar_mj_m2": 15.64,
+            "rh_pct": 89.5,
+            "gwetroot": 0.69
+          },
+          {
+            "week": 8,
+            "start_date": "20180619",
+            "t2m_c": 23.95,
+            "rain_mm": 64.1,
+            "solar_mj_m2": 15.35,
+            "rh_pct": 90.2,
+            "gwetroot": 0.721
+          },
+          {
+            "week": 9,
+            "start_date": "20180626",
+            "t2m_c": 24.19,
+            "rain_mm": 192.8,
+            "solar_mj_m2": 14.94,
+            "rh_pct": 89.6,
+            "gwetroot": 0.806
+          },
+          {
+            "week": 10,
+            "start_date": "20180703",
+            "t2m_c": 24.43,
+            "rain_mm": 60.0,
+            "solar_mj_m2": 14.36,
+            "rh_pct": 89.9,
+            "gwetroot": 0.851
+          },
+          {
+            "week": 11,
+            "start_date": "20180710",
+            "t2m_c": 24.45,
+            "rain_mm": 39.0,
+            "solar_mj_m2": 15.08,
+            "rh_pct": 90.0,
+            "gwetroot": 0.856
+          },
+          {
+            "week": 12,
+            "start_date": "20180717",
+            "t2m_c": 24.3,
+            "rain_mm": 19.0,
+            "solar_mj_m2": 13.57,
+            "rh_pct": 90.2,
+            "gwetroot": 0.849
+          }
+        ],
+        "2019": [
+          {
+            "week": 1,
+            "start_date": "20190501",
+            "t2m_c": 26.55,
+            "rain_mm": 51.7,
+            "solar_mj_m2": 19.42,
+            "rh_pct": 86.7,
+            "gwetroot": 0.629
+          },
+          {
+            "week": 2,
+            "start_date": "20190508",
+            "t2m_c": 26.39,
+            "rain_mm": 51.5,
+            "solar_mj_m2": 19.66,
+            "rh_pct": 86.4,
+            "gwetroot": 0.646
+          },
+          {
+            "week": 3,
+            "start_date": "20190515",
+            "t2m_c": 25.53,
+            "rain_mm": 34.8,
+            "solar_mj_m2": 18.36,
+            "rh_pct": 87.0,
+            "gwetroot": 0.666
+          },
+          {
+            "week": 4,
+            "start_date": "20190522",
+            "t2m_c": 25.82,
+            "rain_mm": 42.0,
+            "solar_mj_m2": 18.38,
+            "rh_pct": 87.0,
+            "gwetroot": 0.681
+          },
+          {
+            "week": 5,
+            "start_date": "20190529",
+            "t2m_c": 25.49,
+            "rain_mm": 41.8,
+            "solar_mj_m2": 17.47,
+            "rh_pct": 89.1,
+            "gwetroot": 0.677
+          },
+          {
+            "week": 6,
+            "start_date": "20190605",
+            "t2m_c": 24.92,
+            "rain_mm": 81.3,
+            "solar_mj_m2": 14.03,
+            "rh_pct": 90.6,
+            "gwetroot": 0.711
+          },
+          {
+            "week": 7,
+            "start_date": "20190612",
+            "t2m_c": 25.57,
+            "rain_mm": 18.4,
+            "solar_mj_m2": 15.87,
+            "rh_pct": 88.0,
+            "gwetroot": 0.724
+          },
+          {
+            "week": 8,
+            "start_date": "20190619",
+            "t2m_c": 25.47,
+            "rain_mm": 69.0,
+            "solar_mj_m2": 16.33,
+            "rh_pct": 89.4,
+            "gwetroot": 0.733
+          },
+          {
+            "week": 9,
+            "start_date": "20190626",
+            "t2m_c": 25.38,
+            "rain_mm": 33.2,
+            "solar_mj_m2": 15.72,
+            "rh_pct": 88.0,
+            "gwetroot": 0.744
+          },
+          {
+            "week": 10,
+            "start_date": "20190703",
+            "t2m_c": 24.91,
+            "rain_mm": 47.1,
+            "solar_mj_m2": 13.9,
+            "rh_pct": 89.8,
+            "gwetroot": 0.764
+          },
+          {
+            "week": 11,
+            "start_date": "20190710",
+            "t2m_c": 24.4,
+            "rain_mm": 10.9,
+            "solar_mj_m2": 14.55,
+            "rh_pct": 87.7,
+            "gwetroot": 0.741
+          },
+          {
+            "week": 12,
+            "start_date": "20190717",
+            "t2m_c": 24.37,
+            "rain_mm": 33.8,
+            "solar_mj_m2": 13.98,
+            "rh_pct": 89.5,
+            "gwetroot": 0.731
+          }
+        ],
+        "2020": [
+          {
+            "week": 1,
+            "start_date": "20200501",
+            "t2m_c": 26.89,
+            "rain_mm": 35.9,
+            "solar_mj_m2": 19.38,
+            "rh_pct": 84.7,
+            "gwetroot": 0.629
+          },
+          {
+            "week": 2,
+            "start_date": "20200508",
+            "t2m_c": 26.03,
+            "rain_mm": 51.8,
+            "solar_mj_m2": 20.18,
+            "rh_pct": 88.1,
+            "gwetroot": 0.657
+          },
+          {
+            "week": 3,
+            "start_date": "20200515",
+            "t2m_c": 26.08,
+            "rain_mm": 91.8,
+            "solar_mj_m2": 20.7,
+            "rh_pct": 88.5,
+            "gwetroot": 0.694
+          },
+          {
+            "week": 4,
+            "start_date": "20200522",
+            "t2m_c": 26.2,
+            "rain_mm": 115.5,
+            "solar_mj_m2": 17.9,
+            "rh_pct": 87.5,
+            "gwetroot": 0.733
+          },
+          {
+            "week": 5,
+            "start_date": "20200529",
+            "t2m_c": 25.4,
+            "rain_mm": 75.9,
+            "solar_mj_m2": 17.82,
+            "rh_pct": 89.4,
+            "gwetroot": 0.786
+          },
+          {
+            "week": 6,
+            "start_date": "20200605",
+            "t2m_c": 25.13,
+            "rain_mm": 54.7,
+            "solar_mj_m2": 16.62,
+            "rh_pct": 89.0,
+            "gwetroot": 0.817
+          },
+          {
+            "week": 7,
+            "start_date": "20200612",
+            "t2m_c": 25.21,
+            "rain_mm": 72.6,
+            "solar_mj_m2": 16.3,
+            "rh_pct": 90.1,
+            "gwetroot": 0.844
+          },
+          {
+            "week": 8,
+            "start_date": "20200619",
+            "t2m_c": 25.19,
+            "rain_mm": 48.2,
+            "solar_mj_m2": 16.56,
+            "rh_pct": 88.8,
+            "gwetroot": 0.851
+          },
+          {
+            "week": 9,
+            "start_date": "20200626",
+            "t2m_c": 24.52,
+            "rain_mm": 90.4,
+            "solar_mj_m2": 13.67,
+            "rh_pct": 90.4,
+            "gwetroot": 0.884
+          },
+          {
+            "week": 10,
+            "start_date": "20200703",
+            "t2m_c": 24.62,
+            "rain_mm": 46.7,
+            "solar_mj_m2": 13.93,
+            "rh_pct": 90.0,
+            "gwetroot": 0.9
+          },
+          {
+            "week": 11,
+            "start_date": "20200710",
+            "t2m_c": 23.52,
+            "rain_mm": 65.2,
+            "solar_mj_m2": 13.83,
+            "rh_pct": 90.9,
+            "gwetroot": 0.921
+          },
+          {
+            "week": 12,
+            "start_date": "20200717",
+            "t2m_c": 24.13,
+            "rain_mm": 20.4,
+            "solar_mj_m2": 13.53,
+            "rh_pct": 90.1,
+            "gwetroot": 0.9
+          }
+        ],
+        "2021": [
+          {
+            "week": 1,
+            "start_date": "20210501",
+            "t2m_c": 25.61,
+            "rain_mm": 6.4,
+            "solar_mj_m2": 18.55,
+            "rh_pct": 88.1,
+            "gwetroot": 0.68
+          },
+          {
+            "week": 2,
+            "start_date": "20210508",
+            "t2m_c": 25.95,
+            "rain_mm": 24.7,
+            "solar_mj_m2": 18.69,
+            "rh_pct": 85.0,
+            "gwetroot": 0.656
+          },
+          {
+            "week": 3,
+            "start_date": "20210515",
+            "t2m_c": 26.03,
+            "rain_mm": 29.8,
+            "solar_mj_m2": 18.47,
+            "rh_pct": 88.3,
+            "gwetroot": 0.661
+          },
+          {
+            "week": 4,
+            "start_date": "20210522",
+            "t2m_c": 26.17,
+            "rain_mm": 23.4,
+            "solar_mj_m2": 18.91,
+            "rh_pct": 86.5,
+            "gwetroot": 0.647
+          },
+          {
+            "week": 5,
+            "start_date": "20210529",
+            "t2m_c": 25.99,
+            "rain_mm": 52.8,
+            "solar_mj_m2": 17.03,
+            "rh_pct": 87.8,
+            "gwetroot": 0.669
+          },
+          {
+            "week": 6,
+            "start_date": "20210605",
+            "t2m_c": 25.83,
+            "rain_mm": 25.7,
+            "solar_mj_m2": 17.64,
+            "rh_pct": 86.5,
+            "gwetroot": 0.67
+          },
+          {
+            "week": 7,
+            "start_date": "20210612",
+            "t2m_c": 25.42,
+            "rain_mm": 14.3,
+            "solar_mj_m2": 17.15,
+            "rh_pct": 87.4,
+            "gwetroot": 0.651
+          },
+          {
+            "week": 8,
+            "start_date": "20210619",
+            "t2m_c": 24.64,
+            "rain_mm": 51.0,
+            "solar_mj_m2": 15.75,
+            "rh_pct": 89.1,
+            "gwetroot": 0.663
+          },
+          {
+            "week": 9,
+            "start_date": "20210626",
+            "t2m_c": 24.47,
+            "rain_mm": 31.4,
+            "solar_mj_m2": 16.0,
+            "rh_pct": 87.7,
+            "gwetroot": 0.671
+          },
+          {
+            "week": 10,
+            "start_date": "20210703",
+            "t2m_c": 24.31,
+            "rain_mm": 93.3,
+            "solar_mj_m2": 17.03,
+            "rh_pct": 89.6,
+            "gwetroot": 0.719
+          },
+          {
+            "week": 11,
+            "start_date": "20210710",
+            "t2m_c": 24.45,
+            "rain_mm": 54.9,
+            "solar_mj_m2": 14.65,
+            "rh_pct": 88.1,
+            "gwetroot": 0.729
+          },
+          {
+            "week": 12,
+            "start_date": "20210717",
+            "t2m_c": 24.45,
+            "rain_mm": 19.7,
+            "solar_mj_m2": 15.36,
+            "rh_pct": 87.6,
+            "gwetroot": 0.741
+          }
+        ],
+        "2022": [
+          {
+            "week": 1,
+            "start_date": "20220501",
+            "t2m_c": 25.57,
+            "rain_mm": 60.4,
+            "solar_mj_m2": 17.76,
+            "rh_pct": 89.1,
+            "gwetroot": 0.691
+          },
+          {
+            "week": 2,
+            "start_date": "20220508",
+            "t2m_c": 26.06,
+            "rain_mm": 40.5,
+            "solar_mj_m2": 19.53,
+            "rh_pct": 88.5,
+            "gwetroot": 0.699
+          },
+          {
+            "week": 3,
+            "start_date": "20220515",
+            "t2m_c": 26.05,
+            "rain_mm": 44.7,
+            "solar_mj_m2": 17.49,
+            "rh_pct": 89.1,
+            "gwetroot": 0.7
+          },
+          {
+            "week": 4,
+            "start_date": "20220522",
+            "t2m_c": 24.78,
+            "rain_mm": 39.8,
+            "solar_mj_m2": 17.03,
+            "rh_pct": 87.5,
+            "gwetroot": 0.724
+          },
+          {
+            "week": 5,
+            "start_date": "20220529",
+            "t2m_c": 25.44,
+            "rain_mm": 23.2,
+            "solar_mj_m2": 19.5,
+            "rh_pct": 88.4,
+            "gwetroot": 0.703
+          },
+          {
+            "week": 6,
+            "start_date": "20220605",
+            "t2m_c": 25.18,
+            "rain_mm": 24.6,
+            "solar_mj_m2": 16.06,
+            "rh_pct": 86.2,
+            "gwetroot": 0.691
+          },
+          {
+            "week": 7,
+            "start_date": "20220612",
+            "t2m_c": 24.59,
+            "rain_mm": 62.3,
+            "solar_mj_m2": 14.98,
+            "rh_pct": 89.5,
+            "gwetroot": 0.7
+          },
+          {
+            "week": 8,
+            "start_date": "20220619",
+            "t2m_c": 24.38,
+            "rain_mm": 98.0,
+            "solar_mj_m2": 15.94,
+            "rh_pct": 89.4,
+            "gwetroot": 0.764
+          },
+          {
+            "week": 9,
+            "start_date": "20220626",
+            "t2m_c": 24.67,
+            "rain_mm": 60.5,
+            "solar_mj_m2": 13.41,
+            "rh_pct": 89.4,
+            "gwetroot": 0.816
+          },
+          {
+            "week": 10,
+            "start_date": "20220703",
+            "t2m_c": 24.74,
+            "rain_mm": 41.8,
+            "solar_mj_m2": 15.73,
+            "rh_pct": 89.1,
+            "gwetroot": 0.809
+          },
+          {
+            "week": 11,
+            "start_date": "20220710",
+            "t2m_c": 24.65,
+            "rain_mm": 28.6,
+            "solar_mj_m2": 13.87,
+            "rh_pct": 88.5,
+            "gwetroot": 0.807
+          },
+          {
+            "week": 12,
+            "start_date": "20220717",
+            "t2m_c": 23.59,
+            "rain_mm": 7.5,
+            "solar_mj_m2": 16.95,
+            "rh_pct": 86.8,
+            "gwetroot": 0.781
+          }
+        ],
+        "2023": [
+          {
+            "week": 1,
+            "start_date": "20230501",
+            "t2m_c": 26.61,
+            "rain_mm": 23.6,
+            "solar_mj_m2": 20.04,
+            "rh_pct": 81.3,
+            "gwetroot": 0.601
+          },
+          {
+            "week": 2,
+            "start_date": "20230508",
+            "t2m_c": 26.94,
+            "rain_mm": 43.5,
+            "solar_mj_m2": 19.8,
+            "rh_pct": 83.5,
+            "gwetroot": 0.606
+          },
+          {
+            "week": 3,
+            "start_date": "20230515",
+            "t2m_c": 26.02,
+            "rain_mm": 55.8,
+            "solar_mj_m2": 15.45,
+            "rh_pct": 88.4,
+            "gwetroot": 0.646
+          },
+          {
+            "week": 4,
+            "start_date": "20230522",
+            "t2m_c": 26.29,
+            "rain_mm": 31.8,
+            "solar_mj_m2": 16.32,
+            "rh_pct": 87.5,
+            "gwetroot": 0.647
+          },
+          {
+            "week": 5,
+            "start_date": "20230529",
+            "t2m_c": 25.72,
+            "rain_mm": 59.5,
+            "solar_mj_m2": 16.19,
+            "rh_pct": 88.7,
+            "gwetroot": 0.661
+          },
+          {
+            "week": 6,
+            "start_date": "20230605",
+            "t2m_c": 25.1,
+            "rain_mm": 129.7,
+            "solar_mj_m2": 14.04,
+            "rh_pct": 89.9,
+            "gwetroot": 0.696
+          },
+          {
+            "week": 7,
+            "start_date": "20230612",
+            "t2m_c": 24.9,
+            "rain_mm": 35.0,
+            "solar_mj_m2": 16.66,
+            "rh_pct": 88.3,
+            "gwetroot": 0.751
+          },
+          {
+            "week": 8,
+            "start_date": "20230619",
+            "t2m_c": 24.66,
+            "rain_mm": 165.8,
+            "solar_mj_m2": 12.71,
+            "rh_pct": 91.4,
+            "gwetroot": 0.814
+          },
+          {
+            "week": 9,
+            "start_date": "20230626",
+            "t2m_c": 24.79,
+            "rain_mm": 57.5,
+            "solar_mj_m2": 14.17,
+            "rh_pct": 88.4,
+            "gwetroot": 0.861
+          },
+          {
+            "week": 10,
+            "start_date": "20230703",
+            "t2m_c": 24.96,
+            "rain_mm": 79.9,
+            "solar_mj_m2": 16.35,
+            "rh_pct": 90.5,
+            "gwetroot": 0.899
+          },
+          {
+            "week": 11,
+            "start_date": "20230710",
+            "t2m_c": 24.98,
+            "rain_mm": 152.2,
+            "solar_mj_m2": 14.81,
+            "rh_pct": 90.3,
+            "gwetroot": 0.923
+          },
+          {
+            "week": 12,
+            "start_date": "20230717",
+            "t2m_c": 24.75,
+            "rain_mm": 40.4,
+            "solar_mj_m2": 12.73,
+            "rh_pct": 91.8,
+            "gwetroot": 0.949
+          }
+        ],
+        "2024": [
+          {
+            "week": 1,
+            "start_date": "20240501",
+            "t2m_c": 26.55,
+            "rain_mm": 45.7,
+            "solar_mj_m2": 19.12,
+            "rh_pct": 88.0,
+            "gwetroot": 0.664
+          },
+          {
+            "week": 2,
+            "start_date": "20240508",
+            "t2m_c": 26.87,
+            "rain_mm": 26.2,
+            "solar_mj_m2": 19.09,
+            "rh_pct": 86.5,
+            "gwetroot": 0.653
+          },
+          {
+            "week": 3,
+            "start_date": "20240515",
+            "t2m_c": 26.9,
+            "rain_mm": 46.6,
+            "solar_mj_m2": 17.9,
+            "rh_pct": 87.7,
+            "gwetroot": 0.663
+          },
+          {
+            "week": 4,
+            "start_date": "20240522",
+            "t2m_c": 26.14,
+            "rain_mm": 48.7,
+            "solar_mj_m2": 15.99,
+            "rh_pct": 87.9,
+            "gwetroot": 0.687
+          },
+          {
+            "week": 5,
+            "start_date": "20240529",
+            "t2m_c": 26.24,
+            "rain_mm": 51.2,
+            "solar_mj_m2": 17.17,
+            "rh_pct": 88.8,
+            "gwetroot": 0.696
+          },
+          {
+            "week": 6,
+            "start_date": "20240605",
+            "t2m_c": 25.77,
+            "rain_mm": 88.6,
+            "solar_mj_m2": 16.33,
+            "rh_pct": 89.0,
+            "gwetroot": 0.731
+          },
+          {
+            "week": 7,
+            "start_date": "20240612",
+            "t2m_c": 25.61,
+            "rain_mm": 103.7,
+            "solar_mj_m2": 15.86,
+            "rh_pct": 88.6,
+            "gwetroot": 0.811
+          },
+          {
+            "week": 8,
+            "start_date": "20240619",
+            "t2m_c": 25.73,
+            "rain_mm": 47.8,
+            "solar_mj_m2": 15.46,
+            "rh_pct": 89.4,
+            "gwetroot": 0.81
+          },
+          {
+            "week": 9,
+            "start_date": "20240626",
+            "t2m_c": 25.13,
+            "rain_mm": 62.1,
+            "solar_mj_m2": 15.46,
+            "rh_pct": 90.5,
+            "gwetroot": 0.846
+          },
+          {
+            "week": 10,
+            "start_date": "20240703",
+            "t2m_c": 24.78,
+            "rain_mm": 36.0,
+            "solar_mj_m2": 14.51,
+            "rh_pct": 90.4,
+            "gwetroot": 0.839
+          },
+          {
+            "week": 11,
+            "start_date": "20240710",
+            "t2m_c": 24.83,
+            "rain_mm": 15.5,
+            "solar_mj_m2": 13.28,
+            "rh_pct": 88.9,
+            "gwetroot": 0.836
+          },
+          {
+            "week": 12,
+            "start_date": "20240717",
+            "t2m_c": 24.79,
+            "rain_mm": 4.5,
+            "solar_mj_m2": 13.29,
+            "rh_pct": 88.5,
+            "gwetroot": 0.797
+          }
+        ]
+      }
+    },
+    {
+      "id": "americas_iowa",
+      "continent": {
+        "en": "Americas",
+        "vi": "Chau My"
+      },
+      "name": {
+        "en": "Central Plains, Iowa, USA",
+        "vi": "Dong bang Trung Tay, Iowa, My"
+      },
+      "lat": 42.03,
+      "lon": -93.62,
+      "elevation_m": 287,
+      "slope_deg": 1.5,
+      "focus_datasets": [
+        "NASA POWER",
+        "Landsat/MODIS NDVI (30m vs 375m)",
+        "GPM"
+      ],
+      "season_start_mmdd": "0515",
+      "season_weeks": 12,
+      "primary_risk": {
+        "en": "Storm Runoff & Monoculture Soil Loss",
+        "vi": "Mua da/dong loc & Suy thoai dat doc canh"
+      },
+      "recommended_crops": [
+        "maize",
+        "soybean"
+      ],
+      "recommended_livestock": [
+        "beef_cattle",
+        "duck"
+      ],
+      "summary": {
+        "en": "Temperate continental plains ideal for comparing 30m field patches vs 375m pixels.",
+        "vi": "Dong bang on doi luc dia ly tuong de so sanh anh 30m voi luoi 375m."
+      },
+      "target_revenue_small": 1650,
+      "target_revenue_large": 62000,
+      "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG&longitude=-93.62&latitude=42.03&format=JSON",
+      "climatology": {
+        "t2m_monthly": [
+          -6.44,
+          -4.87,
+          2.63,
+          9.77,
+          16.01,
+          21.88,
+          24.25,
+          22.87,
+          18.53,
+          10.26,
+          3.11,
+          -3.71
+        ],
+        "rain_monthly_mm_day": [
+          0.71,
+          1.0,
+          1.47,
+          2.99,
+          3.79,
+          4.26,
+          3.01,
+          3.54,
+          2.86,
+          2.2,
+          1.34,
+          1.21
+        ],
+        "solar_monthly": [
+          6.9,
+          10.84,
+          13.75,
+          17.31,
+          20.13,
+          22.46,
+          23.12,
+          19.87,
+          15.89,
+          10.78,
+          7.41,
+          5.64
+        ],
+        "rh_monthly": [
+          83.9,
+          81.5,
+          76.0,
+          71.1,
+          72.8,
+          73.5,
+          70.6,
+          69.0,
+          69.2,
+          71.3,
+          76.8,
+          84.2
+        ],
+        "t2m_annual": 9.59,
+        "rain_annual_mm": 865.0
+      },
+      "seasons_by_year": {
+        "2015": [
+          {
+            "week": 1,
+            "start_date": "20150515",
+            "t2m_c": 14.52,
+            "rain_mm": 16.1,
+            "solar_mj_m2": 18.73,
+            "rh_pct": 71.7,
+            "gwetroot": 0.507
+          },
+          {
+            "week": 2,
+            "start_date": "20150522",
+            "t2m_c": 18.47,
+            "rain_mm": 46.4,
+            "solar_mj_m2": 19.7,
+            "rh_pct": 76.8,
+            "gwetroot": 0.513
+          },
+          {
+            "week": 3,
+            "start_date": "20150529",
+            "t2m_c": 17.72,
+            "rain_mm": 8.0,
+            "solar_mj_m2": 21.57,
+            "rh_pct": 77.6,
+            "gwetroot": 0.504
+          },
+          {
+            "week": 4,
+            "start_date": "20150605",
+            "t2m_c": 22.65,
+            "rain_mm": 53.4,
+            "solar_mj_m2": 22.25,
+            "rh_pct": 74.6,
+            "gwetroot": 0.496
+          },
+          {
+            "week": 5,
+            "start_date": "20150612",
+            "t2m_c": 20.91,
+            "rain_mm": 30.6,
+            "solar_mj_m2": 18.24,
+            "rh_pct": 79.9,
+            "gwetroot": 0.523
+          },
+          {
+            "week": 6,
+            "start_date": "20150619",
+            "t2m_c": 22.36,
+            "rain_mm": 70.0,
+            "solar_mj_m2": 20.34,
+            "rh_pct": 78.9,
+            "gwetroot": 0.509
+          },
+          {
+            "week": 7,
+            "start_date": "20150626",
+            "t2m_c": 20.58,
+            "rain_mm": 11.6,
+            "solar_mj_m2": 20.45,
+            "rh_pct": 77.7,
+            "gwetroot": 0.53
+          },
+          {
+            "week": 8,
+            "start_date": "20150703",
+            "t2m_c": 19.98,
+            "rain_mm": 29.3,
+            "solar_mj_m2": 22.93,
+            "rh_pct": 75.7,
+            "gwetroot": 0.509
+          },
+          {
+            "week": 9,
+            "start_date": "20150710",
+            "t2m_c": 24.76,
+            "rain_mm": 36.9,
+            "solar_mj_m2": 21.72,
+            "rh_pct": 82.2,
+            "gwetroot": 0.494
+          },
+          {
+            "week": 10,
+            "start_date": "20150717",
+            "t2m_c": 23.68,
+            "rain_mm": 2.4,
+            "solar_mj_m2": 26.39,
+            "rh_pct": 72.6,
+            "gwetroot": 0.471
+          },
+          {
+            "week": 11,
+            "start_date": "20150724",
+            "t2m_c": 24.39,
+            "rain_mm": 82.4,
+            "solar_mj_m2": 20.54,
+            "rh_pct": 80.5,
+            "gwetroot": 0.491
+          },
+          {
+            "week": 12,
+            "start_date": "20150731",
+            "t2m_c": 22.78,
+            "rain_mm": 1.3,
+            "solar_mj_m2": 22.81,
+            "rh_pct": 69.5,
+            "gwetroot": 0.473
+          }
+        ],
+        "2016": [
+          {
+            "week": 1,
+            "start_date": "20160515",
+            "t2m_c": 13.3,
+            "rain_mm": 0.8,
+            "solar_mj_m2": 24.88,
+            "rh_pct": 68.1,
+            "gwetroot": 0.58
+          },
+          {
+            "week": 2,
+            "start_date": "20160522",
+            "t2m_c": 20.3,
+            "rain_mm": 44.2,
+            "solar_mj_m2": 20.17,
+            "rh_pct": 79.6,
+            "gwetroot": 0.569
+          },
+          {
+            "week": 3,
+            "start_date": "20160529",
+            "t2m_c": 20.02,
+            "rain_mm": 26.3,
+            "solar_mj_m2": 25.26,
+            "rh_pct": 74.5,
+            "gwetroot": 0.576
+          },
+          {
+            "week": 4,
+            "start_date": "20160605",
+            "t2m_c": 21.5,
+            "rain_mm": 11.9,
+            "solar_mj_m2": 27.37,
+            "rh_pct": 73.5,
+            "gwetroot": 0.539
+          },
+          {
+            "week": 5,
+            "start_date": "20160612",
+            "t2m_c": 24.91,
+            "rain_mm": 17.4,
+            "solar_mj_m2": 26.3,
+            "rh_pct": 78.1,
+            "gwetroot": 0.524
+          },
+          {
+            "week": 6,
+            "start_date": "20160619",
+            "t2m_c": 24.25,
+            "rain_mm": 8.9,
+            "solar_mj_m2": 27.25,
+            "rh_pct": 71.6,
+            "gwetroot": 0.476
+          },
+          {
+            "week": 7,
+            "start_date": "20160626",
+            "t2m_c": 20.85,
+            "rain_mm": 20.6,
+            "solar_mj_m2": 25.25,
+            "rh_pct": 73.6,
+            "gwetroot": 0.464
+          },
+          {
+            "week": 8,
+            "start_date": "20160703",
+            "t2m_c": 22.98,
+            "rain_mm": 24.0,
+            "solar_mj_m2": 24.39,
+            "rh_pct": 77.9,
+            "gwetroot": 0.457
+          },
+          {
+            "week": 9,
+            "start_date": "20160710",
+            "t2m_c": 23.68,
+            "rain_mm": 42.8,
+            "solar_mj_m2": 23.15,
+            "rh_pct": 75.1,
+            "gwetroot": 0.464
+          },
+          {
+            "week": 10,
+            "start_date": "20160717",
+            "t2m_c": 25.94,
+            "rain_mm": 66.1,
+            "solar_mj_m2": 19.86,
+            "rh_pct": 87.0,
+            "gwetroot": 0.501
+          },
+          {
+            "week": 11,
+            "start_date": "20160724",
+            "t2m_c": 23.12,
+            "rain_mm": 0.8,
+            "solar_mj_m2": 20.47,
+            "rh_pct": 75.0,
+            "gwetroot": 0.459
+          },
+          {
+            "week": 12,
+            "start_date": "20160731",
+            "t2m_c": 23.86,
+            "rain_mm": 25.2,
+            "solar_mj_m2": 20.89,
+            "rh_pct": 79.5,
+            "gwetroot": 0.449
+          }
+        ],
+        "2017": [
+          {
+            "week": 1,
+            "start_date": "20170515",
+            "t2m_c": 16.33,
+            "rain_mm": 54.1,
+            "solar_mj_m2": 13.04,
+            "rh_pct": 77.8,
+            "gwetroot": 0.566
+          },
+          {
+            "week": 2,
+            "start_date": "20170522",
+            "t2m_c": 15.67,
+            "rain_mm": 15.3,
+            "solar_mj_m2": 20.79,
+            "rh_pct": 75.3,
+            "gwetroot": 0.563
+          },
+          {
+            "week": 3,
+            "start_date": "20170529",
+            "t2m_c": 20.04,
+            "rain_mm": 0.5,
+            "solar_mj_m2": 27.64,
+            "rh_pct": 64.5,
+            "gwetroot": 0.524
+          },
+          {
+            "week": 4,
+            "start_date": "20170605",
+            "t2m_c": 23.05,
+            "rain_mm": 1.1,
+            "solar_mj_m2": 27.96,
+            "rh_pct": 63.4,
+            "gwetroot": 0.474
+          },
+          {
+            "week": 5,
+            "start_date": "20170612",
+            "t2m_c": 24.4,
+            "rain_mm": 32.5,
+            "solar_mj_m2": 21.92,
+            "rh_pct": 71.5,
+            "gwetroot": 0.463
+          },
+          {
+            "week": 6,
+            "start_date": "20170619",
+            "t2m_c": 21.02,
+            "rain_mm": 14.3,
+            "solar_mj_m2": 24.83,
+            "rh_pct": 60.2,
+            "gwetroot": 0.449
+          },
+          {
+            "week": 7,
+            "start_date": "20170626",
+            "t2m_c": 21.28,
+            "rain_mm": 23.8,
+            "solar_mj_m2": 24.22,
+            "rh_pct": 68.2,
+            "gwetroot": 0.437
+          },
+          {
+            "week": 8,
+            "start_date": "20170703",
+            "t2m_c": 25.57,
+            "rain_mm": 3.9,
+            "solar_mj_m2": 28.49,
+            "rh_pct": 65.0,
+            "gwetroot": 0.419
+          },
+          {
+            "week": 9,
+            "start_date": "20170710",
+            "t2m_c": 26.34,
+            "rain_mm": 11.8,
+            "solar_mj_m2": 23.73,
+            "rh_pct": 64.7,
+            "gwetroot": 0.401
+          },
+          {
+            "week": 10,
+            "start_date": "20170717",
+            "t2m_c": 28.25,
+            "rain_mm": 22.7,
+            "solar_mj_m2": 21.1,
+            "rh_pct": 66.1,
+            "gwetroot": 0.396
+          },
+          {
+            "week": 11,
+            "start_date": "20170724",
+            "t2m_c": 24.67,
+            "rain_mm": 4.0,
+            "solar_mj_m2": 24.11,
+            "rh_pct": 60.4,
+            "gwetroot": 0.389
+          },
+          {
+            "week": 12,
+            "start_date": "20170731",
+            "t2m_c": 22.27,
+            "rain_mm": 12.1,
+            "solar_mj_m2": 21.01,
+            "rh_pct": 52.7,
+            "gwetroot": 0.381
+          }
+        ],
+        "2018": [
+          {
+            "week": 1,
+            "start_date": "20180515",
+            "t2m_c": 19.52,
+            "rain_mm": 12.4,
+            "solar_mj_m2": 20.5,
+            "rh_pct": 74.7,
+            "gwetroot": 0.51
+          },
+          {
+            "week": 2,
+            "start_date": "20180522",
+            "t2m_c": 25.22,
+            "rain_mm": 7.7,
+            "solar_mj_m2": 25.38,
+            "rh_pct": 69.1,
+            "gwetroot": 0.49
+          },
+          {
+            "week": 3,
+            "start_date": "20180529",
+            "t2m_c": 23.23,
+            "rain_mm": 22.4,
+            "solar_mj_m2": 27.51,
+            "rh_pct": 63.6,
+            "gwetroot": 0.461
+          },
+          {
+            "week": 4,
+            "start_date": "20180605",
+            "t2m_c": 23.91,
+            "rain_mm": 37.9,
+            "solar_mj_m2": 19.94,
+            "rh_pct": 76.5,
+            "gwetroot": 0.459
+          },
+          {
+            "week": 5,
+            "start_date": "20180612",
+            "t2m_c": 25.52,
+            "rain_mm": 57.9,
+            "solar_mj_m2": 22.82,
+            "rh_pct": 73.3,
+            "gwetroot": 0.484
+          },
+          {
+            "week": 6,
+            "start_date": "20180619",
+            "t2m_c": 21.4,
+            "rain_mm": 83.2,
+            "solar_mj_m2": 15.96,
+            "rh_pct": 83.2,
+            "gwetroot": 0.523
+          },
+          {
+            "week": 7,
+            "start_date": "20180626",
+            "t2m_c": 24.49,
+            "rain_mm": 53.7,
+            "solar_mj_m2": 22.82,
+            "rh_pct": 80.7,
+            "gwetroot": 0.533
+          },
+          {
+            "week": 8,
+            "start_date": "20180703",
+            "t2m_c": 23.62,
+            "rain_mm": 17.2,
+            "solar_mj_m2": 26.63,
+            "rh_pct": 75.1,
+            "gwetroot": 0.521
+          },
+          {
+            "week": 9,
+            "start_date": "20180710",
+            "t2m_c": 25.95,
+            "rain_mm": 9.9,
+            "solar_mj_m2": 22.94,
+            "rh_pct": 73.8,
+            "gwetroot": 0.471
+          },
+          {
+            "week": 10,
+            "start_date": "20180717",
+            "t2m_c": 23.53,
+            "rain_mm": 8.3,
+            "solar_mj_m2": 23.18,
+            "rh_pct": 71.7,
+            "gwetroot": 0.443
+          },
+          {
+            "week": 11,
+            "start_date": "20180724",
+            "t2m_c": 21.55,
+            "rain_mm": 6.0,
+            "solar_mj_m2": 23.75,
+            "rh_pct": 63.8,
+            "gwetroot": 0.419
+          },
+          {
+            "week": 12,
+            "start_date": "20180731",
+            "t2m_c": 24.4,
+            "rain_mm": 36.8,
+            "solar_mj_m2": 19.74,
+            "rh_pct": 62.6,
+            "gwetroot": 0.41
+          }
+        ],
+        "2019": [
+          {
+            "week": 1,
+            "start_date": "20190515",
+            "t2m_c": 15.54,
+            "rain_mm": 66.1,
+            "solar_mj_m2": 16.36,
+            "rh_pct": 84.2,
+            "gwetroot": 0.659
+          },
+          {
+            "week": 2,
+            "start_date": "20190522",
+            "t2m_c": 17.34,
+            "rain_mm": 75.7,
+            "solar_mj_m2": 21.98,
+            "rh_pct": 79.7,
+            "gwetroot": 0.697
+          },
+          {
+            "week": 3,
+            "start_date": "20190529",
+            "t2m_c": 18.83,
+            "rain_mm": 6.4,
+            "solar_mj_m2": 20.47,
+            "rh_pct": 78.8,
+            "gwetroot": 0.694
+          },
+          {
+            "week": 4,
+            "start_date": "20190605",
+            "t2m_c": 21.12,
+            "rain_mm": 3.5,
+            "solar_mj_m2": 24.57,
+            "rh_pct": 76.0,
+            "gwetroot": 0.653
+          },
+          {
+            "week": 5,
+            "start_date": "20190612",
+            "t2m_c": 18.9,
+            "rain_mm": 43.6,
+            "solar_mj_m2": 19.96,
+            "rh_pct": 81.6,
+            "gwetroot": 0.63
+          },
+          {
+            "week": 6,
+            "start_date": "20190619",
+            "t2m_c": 20.31,
+            "rain_mm": 45.3,
+            "solar_mj_m2": 17.7,
+            "rh_pct": 85.1,
+            "gwetroot": 0.667
+          },
+          {
+            "week": 7,
+            "start_date": "20190626",
+            "t2m_c": 25.67,
+            "rain_mm": 13.3,
+            "solar_mj_m2": 20.85,
+            "rh_pct": 85.8,
+            "gwetroot": 0.644
+          },
+          {
+            "week": 8,
+            "start_date": "20190703",
+            "t2m_c": 24.12,
+            "rain_mm": 23.8,
+            "solar_mj_m2": 23.61,
+            "rh_pct": 85.8,
+            "gwetroot": 0.641
+          },
+          {
+            "week": 9,
+            "start_date": "20190710",
+            "t2m_c": 24.21,
+            "rain_mm": 4.1,
+            "solar_mj_m2": 24.09,
+            "rh_pct": 81.0,
+            "gwetroot": 0.587
+          },
+          {
+            "week": 10,
+            "start_date": "20190717",
+            "t2m_c": 24.6,
+            "rain_mm": 29.7,
+            "solar_mj_m2": 21.34,
+            "rh_pct": 83.0,
+            "gwetroot": 0.576
+          },
+          {
+            "week": 11,
+            "start_date": "20190724",
+            "t2m_c": 22.59,
+            "rain_mm": 8.7,
+            "solar_mj_m2": 23.09,
+            "rh_pct": 78.9,
+            "gwetroot": 0.534
+          },
+          {
+            "week": 12,
+            "start_date": "20190731",
+            "t2m_c": 22.69,
+            "rain_mm": 9.1,
+            "solar_mj_m2": 23.5,
+            "rh_pct": 76.8,
+            "gwetroot": 0.5
+          }
+        ],
+        "2020": [
+          {
+            "week": 1,
+            "start_date": "20200515",
+            "t2m_c": 14.92,
+            "rain_mm": 25.9,
+            "solar_mj_m2": 14.29,
+            "rh_pct": 80.8,
+            "gwetroot": 0.57
+          },
+          {
+            "week": 2,
+            "start_date": "20200522",
+            "t2m_c": 20.38,
+            "rain_mm": 61.9,
+            "solar_mj_m2": 16.54,
+            "rh_pct": 83.1,
+            "gwetroot": 0.586
+          },
+          {
+            "week": 3,
+            "start_date": "20200529",
+            "t2m_c": 21.11,
+            "rain_mm": 5.7,
+            "solar_mj_m2": 26.57,
+            "rh_pct": 74.7,
+            "gwetroot": 0.571
+          },
+          {
+            "week": 4,
+            "start_date": "20200605",
+            "t2m_c": 22.62,
+            "rain_mm": 33.6,
+            "solar_mj_m2": 24.08,
+            "rh_pct": 75.6,
+            "gwetroot": 0.544
+          },
+          {
+            "week": 5,
+            "start_date": "20200612",
+            "t2m_c": 21.93,
+            "rain_mm": 8.0,
+            "solar_mj_m2": 27.64,
+            "rh_pct": 70.8,
+            "gwetroot": 0.511
+          },
+          {
+            "week": 6,
+            "start_date": "20200619",
+            "t2m_c": 21.19,
+            "rain_mm": 43.4,
+            "solar_mj_m2": 20.47,
+            "rh_pct": 77.7,
+            "gwetroot": 0.526
+          },
+          {
+            "week": 7,
+            "start_date": "20200626",
+            "t2m_c": 24.99,
+            "rain_mm": 7.8,
+            "solar_mj_m2": 21.32,
+            "rh_pct": 84.5,
+            "gwetroot": 0.497
+          },
+          {
+            "week": 8,
+            "start_date": "20200703",
+            "t2m_c": 26.8,
+            "rain_mm": 1.5,
+            "solar_mj_m2": 24.27,
+            "rh_pct": 70.9,
+            "gwetroot": 0.457
+          },
+          {
+            "week": 9,
+            "start_date": "20200710",
+            "t2m_c": 23.96,
+            "rain_mm": 23.9,
+            "solar_mj_m2": 24.42,
+            "rh_pct": 70.4,
+            "gwetroot": 0.433
+          },
+          {
+            "week": 10,
+            "start_date": "20200717",
+            "t2m_c": 24.8,
+            "rain_mm": 6.6,
+            "solar_mj_m2": 22.44,
+            "rh_pct": 70.2,
+            "gwetroot": 0.423
+          },
+          {
+            "week": 11,
+            "start_date": "20200724",
+            "t2m_c": 26.43,
+            "rain_mm": 12.4,
+            "solar_mj_m2": 23.0,
+            "rh_pct": 66.4,
+            "gwetroot": 0.406
+          },
+          {
+            "week": 12,
+            "start_date": "20200731",
+            "t2m_c": 21.14,
+            "rain_mm": 6.0,
+            "solar_mj_m2": 22.21,
+            "rh_pct": 62.3,
+            "gwetroot": 0.393
+          }
+        ],
+        "2021": [
+          {
+            "week": 1,
+            "start_date": "20210515",
+            "t2m_c": 18.71,
+            "rain_mm": 36.2,
+            "solar_mj_m2": 12.89,
+            "rh_pct": 83.5,
+            "gwetroot": 0.457
+          },
+          {
+            "week": 2,
+            "start_date": "20210522",
+            "t2m_c": 19.32,
+            "rain_mm": 18.9,
+            "solar_mj_m2": 16.87,
+            "rh_pct": 73.6,
+            "gwetroot": 0.46
+          },
+          {
+            "week": 3,
+            "start_date": "20210529",
+            "t2m_c": 18.59,
+            "rain_mm": 0.3,
+            "solar_mj_m2": 25.98,
+            "rh_pct": 57.9,
+            "gwetroot": 0.446
+          },
+          {
+            "week": 4,
+            "start_date": "20210605",
+            "t2m_c": 27.12,
+            "rain_mm": 2.7,
+            "solar_mj_m2": 25.93,
+            "rh_pct": 63.4,
+            "gwetroot": 0.411
+          },
+          {
+            "week": 5,
+            "start_date": "20210612",
+            "t2m_c": 27.11,
+            "rain_mm": 4.3,
+            "solar_mj_m2": 28.2,
+            "rh_pct": 44.0,
+            "gwetroot": 0.393
+          },
+          {
+            "week": 6,
+            "start_date": "20210619",
+            "t2m_c": 23.32,
+            "rain_mm": 36.8,
+            "solar_mj_m2": 24.79,
+            "rh_pct": 62.5,
+            "gwetroot": 0.406
+          },
+          {
+            "week": 7,
+            "start_date": "20210626",
+            "t2m_c": 24.51,
+            "rain_mm": 9.9,
+            "solar_mj_m2": 23.07,
+            "rh_pct": 65.2,
+            "gwetroot": 0.41
+          },
+          {
+            "week": 8,
+            "start_date": "20210703",
+            "t2m_c": 25.82,
+            "rain_mm": 25.5,
+            "solar_mj_m2": 20.89,
+            "rh_pct": 61.5,
+            "gwetroot": 0.387
+          },
+          {
+            "week": 9,
+            "start_date": "20210710",
+            "t2m_c": 22.2,
+            "rain_mm": 37.2,
+            "solar_mj_m2": 19.59,
+            "rh_pct": 72.4,
+            "gwetroot": 0.427
+          },
+          {
+            "week": 10,
+            "start_date": "20210717",
+            "t2m_c": 25.5,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 23.56,
+            "rh_pct": 60.3,
+            "gwetroot": 0.403
+          },
+          {
+            "week": 11,
+            "start_date": "20210724",
+            "t2m_c": 27.93,
+            "rain_mm": 6.8,
+            "solar_mj_m2": 20.76,
+            "rh_pct": 55.2,
+            "gwetroot": 0.38
+          },
+          {
+            "week": 12,
+            "start_date": "20210731",
+            "t2m_c": 23.08,
+            "rain_mm": 22.9,
+            "solar_mj_m2": 21.33,
+            "rh_pct": 60.6,
+            "gwetroot": 0.4
+          }
+        ],
+        "2022": [
+          {
+            "week": 1,
+            "start_date": "20220515",
+            "t2m_c": 17.72,
+            "rain_mm": 8.1,
+            "solar_mj_m2": 20.03,
+            "rh_pct": 65.6,
+            "gwetroot": 0.503
+          },
+          {
+            "week": 2,
+            "start_date": "20220522",
+            "t2m_c": 14.07,
+            "rain_mm": 35.1,
+            "solar_mj_m2": 18.93,
+            "rh_pct": 72.0,
+            "gwetroot": 0.507
+          },
+          {
+            "week": 3,
+            "start_date": "20220529",
+            "t2m_c": 20.33,
+            "rain_mm": 5.9,
+            "solar_mj_m2": 23.28,
+            "rh_pct": 65.4,
+            "gwetroot": 0.486
+          },
+          {
+            "week": 4,
+            "start_date": "20220605",
+            "t2m_c": 19.89,
+            "rain_mm": 59.4,
+            "solar_mj_m2": 18.81,
+            "rh_pct": 79.2,
+            "gwetroot": 0.514
+          },
+          {
+            "week": 5,
+            "start_date": "20220612",
+            "t2m_c": 24.76,
+            "rain_mm": 36.3,
+            "solar_mj_m2": 24.44,
+            "rh_pct": 74.4,
+            "gwetroot": 0.509
+          },
+          {
+            "week": 6,
+            "start_date": "20220619",
+            "t2m_c": 25.08,
+            "rain_mm": 16.3,
+            "solar_mj_m2": 26.9,
+            "rh_pct": 68.2,
+            "gwetroot": 0.464
+          },
+          {
+            "week": 7,
+            "start_date": "20220626",
+            "t2m_c": 23.42,
+            "rain_mm": 1.0,
+            "solar_mj_m2": 26.48,
+            "rh_pct": 57.4,
+            "gwetroot": 0.437
+          },
+          {
+            "week": 8,
+            "start_date": "20220703",
+            "t2m_c": 25.38,
+            "rain_mm": 46.9,
+            "solar_mj_m2": 21.55,
+            "rh_pct": 80.0,
+            "gwetroot": 0.453
+          },
+          {
+            "week": 9,
+            "start_date": "20220710",
+            "t2m_c": 25.43,
+            "rain_mm": 12.0,
+            "solar_mj_m2": 24.15,
+            "rh_pct": 68.4,
+            "gwetroot": 0.431
+          },
+          {
+            "week": 10,
+            "start_date": "20220717",
+            "t2m_c": 27.42,
+            "rain_mm": 7.8,
+            "solar_mj_m2": 25.99,
+            "rh_pct": 54.3,
+            "gwetroot": 0.399
+          },
+          {
+            "week": 11,
+            "start_date": "20220724",
+            "t2m_c": 23.65,
+            "rain_mm": 7.0,
+            "solar_mj_m2": 25.67,
+            "rh_pct": 54.5,
+            "gwetroot": 0.391
+          },
+          {
+            "week": 12,
+            "start_date": "20220731",
+            "t2m_c": 27.93,
+            "rain_mm": 5.5,
+            "solar_mj_m2": 24.66,
+            "rh_pct": 53.5,
+            "gwetroot": 0.377
+          }
+        ],
+        "2023": [
+          {
+            "week": 1,
+            "start_date": "20230515",
+            "t2m_c": 16.88,
+            "rain_mm": 1.3,
+            "solar_mj_m2": 23.64,
+            "rh_pct": 64.2,
+            "gwetroot": 0.494
+          },
+          {
+            "week": 2,
+            "start_date": "20230522",
+            "t2m_c": 19.59,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 27.89,
+            "rh_pct": 54.5,
+            "gwetroot": 0.453
+          },
+          {
+            "week": 3,
+            "start_date": "20230529",
+            "t2m_c": 23.32,
+            "rain_mm": 30.3,
+            "solar_mj_m2": 22.17,
+            "rh_pct": 71.3,
+            "gwetroot": 0.453
+          },
+          {
+            "week": 4,
+            "start_date": "20230605",
+            "t2m_c": 21.59,
+            "rain_mm": 7.4,
+            "solar_mj_m2": 19.47,
+            "rh_pct": 62.3,
+            "gwetroot": 0.437
+          },
+          {
+            "week": 5,
+            "start_date": "20230612",
+            "t2m_c": 22.29,
+            "rain_mm": 27.5,
+            "solar_mj_m2": 24.77,
+            "rh_pct": 53.6,
+            "gwetroot": 0.423
+          },
+          {
+            "week": 6,
+            "start_date": "20230619",
+            "t2m_c": 25.08,
+            "rain_mm": 20.4,
+            "solar_mj_m2": 22.9,
+            "rh_pct": 56.8,
+            "gwetroot": 0.421
+          },
+          {
+            "week": 7,
+            "start_date": "20230626",
+            "t2m_c": 23.89,
+            "rain_mm": 21.4,
+            "solar_mj_m2": 20.85,
+            "rh_pct": 66.9,
+            "gwetroot": 0.423
+          },
+          {
+            "week": 8,
+            "start_date": "20230703",
+            "t2m_c": 22.15,
+            "rain_mm": 5.9,
+            "solar_mj_m2": 23.32,
+            "rh_pct": 56.8,
+            "gwetroot": 0.41
+          },
+          {
+            "week": 9,
+            "start_date": "20230710",
+            "t2m_c": 23.63,
+            "rain_mm": 41.5,
+            "solar_mj_m2": 21.42,
+            "rh_pct": 69.2,
+            "gwetroot": 0.423
+          },
+          {
+            "week": 10,
+            "start_date": "20230717",
+            "t2m_c": 23.06,
+            "rain_mm": 1.2,
+            "solar_mj_m2": 24.03,
+            "rh_pct": 54.4,
+            "gwetroot": 0.404
+          },
+          {
+            "week": 11,
+            "start_date": "20230724",
+            "t2m_c": 28.14,
+            "rain_mm": 3.6,
+            "solar_mj_m2": 23.17,
+            "rh_pct": 54.2,
+            "gwetroot": 0.383
+          },
+          {
+            "week": 12,
+            "start_date": "20230731",
+            "t2m_c": 24.93,
+            "rain_mm": 45.1,
+            "solar_mj_m2": 17.82,
+            "rh_pct": 70.3,
+            "gwetroot": 0.384
+          }
+        ],
+        "2024": [
+          {
+            "week": 1,
+            "start_date": "20240515",
+            "t2m_c": 20.01,
+            "rain_mm": 84.3,
+            "solar_mj_m2": 20.8,
+            "rh_pct": 73.3,
+            "gwetroot": 0.517
+          },
+          {
+            "week": 2,
+            "start_date": "20240522",
+            "t2m_c": 17.42,
+            "rain_mm": 23.6,
+            "solar_mj_m2": 22.86,
+            "rh_pct": 71.7,
+            "gwetroot": 0.57
+          },
+          {
+            "week": 3,
+            "start_date": "20240529",
+            "t2m_c": 20.27,
+            "rain_mm": 23.5,
+            "solar_mj_m2": 21.87,
+            "rh_pct": 77.6,
+            "gwetroot": 0.533
+          },
+          {
+            "week": 4,
+            "start_date": "20240605",
+            "t2m_c": 19.62,
+            "rain_mm": 1.6,
+            "solar_mj_m2": 26.31,
+            "rh_pct": 63.8,
+            "gwetroot": 0.511
+          },
+          {
+            "week": 5,
+            "start_date": "20240612",
+            "t2m_c": 25.31,
+            "rain_mm": 17.7,
+            "solar_mj_m2": 20.85,
+            "rh_pct": 69.5,
+            "gwetroot": 0.467
+          },
+          {
+            "week": 6,
+            "start_date": "20240619",
+            "t2m_c": 25.03,
+            "rain_mm": 34.6,
+            "solar_mj_m2": 21.75,
+            "rh_pct": 78.6,
+            "gwetroot": 0.486
+          },
+          {
+            "week": 7,
+            "start_date": "20240626",
+            "t2m_c": 21.57,
+            "rain_mm": 69.0,
+            "solar_mj_m2": 18.37,
+            "rh_pct": 76.2,
+            "gwetroot": 0.486
+          },
+          {
+            "week": 8,
+            "start_date": "20240703",
+            "t2m_c": 22.37,
+            "rain_mm": 29.7,
+            "solar_mj_m2": 23.93,
+            "rh_pct": 76.3,
+            "gwetroot": 0.496
+          },
+          {
+            "week": 9,
+            "start_date": "20240710",
+            "t2m_c": 24.94,
+            "rain_mm": 14.4,
+            "solar_mj_m2": 22.29,
+            "rh_pct": 78.2,
+            "gwetroot": 0.467
+          },
+          {
+            "week": 10,
+            "start_date": "20240717",
+            "t2m_c": 21.91,
+            "rain_mm": 8.9,
+            "solar_mj_m2": 21.48,
+            "rh_pct": 69.0,
+            "gwetroot": 0.443
+          },
+          {
+            "week": 11,
+            "start_date": "20240724",
+            "t2m_c": 25.6,
+            "rain_mm": 57.0,
+            "solar_mj_m2": 20.29,
+            "rh_pct": 74.0,
+            "gwetroot": 0.437
+          },
+          {
+            "week": 12,
+            "start_date": "20240731",
+            "t2m_c": 25.67,
+            "rain_mm": 10.8,
+            "solar_mj_m2": 23.07,
+            "rh_pct": 71.3,
+            "gwetroot": 0.454
+          }
+        ]
+      }
+    },
+    {
+      "id": "oceania_adelaide",
+      "continent": {
+        "en": "Oceania",
+        "vi": "Chau Dai Duong"
+      },
+      "name": {
+        "en": "South Australia Basin",
+        "vi": "Luu vuc Nam Uc"
+      },
+      "lat": -34.93,
+      "lon": 138.6,
+      "elevation_m": 45,
+      "slope_deg": 2.8,
+      "focus_datasets": [
+        "NASA POWER",
+        "ESI / OpenET",
+        "MODIS LST",
+        "SMAP"
+      ],
+      "season_start_mmdd": "0901",
+      "season_weeks": 12,
+      "primary_risk": {
+        "en": "Extreme Dry Heat & Soil Erosion",
+        "vi": "Kho nong cuc doan & Xoi mon dat"
+      },
+      "recommended_crops": [
+        "barley",
+        "wheat"
+      ],
+      "recommended_livestock": [
+        "sheep",
+        "beef_cattle"
+      ],
+      "summary": {
+        "en": "Dry subtropical-temperate zone requiring strict water conservation and mulching.",
+        "vi": "Vung can nhiet doi kho doi hoi giu am dat va tuoi nho giot nghiem ngat."
+      },
+      "target_revenue_small": 1550,
+      "target_revenue_large": 58000,
+      "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG&longitude=138.6&latitude=-34.93&format=JSON",
+      "climatology": {
+        "t2m_monthly": [
+          22.55,
+          21.88,
+          19.8,
+          16.78,
+          13.31,
+          10.52,
+          9.83,
+          10.43,
+          12.57,
+          15.2,
+          18.38,
+          20.43
+        ],
+        "rain_monthly_mm_day": [
+          0.49,
+          0.6,
+          0.81,
+          1.13,
+          1.71,
+          1.99,
+          1.93,
+          1.65,
+          1.57,
+          0.78,
+          0.74,
+          0.73
+        ],
+        "solar_monthly": [
+          28.4,
+          25.09,
+          20.51,
+          14.86,
+          10.36,
+          8.6,
+          9.34,
+          12.46,
+          16.95,
+          21.96,
+          25.92,
+          27.83
+        ],
+        "rh_monthly": [
+          50.9,
+          53.8,
+          57.6,
+          62.7,
+          72.6,
+          79.1,
+          80.1,
+          76.3,
+          70.8,
+          63.0,
+          57.1,
+          53.5
+        ],
+        "t2m_annual": 15.94,
+        "rain_annual_mm": 431.0
+      },
+      "seasons_by_year": {
+        "2015": [
+          {
+            "week": 1,
+            "start_date": "20150901",
+            "t2m_c": 11.2,
+            "rain_mm": 13.1,
+            "solar_mj_m2": 12.0,
+            "rh_pct": 73.5,
+            "gwetroot": 0.497
+          },
+          {
+            "week": 2,
+            "start_date": "20150908",
+            "t2m_c": 14.48,
+            "rain_mm": 3.6,
+            "solar_mj_m2": 17.65,
+            "rh_pct": 66.2,
+            "gwetroot": 0.491
+          },
+          {
+            "week": 3,
+            "start_date": "20150915",
+            "t2m_c": 11.91,
+            "rain_mm": 5.4,
+            "solar_mj_m2": 18.09,
+            "rh_pct": 71.7,
+            "gwetroot": 0.48
+          },
+          {
+            "week": 4,
+            "start_date": "20150922",
+            "t2m_c": 12.15,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 22.43,
+            "rh_pct": 60.5,
+            "gwetroot": 0.467
+          },
+          {
+            "week": 5,
+            "start_date": "20150929",
+            "t2m_c": 17.92,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 23.58,
+            "rh_pct": 48.4,
+            "gwetroot": 0.453
+          },
+          {
+            "week": 6,
+            "start_date": "20151006",
+            "t2m_c": 17.3,
+            "rain_mm": 1.3,
+            "solar_mj_m2": 21.38,
+            "rh_pct": 56.7,
+            "gwetroot": 0.434
+          },
+          {
+            "week": 7,
+            "start_date": "20151013",
+            "t2m_c": 19.17,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 23.08,
+            "rh_pct": 51.4,
+            "gwetroot": 0.423
+          },
+          {
+            "week": 8,
+            "start_date": "20151020",
+            "t2m_c": 17.22,
+            "rain_mm": 0.9,
+            "solar_mj_m2": 21.92,
+            "rh_pct": 58.8,
+            "gwetroot": 0.414
+          },
+          {
+            "week": 9,
+            "start_date": "20151027",
+            "t2m_c": 19.27,
+            "rain_mm": 3.3,
+            "solar_mj_m2": 26.19,
+            "rh_pct": 57.3,
+            "gwetroot": 0.403
+          },
+          {
+            "week": 10,
+            "start_date": "20151103",
+            "t2m_c": 20.65,
+            "rain_mm": 11.1,
+            "solar_mj_m2": 21.86,
+            "rh_pct": 58.0,
+            "gwetroot": 0.41
+          },
+          {
+            "week": 11,
+            "start_date": "20151110",
+            "t2m_c": 17.83,
+            "rain_mm": 2.4,
+            "solar_mj_m2": 26.35,
+            "rh_pct": 59.2,
+            "gwetroot": 0.4
+          },
+          {
+            "week": 12,
+            "start_date": "20151117",
+            "t2m_c": 20.55,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.08,
+            "rh_pct": 49.7,
+            "gwetroot": 0.391
+          }
+        ],
+        "2016": [
+          {
+            "week": 1,
+            "start_date": "20160901",
+            "t2m_c": 12.69,
+            "rain_mm": 2.8,
+            "solar_mj_m2": 16.77,
+            "rh_pct": 71.3,
+            "gwetroot": 0.516
+          },
+          {
+            "week": 2,
+            "start_date": "20160908",
+            "t2m_c": 11.1,
+            "rain_mm": 59.5,
+            "solar_mj_m2": 12.07,
+            "rh_pct": 83.0,
+            "gwetroot": 0.53
+          },
+          {
+            "week": 3,
+            "start_date": "20160915",
+            "t2m_c": 10.66,
+            "rain_mm": 14.6,
+            "solar_mj_m2": 15.53,
+            "rh_pct": 77.0,
+            "gwetroot": 0.574
+          },
+          {
+            "week": 4,
+            "start_date": "20160922",
+            "t2m_c": 10.96,
+            "rain_mm": 10.6,
+            "solar_mj_m2": 16.16,
+            "rh_pct": 74.3,
+            "gwetroot": 0.556
+          },
+          {
+            "week": 5,
+            "start_date": "20160929",
+            "t2m_c": 11.38,
+            "rain_mm": 20.2,
+            "solar_mj_m2": 19.05,
+            "rh_pct": 76.6,
+            "gwetroot": 0.57
+          },
+          {
+            "week": 6,
+            "start_date": "20161006",
+            "t2m_c": 14.5,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 19.54,
+            "rh_pct": 65.5,
+            "gwetroot": 0.536
+          },
+          {
+            "week": 7,
+            "start_date": "20161013",
+            "t2m_c": 13.33,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 21.97,
+            "rh_pct": 64.0,
+            "gwetroot": 0.513
+          },
+          {
+            "week": 8,
+            "start_date": "20161020",
+            "t2m_c": 13.97,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 23.74,
+            "rh_pct": 60.2,
+            "gwetroot": 0.49
+          },
+          {
+            "week": 9,
+            "start_date": "20161027",
+            "t2m_c": 14.44,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 26.13,
+            "rh_pct": 59.6,
+            "gwetroot": 0.471
+          },
+          {
+            "week": 10,
+            "start_date": "20161103",
+            "t2m_c": 15.26,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.01,
+            "rh_pct": 58.9,
+            "gwetroot": 0.454
+          },
+          {
+            "week": 11,
+            "start_date": "20161110",
+            "t2m_c": 16.41,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 23.73,
+            "rh_pct": 62.4,
+            "gwetroot": 0.441
+          },
+          {
+            "week": 12,
+            "start_date": "20161117",
+            "t2m_c": 20.07,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 24.4,
+            "rh_pct": 52.5,
+            "gwetroot": 0.424
+          }
+        ],
+        "2017": [
+          {
+            "week": 1,
+            "start_date": "20170901",
+            "t2m_c": 12.03,
+            "rain_mm": 8.6,
+            "solar_mj_m2": 13.18,
+            "rh_pct": 69.6,
+            "gwetroot": 0.46
+          },
+          {
+            "week": 2,
+            "start_date": "20170908",
+            "t2m_c": 12.16,
+            "rain_mm": 5.9,
+            "solar_mj_m2": 16.21,
+            "rh_pct": 71.0,
+            "gwetroot": 0.459
+          },
+          {
+            "week": 3,
+            "start_date": "20170915",
+            "t2m_c": 12.99,
+            "rain_mm": 3.1,
+            "solar_mj_m2": 17.79,
+            "rh_pct": 61.2,
+            "gwetroot": 0.454
+          },
+          {
+            "week": 4,
+            "start_date": "20170922",
+            "t2m_c": 14.87,
+            "rain_mm": 1.9,
+            "solar_mj_m2": 20.84,
+            "rh_pct": 64.8,
+            "gwetroot": 0.443
+          },
+          {
+            "week": 5,
+            "start_date": "20170929",
+            "t2m_c": 14.53,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 22.36,
+            "rh_pct": 62.9,
+            "gwetroot": 0.434
+          },
+          {
+            "week": 6,
+            "start_date": "20171006",
+            "t2m_c": 15.78,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 21.03,
+            "rh_pct": 59.9,
+            "gwetroot": 0.423
+          },
+          {
+            "week": 7,
+            "start_date": "20171013",
+            "t2m_c": 19.5,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 24.26,
+            "rh_pct": 56.0,
+            "gwetroot": 0.414
+          },
+          {
+            "week": 8,
+            "start_date": "20171020",
+            "t2m_c": 16.35,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 21.43,
+            "rh_pct": 62.0,
+            "gwetroot": 0.4
+          },
+          {
+            "week": 9,
+            "start_date": "20171027",
+            "t2m_c": 15.14,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 25.63,
+            "rh_pct": 61.4,
+            "gwetroot": 0.394
+          },
+          {
+            "week": 10,
+            "start_date": "20171103",
+            "t2m_c": 15.33,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 26.75,
+            "rh_pct": 50.0,
+            "gwetroot": 0.39
+          },
+          {
+            "week": 11,
+            "start_date": "20171110",
+            "t2m_c": 23.65,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 17.07,
+            "rh_pct": 43.7,
+            "gwetroot": 0.381
+          },
+          {
+            "week": 12,
+            "start_date": "20171117",
+            "t2m_c": 23.48,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 23.1,
+            "rh_pct": 50.0,
+            "gwetroot": 0.38
+          }
+        ],
+        "2018": [
+          {
+            "week": 1,
+            "start_date": "20180901",
+            "t2m_c": 10.27,
+            "rain_mm": 3.3,
+            "solar_mj_m2": 15.87,
+            "rh_pct": 65.6,
+            "gwetroot": 0.444
+          },
+          {
+            "week": 2,
+            "start_date": "20180908",
+            "t2m_c": 13.19,
+            "rain_mm": 0.9,
+            "solar_mj_m2": 18.19,
+            "rh_pct": 62.7,
+            "gwetroot": 0.434
+          },
+          {
+            "week": 3,
+            "start_date": "20180915",
+            "t2m_c": 11.37,
+            "rain_mm": 6.8,
+            "solar_mj_m2": 18.36,
+            "rh_pct": 66.0,
+            "gwetroot": 0.43
+          },
+          {
+            "week": 4,
+            "start_date": "20180922",
+            "t2m_c": 12.53,
+            "rain_mm": 0.3,
+            "solar_mj_m2": 20.68,
+            "rh_pct": 65.1,
+            "gwetroot": 0.426
+          },
+          {
+            "week": 5,
+            "start_date": "20180929",
+            "t2m_c": 14.4,
+            "rain_mm": 1.2,
+            "solar_mj_m2": 20.3,
+            "rh_pct": 55.7,
+            "gwetroot": 0.414
+          },
+          {
+            "week": 6,
+            "start_date": "20181006",
+            "t2m_c": 16.63,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 18.75,
+            "rh_pct": 55.2,
+            "gwetroot": 0.409
+          },
+          {
+            "week": 7,
+            "start_date": "20181013",
+            "t2m_c": 18.16,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 16.0,
+            "rh_pct": 58.2,
+            "gwetroot": 0.4
+          },
+          {
+            "week": 8,
+            "start_date": "20181020",
+            "t2m_c": 15.5,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.58,
+            "rh_pct": 51.8,
+            "gwetroot": 0.393
+          },
+          {
+            "week": 9,
+            "start_date": "20181027",
+            "t2m_c": 19.26,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 24.26,
+            "rh_pct": 52.7,
+            "gwetroot": 0.387
+          },
+          {
+            "week": 10,
+            "start_date": "20181103",
+            "t2m_c": 16.39,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 23.85,
+            "rh_pct": 58.9,
+            "gwetroot": 0.38
+          },
+          {
+            "week": 11,
+            "start_date": "20181110",
+            "t2m_c": 19.23,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.5,
+            "rh_pct": 49.6,
+            "gwetroot": 0.38
+          },
+          {
+            "week": 12,
+            "start_date": "20181117",
+            "t2m_c": 17.04,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 25.09,
+            "rh_pct": 49.5,
+            "gwetroot": 0.38
+          }
+        ],
+        "2019": [
+          {
+            "week": 1,
+            "start_date": "20190901",
+            "t2m_c": 12.36,
+            "rain_mm": 1.7,
+            "solar_mj_m2": 14.02,
+            "rh_pct": 71.2,
+            "gwetroot": 0.453
+          },
+          {
+            "week": 2,
+            "start_date": "20190908",
+            "t2m_c": 13.19,
+            "rain_mm": 0.8,
+            "solar_mj_m2": 19.12,
+            "rh_pct": 64.2,
+            "gwetroot": 0.446
+          },
+          {
+            "week": 3,
+            "start_date": "20190915",
+            "t2m_c": 13.35,
+            "rain_mm": 6.9,
+            "solar_mj_m2": 16.21,
+            "rh_pct": 57.1,
+            "gwetroot": 0.437
+          },
+          {
+            "week": 4,
+            "start_date": "20190922",
+            "t2m_c": 12.34,
+            "rain_mm": 3.3,
+            "solar_mj_m2": 20.46,
+            "rh_pct": 63.4,
+            "gwetroot": 0.44
+          },
+          {
+            "week": 5,
+            "start_date": "20190929",
+            "t2m_c": 17.24,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 21.33,
+            "rh_pct": 55.7,
+            "gwetroot": 0.426
+          },
+          {
+            "week": 6,
+            "start_date": "20191006",
+            "t2m_c": 13.71,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 22.19,
+            "rh_pct": 64.1,
+            "gwetroot": 0.417
+          },
+          {
+            "week": 7,
+            "start_date": "20191013",
+            "t2m_c": 13.98,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 20.33,
+            "rh_pct": 63.8,
+            "gwetroot": 0.41
+          },
+          {
+            "week": 8,
+            "start_date": "20191020",
+            "t2m_c": 18.46,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 26.76,
+            "rh_pct": 45.5,
+            "gwetroot": 0.397
+          },
+          {
+            "week": 9,
+            "start_date": "20191027",
+            "t2m_c": 20.87,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 25.29,
+            "rh_pct": 43.0,
+            "gwetroot": 0.39
+          },
+          {
+            "week": 10,
+            "start_date": "20191103",
+            "t2m_c": 14.55,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 26.88,
+            "rh_pct": 60.9,
+            "gwetroot": 0.389
+          },
+          {
+            "week": 11,
+            "start_date": "20191110",
+            "t2m_c": 16.17,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.43,
+            "rh_pct": 53.6,
+            "gwetroot": 0.38
+          },
+          {
+            "week": 12,
+            "start_date": "20191117",
+            "t2m_c": 20.46,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 30.15,
+            "rh_pct": 47.9,
+            "gwetroot": 0.38
+          }
+        ],
+        "2020": [
+          {
+            "week": 1,
+            "start_date": "20200901",
+            "t2m_c": 13.04,
+            "rain_mm": 1.3,
+            "solar_mj_m2": 17.72,
+            "rh_pct": 68.7,
+            "gwetroot": 0.529
+          },
+          {
+            "week": 2,
+            "start_date": "20200908",
+            "t2m_c": 13.94,
+            "rain_mm": 10.0,
+            "solar_mj_m2": 16.73,
+            "rh_pct": 68.8,
+            "gwetroot": 0.514
+          },
+          {
+            "week": 3,
+            "start_date": "20200915",
+            "t2m_c": 15.62,
+            "rain_mm": 4.6,
+            "solar_mj_m2": 16.65,
+            "rh_pct": 70.0,
+            "gwetroot": 0.506
+          },
+          {
+            "week": 4,
+            "start_date": "20200922",
+            "t2m_c": 10.74,
+            "rain_mm": 18.9,
+            "solar_mj_m2": 18.25,
+            "rh_pct": 73.3,
+            "gwetroot": 0.51
+          },
+          {
+            "week": 5,
+            "start_date": "20200929",
+            "t2m_c": 14.9,
+            "rain_mm": 20.4,
+            "solar_mj_m2": 15.47,
+            "rh_pct": 69.5,
+            "gwetroot": 0.519
+          },
+          {
+            "week": 6,
+            "start_date": "20201006",
+            "t2m_c": 13.27,
+            "rain_mm": 13.8,
+            "solar_mj_m2": 21.13,
+            "rh_pct": 68.6,
+            "gwetroot": 0.519
+          },
+          {
+            "week": 7,
+            "start_date": "20201013",
+            "t2m_c": 16.39,
+            "rain_mm": 0.9,
+            "solar_mj_m2": 19.83,
+            "rh_pct": 66.6,
+            "gwetroot": 0.494
+          },
+          {
+            "week": 8,
+            "start_date": "20201020",
+            "t2m_c": 14.7,
+            "rain_mm": 14.8,
+            "solar_mj_m2": 19.15,
+            "rh_pct": 67.2,
+            "gwetroot": 0.49
+          },
+          {
+            "week": 9,
+            "start_date": "20201027",
+            "t2m_c": 16.07,
+            "rain_mm": 7.1,
+            "solar_mj_m2": 22.55,
+            "rh_pct": 66.2,
+            "gwetroot": 0.487
+          },
+          {
+            "week": 10,
+            "start_date": "20201103",
+            "t2m_c": 17.45,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 25.9,
+            "rh_pct": 55.3,
+            "gwetroot": 0.466
+          },
+          {
+            "week": 11,
+            "start_date": "20201110",
+            "t2m_c": 19.54,
+            "rain_mm": 1.2,
+            "solar_mj_m2": 24.62,
+            "rh_pct": 57.5,
+            "gwetroot": 0.447
+          },
+          {
+            "week": 12,
+            "start_date": "20201117",
+            "t2m_c": 22.17,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 25.24,
+            "rh_pct": 50.1,
+            "gwetroot": 0.427
+          }
+        ],
+        "2021": [
+          {
+            "week": 1,
+            "start_date": "20210901",
+            "t2m_c": 12.8,
+            "rain_mm": 5.1,
+            "solar_mj_m2": 15.34,
+            "rh_pct": 73.4,
+            "gwetroot": 0.517
+          },
+          {
+            "week": 2,
+            "start_date": "20210908",
+            "t2m_c": 12.54,
+            "rain_mm": 6.5,
+            "solar_mj_m2": 19.17,
+            "rh_pct": 66.2,
+            "gwetroot": 0.504
+          },
+          {
+            "week": 3,
+            "start_date": "20210915",
+            "t2m_c": 12.43,
+            "rain_mm": 8.0,
+            "solar_mj_m2": 18.88,
+            "rh_pct": 65.7,
+            "gwetroot": 0.494
+          },
+          {
+            "week": 4,
+            "start_date": "20210922",
+            "t2m_c": 12.86,
+            "rain_mm": 0.8,
+            "solar_mj_m2": 18.06,
+            "rh_pct": 66.1,
+            "gwetroot": 0.486
+          },
+          {
+            "week": 5,
+            "start_date": "20210929",
+            "t2m_c": 13.7,
+            "rain_mm": 13.9,
+            "solar_mj_m2": 17.3,
+            "rh_pct": 75.5,
+            "gwetroot": 0.49
+          },
+          {
+            "week": 6,
+            "start_date": "20211006",
+            "t2m_c": 12.4,
+            "rain_mm": 5.0,
+            "solar_mj_m2": 23.59,
+            "rh_pct": 60.7,
+            "gwetroot": 0.476
+          },
+          {
+            "week": 7,
+            "start_date": "20211013",
+            "t2m_c": 13.36,
+            "rain_mm": 3.6,
+            "solar_mj_m2": 23.29,
+            "rh_pct": 66.6,
+            "gwetroot": 0.47
+          },
+          {
+            "week": 8,
+            "start_date": "20211020",
+            "t2m_c": 15.65,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 24.79,
+            "rh_pct": 59.6,
+            "gwetroot": 0.454
+          },
+          {
+            "week": 9,
+            "start_date": "20211027",
+            "t2m_c": 17.17,
+            "rain_mm": 4.3,
+            "solar_mj_m2": 24.27,
+            "rh_pct": 53.7,
+            "gwetroot": 0.44
+          },
+          {
+            "week": 10,
+            "start_date": "20211103",
+            "t2m_c": 16.71,
+            "rain_mm": 0.7,
+            "solar_mj_m2": 25.45,
+            "rh_pct": 62.2,
+            "gwetroot": 0.427
+          },
+          {
+            "week": 11,
+            "start_date": "20211110",
+            "t2m_c": 12.53,
+            "rain_mm": 9.8,
+            "solar_mj_m2": 20.78,
+            "rh_pct": 64.1,
+            "gwetroot": 0.431
+          },
+          {
+            "week": 12,
+            "start_date": "20211117",
+            "t2m_c": 17.41,
+            "rain_mm": 0.3,
+            "solar_mj_m2": 19.93,
+            "rh_pct": 60.0,
+            "gwetroot": 0.421
+          }
+        ],
+        "2022": [
+          {
+            "week": 1,
+            "start_date": "20220901",
+            "t2m_c": 10.57,
+            "rain_mm": 12.5,
+            "solar_mj_m2": 14.49,
+            "rh_pct": 76.7,
+            "gwetroot": 0.539
+          },
+          {
+            "week": 2,
+            "start_date": "20220908",
+            "t2m_c": 11.38,
+            "rain_mm": 24.5,
+            "solar_mj_m2": 13.77,
+            "rh_pct": 82.7,
+            "gwetroot": 0.563
+          },
+          {
+            "week": 3,
+            "start_date": "20220915",
+            "t2m_c": 12.25,
+            "rain_mm": 21.8,
+            "solar_mj_m2": 14.91,
+            "rh_pct": 78.9,
+            "gwetroot": 0.561
+          },
+          {
+            "week": 4,
+            "start_date": "20220922",
+            "t2m_c": 11.56,
+            "rain_mm": 9.9,
+            "solar_mj_m2": 16.5,
+            "rh_pct": 80.7,
+            "gwetroot": 0.559
+          },
+          {
+            "week": 5,
+            "start_date": "20220929",
+            "t2m_c": 15.01,
+            "rain_mm": 16.7,
+            "solar_mj_m2": 18.13,
+            "rh_pct": 73.8,
+            "gwetroot": 0.547
+          },
+          {
+            "week": 6,
+            "start_date": "20221006",
+            "t2m_c": 14.02,
+            "rain_mm": 6.6,
+            "solar_mj_m2": 19.26,
+            "rh_pct": 68.2,
+            "gwetroot": 0.539
+          },
+          {
+            "week": 7,
+            "start_date": "20221013",
+            "t2m_c": 14.53,
+            "rain_mm": 14.0,
+            "solar_mj_m2": 20.65,
+            "rh_pct": 70.7,
+            "gwetroot": 0.536
+          },
+          {
+            "week": 8,
+            "start_date": "20221020",
+            "t2m_c": 15.9,
+            "rain_mm": 42.2,
+            "solar_mj_m2": 16.15,
+            "rh_pct": 83.2,
+            "gwetroot": 0.554
+          },
+          {
+            "week": 9,
+            "start_date": "20221027",
+            "t2m_c": 12.76,
+            "rain_mm": 23.3,
+            "solar_mj_m2": 20.45,
+            "rh_pct": 75.2,
+            "gwetroot": 0.554
+          },
+          {
+            "week": 10,
+            "start_date": "20221103",
+            "t2m_c": 18.88,
+            "rain_mm": 11.5,
+            "solar_mj_m2": 26.06,
+            "rh_pct": 61.8,
+            "gwetroot": 0.543
+          },
+          {
+            "week": 11,
+            "start_date": "20221110",
+            "t2m_c": 15.83,
+            "rain_mm": 32.5,
+            "solar_mj_m2": 21.11,
+            "rh_pct": 73.7,
+            "gwetroot": 0.541
+          },
+          {
+            "week": 12,
+            "start_date": "20221117",
+            "t2m_c": 14.63,
+            "rain_mm": 2.8,
+            "solar_mj_m2": 22.76,
+            "rh_pct": 67.4,
+            "gwetroot": 0.527
+          }
+        ],
+        "2023": [
+          {
+            "week": 1,
+            "start_date": "20230901",
+            "t2m_c": 12.89,
+            "rain_mm": 8.7,
+            "solar_mj_m2": 16.93,
+            "rh_pct": 64.3,
+            "gwetroot": 0.494
+          },
+          {
+            "week": 2,
+            "start_date": "20230908",
+            "t2m_c": 14.46,
+            "rain_mm": 0.9,
+            "solar_mj_m2": 19.13,
+            "rh_pct": 60.1,
+            "gwetroot": 0.49
+          },
+          {
+            "week": 3,
+            "start_date": "20230915",
+            "t2m_c": 15.99,
+            "rain_mm": 1.8,
+            "solar_mj_m2": 19.75,
+            "rh_pct": 64.8,
+            "gwetroot": 0.471
+          },
+          {
+            "week": 4,
+            "start_date": "20230922",
+            "t2m_c": 15.31,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 22.51,
+            "rh_pct": 60.8,
+            "gwetroot": 0.456
+          },
+          {
+            "week": 5,
+            "start_date": "20230929",
+            "t2m_c": 16.67,
+            "rain_mm": 9.9,
+            "solar_mj_m2": 21.39,
+            "rh_pct": 55.6,
+            "gwetroot": 0.446
+          },
+          {
+            "week": 6,
+            "start_date": "20231006",
+            "t2m_c": 15.44,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 24.47,
+            "rh_pct": 59.7,
+            "gwetroot": 0.443
+          },
+          {
+            "week": 7,
+            "start_date": "20231013",
+            "t2m_c": 16.03,
+            "rain_mm": 0.1,
+            "solar_mj_m2": 22.52,
+            "rh_pct": 57.6,
+            "gwetroot": 0.429
+          },
+          {
+            "week": 8,
+            "start_date": "20231020",
+            "t2m_c": 14.37,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 24.31,
+            "rh_pct": 57.9,
+            "gwetroot": 0.42
+          },
+          {
+            "week": 9,
+            "start_date": "20231027",
+            "t2m_c": 15.39,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 27.99,
+            "rh_pct": 55.7,
+            "gwetroot": 0.409
+          },
+          {
+            "week": 10,
+            "start_date": "20231103",
+            "t2m_c": 18.08,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 29.86,
+            "rh_pct": 58.7,
+            "gwetroot": 0.399
+          },
+          {
+            "week": 11,
+            "start_date": "20231110",
+            "t2m_c": 18.04,
+            "rain_mm": 1.2,
+            "solar_mj_m2": 25.14,
+            "rh_pct": 57.3,
+            "gwetroot": 0.39
+          },
+          {
+            "week": 12,
+            "start_date": "20231117",
+            "t2m_c": 17.99,
+            "rain_mm": 6.9,
+            "solar_mj_m2": 25.6,
+            "rh_pct": 59.4,
+            "gwetroot": 0.39
+          }
+        ],
+        "2024": [
+          {
+            "week": 1,
+            "start_date": "20240901",
+            "t2m_c": 14.82,
+            "rain_mm": 4.4,
+            "solar_mj_m2": 14.31,
+            "rh_pct": 59.9,
+            "gwetroot": 0.466
+          },
+          {
+            "week": 2,
+            "start_date": "20240908",
+            "t2m_c": 12.2,
+            "rain_mm": 3.0,
+            "solar_mj_m2": 17.14,
+            "rh_pct": 76.1,
+            "gwetroot": 0.46
+          },
+          {
+            "week": 3,
+            "start_date": "20240915",
+            "t2m_c": 11.38,
+            "rain_mm": 2.8,
+            "solar_mj_m2": 19.61,
+            "rh_pct": 69.3,
+            "gwetroot": 0.451
+          },
+          {
+            "week": 4,
+            "start_date": "20240922",
+            "t2m_c": 13.4,
+            "rain_mm": 13.5,
+            "solar_mj_m2": 17.54,
+            "rh_pct": 67.7,
+            "gwetroot": 0.45
+          },
+          {
+            "week": 5,
+            "start_date": "20240929",
+            "t2m_c": 14.86,
+            "rain_mm": 4.8,
+            "solar_mj_m2": 20.78,
+            "rh_pct": 68.4,
+            "gwetroot": 0.454
+          },
+          {
+            "week": 6,
+            "start_date": "20241006",
+            "t2m_c": 14.88,
+            "rain_mm": 0.9,
+            "solar_mj_m2": 24.38,
+            "rh_pct": 62.3,
+            "gwetroot": 0.444
+          },
+          {
+            "week": 7,
+            "start_date": "20241013",
+            "t2m_c": 19.97,
+            "rain_mm": 13.2,
+            "solar_mj_m2": 19.04,
+            "rh_pct": 60.9,
+            "gwetroot": 0.436
+          },
+          {
+            "week": 8,
+            "start_date": "20241020",
+            "t2m_c": 17.43,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 23.81,
+            "rh_pct": 55.6,
+            "gwetroot": 0.434
+          },
+          {
+            "week": 9,
+            "start_date": "20241027",
+            "t2m_c": 17.9,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 28.39,
+            "rh_pct": 54.9,
+            "gwetroot": 0.42
+          },
+          {
+            "week": 10,
+            "start_date": "20241103",
+            "t2m_c": 17.21,
+            "rain_mm": 0.0,
+            "solar_mj_m2": 23.7,
+            "rh_pct": 59.9,
+            "gwetroot": 0.409
+          },
+          {
+            "week": 11,
+            "start_date": "20241110",
+            "t2m_c": 19.34,
+            "rain_mm": 15.6,
+            "solar_mj_m2": 26.86,
+            "rh_pct": 58.5,
+            "gwetroot": 0.416
+          },
+          {
+            "week": 12,
+            "start_date": "20241117",
+            "t2m_c": 21.03,
+            "rain_mm": 0.2,
+            "solar_mj_m2": 26.4,
+            "rh_pct": 51.2,
+            "gwetroot": 0.404
+          }
+        ]
+      }
+    }
+  ]
+}

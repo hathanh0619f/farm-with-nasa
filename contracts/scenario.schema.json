@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TerraPulse Regional NASA POWER Dataset",
+  "type": "object",
+  "required": ["metadata", "regions"],
+  "properties": {
+    "regions": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "continent", "name", "lat", "lon", "climatology", "seasons_by_year"]
+      }
+    }
+  }
+}
