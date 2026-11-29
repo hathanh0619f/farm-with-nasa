@@ -133,7 +133,7 @@ const EN_BASE = {
   footerCol1Title: 'Schools & Institutes',
   footerCol1Links: [
     ['University of Engineering and Technology - VNU Hanoi (VNU-UET)', 'https://uet.vnu.edu.vn/'],
-    ['Faculty / Research Lab (To be updated)', '#developers'],
+    ['Institute of Aerospace Technology', '#developers'],
   ],
   footerCol2Title: 'Contact Farm with NASA Team',
   footerCol2Items: [
@@ -227,7 +227,7 @@ const VI_TEXT = {
   footerCol1Title: 'Trường và viện',
   footerCol1Links: [
     ['Trường Đại học Công Nghệ - Đại học Quốc gia Hà Nội (VNU-UET)', 'https://uet.vnu.edu.vn/'],
-    ['Đơn vị / Phòng thí nghiệm (Bổ sung sau)', '#developers'],
+    ['Viện Công nghệ Hàng Không Vũ trụ', '#developers'],
   ],
   footerCol2Title: 'Liên hệ nhóm Farm with NASA',
   footerCol2Items: [

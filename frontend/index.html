@@ -1,22 +1,58 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Farm with NASA — Home</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
-  <!-- 1. Top Toolbar: How to Play, Data, API (opens new tab), Developers, Multi-language Selector -->
-  <header class="topbar">
+<body class="home-body">
+  <!-- Animated Real-Time Day/Night Sky Backdrop with Morph Transitions -->
+  <div id="sky-backdrop" class="sky-backdrop" aria-hidden="true">
+    <div class="sky-gradient sky-day"></div>
+    <div class="sky-gradient sky-night"></div>
+
+    <!-- Celestial Morph Arc: Sun & Moon smoothly arc & morph -->
+    <div class="celestial-stage">
+      <div class="sun-orb"></div>
+      <div class="moon-orb">
+        <span class="crater c1"></span>
+        <span class="crater c2"></span>
+        <span class="crater c3"></span>
+      </div>
+    </div>
+
+    <!-- Daytime Drifting Clouds -->
+    <div class="clouds-layer">
+      <div class="cloud cl-1"></div>
+      <div class="cloud cl-2"></div>
+      <div class="cloud cl-3"></div>
+      <div class="cloud cl-4"></div>
+    </div>
+
+    <!-- Nighttime Twinkling Stars & Shooting Stars -->
+    <div class="stars-layer" id="stars-layer"></div>
+    <div class="shooting-stars">
+      <span class="shooting-star s1"></span>
+      <span class="shooting-star s2"></span>
+      <span class="shooting-star s3"></span>
+    </div>
+  </div>
+
+  <!-- 1. Floating Rounded Frosted-Glass Top Toolbar (API swapped after Developers) -->
+  <header class="topbar topbar-glass">
     <div class="brand">
       <span class="badge">NASA SPACE APPS</span>
     </div>
     <nav class="topbar-actions" aria-label="Top Toolbar">
       <a href="#how-to-play" id="nav-how-btn" class="btn-outline nav-link">How to Play</a>
       <a href="#data-sources" id="nav-data-btn" class="btn-outline nav-link">Data</a>
-      <a href="./api.html" target="_blank" rel="noopener noreferrer" id="nav-api-btn" class="btn-outline nav-link">API ↗</a>
       <a href="#developers" id="nav-devs-btn" class="btn-outline nav-link">Developers</a>
+      <a href="./api.html" target="_blank" rel="noopener noreferrer" id="nav-api-btn" class="btn-outline nav-link">API ↗</a>
+
+      <button id="theme-toggle-btn" class="btn-outline" type="button" title="Auto Day/Night by local time (click to preview morph)">
+        <span id="theme-icon">🌙</span> <span id="theme-time"></span>
+      </button>
 
       <div class="lang-picker" id="lang-picker">
         <button id="home-lang-btn" class="btn-outline" type="button" aria-haspopup="listbox" aria-expanded="false">
@@ -31,18 +67,23 @@
   </header>
 
   <main class="container home-main">
-    <!-- 2. Title + Short Overview + Launch Game Button -->
-    <section class="hero-card">
-      <div class="hero-content">
+    <!-- 2. Centered Hero Title + Short Overview + Launch Game Button -->
+    <section class="hero-card hero-centered">
+      <div class="hero-content hero-content-centered">
         <span class="tag" id="hero-tag"></span>
         <h1 id="project-h1" class="hero-project-title">Farm with NASA</h1>
         <p id="hero-overview" class="hero-overview"></p>
-        <div class="hero-actions">
+        <div class="hero-actions hero-actions-centered">
           <a href="./game.html" target="_blank" rel="noopener noreferrer" id="hero-play-btn" class="btn-hero-play nav-link"></a>
         </div>
         <p id="hero-note" class="muted small-note"></p>
       </div>
-      <div class="hero-stats">
+    </section>
+
+    <!-- 3. About & Purpose + 4 Key Data Metrics moved here -->
+    <section id="purpose" class="home-section">
+      <h2 id="sec-purpose-title" class="sec-title"></h2>
+      <div class="four-grid stats-row">
         <div class="stat-box">
           <strong class="stat-num">5</strong>
           <span id="stat-1"></span>
@@ -60,11 +101,6 @@
           <span id="stat-4"></span>
         </div>
       </div>
-    </section>
-
-    <!-- 3. About & Purpose -->
-    <section id="purpose" class="home-section">
-      <h2 id="sec-purpose-title" class="sec-title"></h2>
       <div class="three-grid" id="purpose-cards"></div>
     </section>
 
@@ -80,21 +116,30 @@
       <div class="two-grid" id="mech-cards"></div>
     </section>
 
-    <!-- 6. Data Sources & Reference Links (Styled like reference screenshot) -->
+    <!-- 6. Data Sources & Reference Links -->
     <section id="data-sources" class="home-section ref-section">
       <h2 id="sec-data-title" class="ref-section-title"></h2>
       <p id="sec-data-desc" class="muted ref-section-desc"></p>
       <div class="three-grid" id="data-cards"></div>
     </section>
 
-    <!-- 7. Developers (8 Team Members - Placeholder Slots) -->
+    <!-- 7. Developers (8 Team Members) -->
     <section id="developers" class="home-section">
       <h2 id="sec-dev-title" class="sec-title"></h2>
       <p id="sec-dev-desc" class="muted"></p>
       <div class="four-grid" id="dev-cards"></div>
     </section>
 
-    <!-- 8. Footer (Styled like reference screenshot: top note line + 2 columns + bottom credits) -->
+    <!-- 8. Restored Bottom "Ready to farm with NASA?" CTA Banner -->
+    <section class="cta-banner">
+      <div>
+        <h3 id="cta-title"></h3>
+        <p id="cta-desc" class="muted"></p>
+      </div>
+      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="cta-play-btn" class="btn-hero-play nav-link"></a>
+    </section>
+
+    <!-- 9. Footer -->
     <footer class="site-footer">
       <div class="footer-top-row">
         <span id="footer-note-left" class="footer-italic muted"></span>
@@ -122,6 +167,42 @@
   <script type="module">
     import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js';
 
+    // --- Real-Time Day/Night Sky & PowerPoint-Style Morph ---
+    let manualThemeOverride = null;
+    function getAutoTheme() {
+      const hour = new Date().getHours();
+      return hour >= 6 && hour < 18 ? 'day' : 'night';
+    }
+    function applyTheme() {
+      const theme = manualThemeOverride || getAutoTheme();
+      document.documentElement.setAttribute('data-theme', theme);
+      const now = new Date();
+      const hhmm = now.toTimeString().slice(0, 5);
+      document.getElementById('theme-icon').textContent = theme === 'day' ? '☀️' : '🌙';
+      document.getElementById('theme-time').textContent = hhmm;
+    }
+    document.getElementById('theme-toggle-btn').onclick = () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'night';
+      manualThemeOverride = current === 'day' ? 'night' : 'day';
+      applyTheme();
+    };
+    applyTheme();
+    setInterval(applyTheme, 30000);
+
+    // Generate deterministic twinkling stars
+    const starsEl = document.getElementById('stars-layer');
+    for (let i = 0; i < 65; i++) {
+      const s = document.createElement('span');
+      s.className = 'star';
+      const x = ((i * 73 + 17) % 98) + 1;
+      const y = ((i * 41 + 11) % 72) + 2;
+      const size = (i % 3) + 1.5;
+      const delay = ((i * 0.37) % 4).toFixed(2);
+      s.style.cssText = `left:${x}%;top:${y}%;width:${size}px;height:${size}px;animation-delay:${delay}s`;
+      starsEl.appendChild(s);
+    }
+
+    // --- Multi-Language Selector ---
     let currentLang = localStorage.getItem('farm_with_nasa_lang') || 'en';
     const langBtn = document.getElementById('home-lang-btn');
     const langDropdown = document.getElementById('lang-dropdown');
@@ -185,8 +266,8 @@
 
       document.getElementById('nav-how-btn').textContent = t.navHow;
       document.getElementById('nav-data-btn').textContent = t.navData;
-      document.getElementById('nav-api-btn').textContent = `${t.navApi} ↗`;
       document.getElementById('nav-devs-btn').textContent = t.navDevs;
+      document.getElementById('nav-api-btn').textContent = `${t.navApi} ↗`;
 
       document.getElementById('hero-tag').textContent = t.heroTag;
       document.getElementById('project-h1').textContent = t.projectName;
@@ -213,7 +294,6 @@
         .map(([h, b]) => `<div class="card"><h3>${h}</h3><p class="muted">${b}</p></div>`)
         .join('');
 
-      // Data Sources & Reference Cards (Reference screenshot style: clean clickable card, blue title + arrow, short muted description)
       document.getElementById('sec-data-title').textContent = t.dataTitle;
       document.getElementById('sec-data-desc').textContent = t.dataDesc;
       document.getElementById('data-cards').innerHTML = t.dataLinks
@@ -238,7 +318,10 @@
         `)
         .join('');
 
-      // Footer (Reference screenshot style)
+      document.getElementById('cta-title').textContent = t.ctaTitle;
+      document.getElementById('cta-desc').textContent = t.ctaDesc;
+      document.getElementById('cta-play-btn').textContent = t.ctaBtn;
+
       document.getElementById('footer-note-left').textContent = t.footerNoteLeft;
       document.getElementById('footer-ai-note').textContent = t.footerAiNote;
       document.getElementById('footer-col1-title').textContent = t.footerCol1Title;
