@@ -78,13 +78,17 @@ export function createInitialGrid(station) {
       elevationM: Number((baseElev + elevOffset).toFixed(1)),
       slopeDeg: slope,
       cropId: null,
+      intercropId: null,
       flowerId: null,
       livestockId: null,
       gdd: 0,
+      gdd2: 0,
       stage: 'empty', // empty | fallow | sprouting | vegetative | flowering | ripe
+      stage2: 'empty',
       moisture: 58,
       som: 82, // Soil Organic Matter (0..100)
       yieldHealth: 1.0,
+      yieldHealth2: 1.0,
       livestockHealth: 1.0,
       hasDrip: false,
       hasLevee: false,
@@ -161,10 +165,12 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
     const t = { ...tile, ureaDaysSince: tile.ureaDaysSince.map((u) => ({ ...u, daysAgo: u.daysAgo + 1 })).filter((u) => u.daysAgo <= 3) };
     if (t.groundTruthDaysLeft > 0) t.groundTruthDaysLeft--;
 
-    // Daily water balance
+    // Primary & Secondary (Intercrop) Daily Water Synergy
+    const hasIntercrop = Boolean(t.cropId && t.intercropId);
     let evap = Math.max(1.2, (t2m - 8) * 0.14 + (100 - rhPct) * 0.04);
     if (t.hasMulch) evap *= 0.78;
-    const slopeRunoff = rainMm * Math.min(0.35, t.slopeDeg * 0.04) * (t.hasLevee ? 0.35 : 1);
+    if (hasIntercrop) evap *= 0.88; // Canopy shading saves 12% soil moisture
+    const slopeRunoff = rainMm * Math.min(0.35, t.slopeDeg * 0.04) * (t.hasLevee ? 0.35 : 1) * (hasIntercrop ? 0.85 : 1);
     const effRain = Math.max(0, rainMm - slopeRunoff);
     t.moisture = Math.max(12, Math.min(98, Number((0.88 * (t.moisture + (effRain - evap) * 0.55) + 0.12 * (gwetroot * 100)).toFixed(1))));
 
@@ -185,39 +191,61 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
       }
     }
 
-    // Crop progression
-    if (t.cropId && t.stage !== 'ripe') {
-      const crop = cropsMap[t.cropId];
-      const gddToday = Math.max(0, (tmax + tmin) / 2 - crop.gdd_base_c);
-      t.gdd = Number((t.gdd + gddToday).toFixed(1));
-      const progress = t.gdd / crop.gdd_maturity;
+    // Crop progression (primary + optional intercrop)
+    const advanceCropSlot = (cId, curGdd, curStage, curHealth) => {
+      if (!cId) return { gdd: curGdd, stage: curStage, health: curHealth };
+      const crop = cropsMap[cId];
+      if (!crop) return { gdd: curGdd, stage: curStage, health: curHealth };
+      let gdd = curGdd;
+      let stage = curStage;
+      let health = curHealth;
 
-      const prevStage = t.stage;
-      if (progress < 0.2) t.stage = 'sprouting';
-      else if (progress < 0.55) t.stage = 'vegetative';
-      else if (progress < 0.85) t.stage = 'flowering';
-      else if (progress < 1.0) t.stage = 'vegetative';
-      else t.stage = 'ripe';
+      if (stage !== 'ripe') {
+        const gddToday = Math.max(0, (tmax + tmin) / 2 - crop.gdd_base_c);
+        gdd = Number((gdd + gddToday).toFixed(1));
+        const progress = gdd / crop.gdd_maturity;
+        const prevStage = stage;
+        if (progress < 0.2) stage = 'sprouting';
+        else if (progress < 0.55) stage = 'vegetative';
+        else if (progress < 0.85) stage = 'flowering';
+        else if (progress < 1.0) stage = 'vegetative';
+        else stage = 'ripe';
 
-      if (prevStage !== 'flowering' && t.stage === 'flowering') {
-        next.alerts.push({ type: 'flowering', tileNum: t.tileNum, text: `Tile #${t.tileNum} (${crop.icon}) entered flowering!` });
+        if (prevStage !== 'flowering' && stage === 'flowering') {
+          next.alerts.push({ type: 'flowering', tileNum: t.tileNum, text: `Tile #${t.tileNum} (${crop.icon}) entered flowering!` });
+        }
+        if (prevStage !== 'ripe' && stage === 'ripe') {
+          next.alerts.push({ type: 'ripe', tileNum: t.tileNum, text: `Tile #${t.tileNum} (${crop.icon}) is ready to harvest!` });
+        }
       }
-      if (prevStage !== 'ripe' && t.stage === 'ripe') {
-        next.alerts.push({ type: 'ripe', tileNum: t.tileNum, text: `Tile #${t.tileNum} (${crop.icon}) is ready to harvest!` });
-      }
 
-      // Drought stress (3x heavier during flowering!)
       if (t.moisture < 35) {
-        const mult = t.stage === 'flowering' ? 3.0 : 1.0;
+        const mult = stage === 'flowering' ? 3.0 : 1.0;
         const loss = (35 - t.moisture) * 0.0012 * mult;
-        t.yieldHealth = Math.max(0.25, t.yieldHealth - loss);
-        if (t.stage === 'flowering') {
+        health = Math.max(0.25, health - loss);
+        if (stage === 'flowering') {
           next.waterScore = Math.max(10, next.waterScore - 2);
           next.alerts.push({ type: 'drought', tileNum: t.tileNum, text: `Tile #${t.tileNum} needs water during flowering!` });
         }
       } else if (t.moisture > 86 && !crop.flood_tolerant) {
         const floodPenalty = t.hasLevee ? 0.004 : 0.012;
-        t.yieldHealth = Math.max(0.25, t.yieldHealth - floodPenalty);
+        health = Math.max(0.25, health - floodPenalty);
+      }
+
+      return { gdd, stage, health };
+    };
+
+    if (t.cropId || t.intercropId) {
+      const r1 = advanceCropSlot(t.cropId, t.gdd, t.stage, t.yieldHealth);
+      t.gdd = r1.gdd; t.stage = r1.stage; t.yieldHealth = r1.health;
+
+      if (t.intercropId) {
+        const r2 = advanceCropSlot(t.intercropId, t.gdd2 || 0, t.stage2 || 'empty', t.yieldHealth2 || 1.0);
+        t.gdd2 = r2.gdd; t.stage2 = r2.stage; t.yieldHealth2 = r2.health;
+        const ic = cropsMap[t.intercropId];
+        if (ic?.soil_n_bonus) {
+          t.som = Math.min(100, Number((t.som + 0.04).toFixed(2)));
+        }
       }
 
       // Auto-drip irrigation if upgraded to level 3 and tank has water
@@ -226,7 +254,7 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
         next.waterTankPct = Math.max(0, Number((next.waterTankPct - 4).toFixed(1)));
         next.waterScore = Math.min(100, next.waterScore + 0.6);
       }
-    } else if (!t.cropId && !t.livestockId) {
+    } else if (!t.livestockId) {
       // Bare fallow erosion if left unplanted & unmulched in heavy rain
       t.fallowDays++;
       if (!t.hasMulch && !t.flowerId && rainMm > 25) {
@@ -306,6 +334,52 @@ export function evaluateSuitability(climatology, crop, livestock) {
   }
   const livestockScore = Math.max(25, Math.round(100 - hotMonths * 6.5));
   return { cropScore, livestockScore };
+}
+
+export function evaluateTerrainCropSuitability(climatology, elevationM, slopeDeg, crop, areaHa = 1) {
+  const base = evaluateSuitability(climatology, crop, { thi_comfort_max: 80 }).cropScore;
+  let terrainAdj = 0;
+  let terrainNoteEn = 'Balanced terrain';
+  let terrainNoteVi = 'Địa hình phù hợp';
+
+  if (crop.flood_tolerant) {
+    if (slopeDeg <= 2.2) {
+      terrainAdj = +6;
+      terrainNoteEn = 'Flat lowland ideal for water retention';
+      terrainNoteVi = 'Đất bằng thấp rất hợp giữ nước';
+    } else {
+      terrainAdj = -14;
+      terrainNoteEn = 'Steeper slope drains water rapidly';
+      terrainNoteVi = 'Đất dốc khó giữ ngập nước';
+    }
+  } else if (slopeDeg >= 3.0) {
+    if ((crop.root_depth_cm || 60) >= 110) {
+      terrainAdj = +6;
+      terrainNoteEn = 'Deep roots anchor sloped soil well';
+      terrainNoteVi = 'Rễ sâu bám đất dốc tốt';
+    } else {
+      terrainAdj = -6;
+      terrainNoteEn = 'Slope needs mulch/levee protection';
+      terrainNoteVi = 'Đất dốc cần che phủ hoặc bờ bao';
+    }
+  } else if (elevationM >= 250 && crop.gdd_base_c <= 6) {
+    terrainAdj = +5;
+    terrainNoteEn = 'Cooler elevation favors temperate grain';
+    terrainNoteVi = 'Độ cao mát hợp giống ôn hòa';
+  }
+
+  const score = Math.max(15, Math.min(100, Math.round(base + terrainAdj)));
+  const tier = score >= 75 ? 'best' : score >= 55 ? 'good' : 'poor';
+  const seedCost = Math.max(45, Math.round(crop.seed_cost_per_ha_usd * areaHa * 0.85));
+  const estRevenue = Math.round(crop.base_yield_kg_per_ha * areaHa * crop.price_per_kg_usd * 0.28);
+
+  return {
+    score,
+    tier,
+    seedCost,
+    estRevenue,
+    terrainNote: { en: terrainNoteEn, vi: terrainNoteVi },
+  };
 }
 
 export function findClimateTwin(targetClim, regions, excludeId = null) {

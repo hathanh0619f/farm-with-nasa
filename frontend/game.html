@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Play Game — Farm with NASA</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261130f" />
+  <link rel="stylesheet" href="./styles.css?v=20261130h" />
 </head>
 <body class="home-body game-body">
   <!-- Animated Sky Backdrop shared with Homepage -->
@@ -46,94 +46,84 @@
   </header>
 
   <main class="container home-main game-main">
-    <!-- SCREEN A: SETUP & CLIMATE PASSPORT (Opened via 🌍 Switch Site) -->
-    <section id="screen-setup" class="panel-grid hidden">
-      <div class="card col-7">
-        <div class="card-head">
-          <h2 id="setup-map-title">Select Climate Academy Site or Any World Coordinate</h2>
-          <button id="btn-geolocate" class="btn-outline" type="button">📍 My GPS</button>
-        </div>
-        <div id="setup-map" class="map-box"></div>
-        <div class="station-grid" id="station-buttons"></div>
-        <div id="climate-group-banner" class="info-banner"></div>
-      </div>
-
-      <div class="card col-5 flex-col-between">
+    <!-- STEP 1: DETERMINE LOCATION, INSPECT TERRAIN & SUITABLE CROPS (FITS IN ONE SCREEN) -->
+    <section id="screen-setup" class="panel-grid cozy-setup-wrap">
+      <div class="card col-7 cozy-setup-card flex-col-between">
         <div>
           <div class="card-head">
-            <h2 id="passport-title">Climate Passport (NASA POWER)</h2>
+            <h2 id="setup-map-title">📍 Step 1: Locate Farm &amp; Inspect Terrain</h2>
+            <button id="btn-geolocate" class="cozy-chip-btn" type="button">📍 My GPS</button>
+          </div>
+          <div id="setup-map" class="map-box cozy-setup-map"></div>
+          <div class="station-grid cozy-station-grid" id="station-buttons"></div>
+        </div>
+        <div id="climate-group-banner" class="info-banner cozy-banner-sm"></div>
+      </div>
+
+      <div class="card col-5 cozy-setup-card flex-col-between">
+        <div>
+          <div class="card-head">
+            <h2 id="passport-title">⛰️ Terrain &amp; Matching Crops</h2>
             <span id="climate-group-badge" class="tag"></span>
           </div>
-          <div class="kpi-grid" id="passport-kpis"></div>
-          <div class="small-label" id="lbl-monthly-rain">Monthly Rainfall (mm/day)</div>
-          <div id="monthly-rain-bars" class="bar-chart"></div>
-          <div id="climate-twin-box" class="info-banner" style="margin-bottom:10px"></div>
-
-          <div class="field-row">
+          <div class="kpi-grid cozy-kpi-row" id="passport-kpis"></div>
+          <div class="small-label cozy-lbl-sm" id="lbl-monthly-rain">Monthly Rainfall (mm/day)</div>
+          <div id="monthly-rain-bars" class="bar-chart cozy-rain-bars"></div>
+          <div id="climate-twin-box" class="info-banner cozy-banner-sm"></div>
+          <div id="setup-rec-box" class="cozy-suitability-list"></div>
+          <div class="field-row" style="margin-top:6px">
             <label for="start-year-select" id="lbl-start-year">Start Year (2016–2022):</label>
             <select id="start-year-select"></select>
           </div>
-          <div id="setup-rec-box" class="info-banner" style="margin-top:10px"></div>
         </div>
-        <button id="btn-start-game" class="btn-primary" type="button" style="margin-top:12px">
-          🌱 Start on Center Tile #1 (1 ha · 500 Coins) →
+        <button id="btn-start-game" class="cozy-primary-btn" type="button" style="width:100%;margin-top:8px">
+          🌱 Choose Plot &amp; Start Farming (Plot #1 · 500 Coins) →
         </button>
       </div>
     </section>
 
-    <!-- SCREEN B: FRIENDLY BRIGHT 2.5D FARM WORLD -->
-    <section id="screen-farm" class="cozy-farm-wrap">
-      <!-- Top Farm Status Bar (Clean Pastel Pills) -->
+    <!-- STEP 2: FULL-FRAME BRIGHT 2.5D FARM CANVAS + LEFT ICON TOOLBAR -->
+    <section id="screen-farm" class="cozy-farm-wrap hidden">
+      <!-- Single Compact Status Pill Bar -->
       <div class="cozy-hud-strip" id="farm-hud"></div>
 
       <div class="cozy-stage" id="canvas-stage">
         <canvas id="farm-canvas" aria-label="Interactive 5x5 Isometric Cozy Farm"></canvas>
 
-        <!-- Left Floating Card: Satellite Lens & Plot Swatch -->
-        <aside class="cozy-panel cozy-left-panel" id="left-sat-panel">
+        <!-- Left Corner Iconic Toolbar -->
+        <nav class="left-icon-rail" id="left-icon-rail" aria-label="Farm Menu">
+          <button type="button" class="rail-btn" data-tab="sat"><span class="rail-ico">🛰️</span><span id="rail-lbl-sat">Vệ tinh</span></button>
+          <button type="button" class="rail-btn" data-tab="crops"><span class="rail-ico">🌱</span><span id="rail-lbl-crops">Giống &amp; Cây</span></button>
+          <button type="button" class="rail-btn" data-tab="livestock"><span class="rail-ico">🐾</span><span id="rail-lbl-live">Vật nuôi</span></button>
+          <button type="button" class="rail-btn" data-tab="story"><span class="rail-ico">📖</span><span id="rail-lbl-story">Cốt truyện</span></button>
+          <button type="button" class="rail-btn" data-tab="terrain"><span class="rail-ico">📍</span><span id="rail-lbl-site">Vị trí</span></button>
+          <button id="btn-open-tablet" class="rail-btn rail-map-btn" type="button">
+            <span class="rail-ico">🗺️</span><span id="rail-lbl-map">Bản đồ</span>
+            <span id="tablet-dot" class="alert-dot rail-dot hidden">!</span>
+          </button>
+        </nav>
+
+        <!-- Collapsible Slide-Out Panel (Only shown when user clicks a Left Rail icon) -->
+        <aside id="cozy-drawer" class="cozy-drawer hidden" aria-live="polite">
           <div class="cozy-panel-head">
-            <h2 id="left-panel-title">🛰️ Satellite Data</h2>
-            <button id="btn-open-tablet" class="cozy-chip-btn" type="button">🗺️ Map</button>
+            <h2 id="drawer-title">Details</h2>
+            <button id="btn-close-drawer" class="cozy-chip-btn" type="button" aria-label="Close">✕</button>
           </div>
-          <div class="cozy-layer-grid" id="overlay-tabs">
-            <button type="button" class="cozy-pill-opt active" data-overlay="ndvi">NDVI</button>
-            <button type="button" class="cozy-pill-opt" data-overlay="smap">Soil Moisture</button>
-            <button type="button" class="cozy-pill-opt" data-overlay="gpm">7d Rain</button>
-            <button type="button" class="cozy-pill-opt" data-overlay="thermal">Temp / THI</button>
-          </div>
-          <div id="sat-legend" class="cozy-legend-box"></div>
-          <div class="cozy-res-switch" id="res-switch">
-            <button type="button" class="cozy-res-btn active" data-res="3">HLS 30 m</button>
-            <button type="button" class="cozy-res-btn" data-res="1">POWER 50 km</button>
-          </div>
-          <div id="sat-specs" class="cozy-specs"></div>
-          <div id="sat-tip-box" class="cozy-tip-box"></div>
-          <div id="tile-inspector" class="cozy-plot-chip"></div>
+          <div id="drawer-body" class="cozy-drawer-body"></div>
         </aside>
 
-        <!-- Right Floating Card: Farming Decisions -->
-        <aside class="cozy-panel cozy-right-panel" id="right-dec-panel">
-          <div class="cozy-panel-head">
-            <h2 id="right-panel-title">🌾 Farm Decisions</h2>
-            <button id="btn-back-setup" class="cozy-chip-btn" type="button" title="Switch Site / Map">🌍 Sites</button>
-          </div>
-          <div id="harvest-cta-wrap"></div>
-          <div class="cozy-section" id="crop-water-box"></div>
-          <div class="cozy-section" id="fert-seg-box"></div>
-          <div class="cozy-section" id="livestock-defense-box"></div>
-          <div id="farm-alerts" class="cozy-alert-strip"></div>
-          <div class="cozy-turn-actions">
-            <button id="btn-next-day" class="cozy-sec-btn" type="button">▶ +1 Day</button>
-            <button id="btn-smart-skip" class="cozy-primary-btn" type="button">⏩ Smart Skip >></button>
-          </div>
-          <div class="cozy-panel-foot">
-            <button id="btn-open-report" class="cozy-link-btn" type="button">📊 Milestone &amp; 10-Yr Test</button>
-            <span id="tablet-dot" class="alert-dot hidden">!</span>
-          </div>
-        </aside>
+        <!-- Top-Right Compact Notification Toast -->
+        <button id="farm-alerts" type="button" class="cozy-toast"></button>
 
-        <!-- Bottom Crop Growth / Season Bar -->
-        <div class="cozy-stage-bar" id="bottom-stage-bar"></div>
+        <!-- Unified Compact Bottom Control Strip -->
+        <div class="cozy-bottom-bar">
+          <div id="bottom-plot-summary" class="cozy-bottom-plot"></div>
+          <div id="bottom-quick-actions" class="cozy-bottom-actions"></div>
+          <div class="cozy-bottom-turns">
+            <button id="btn-next-day" class="cozy-sec-btn" type="button">▶ +1d</button>
+            <button id="btn-smart-skip" class="cozy-primary-btn" type="button">⏩ Skip >></button>
+          </div>
+        </div>
 
         <!-- Hover Tooltip -->
         <div id="canvas-tooltip" class="canvas-tooltip hidden"></div>
@@ -220,6 +210,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="./app.js?v=20261130f"></script>
+  <script type="module" src="./app.js?v=20261130g"></script>
 </body>
 </html>

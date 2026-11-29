@@ -5,7 +5,7 @@
  * friendly Fog-of-War grass parcels, live satellite heatmap overlays, and floating popups.
  */
 
-import { isAdjacentToUnlocked } from './sim-core.js?v=20261130f';
+import { isAdjacentToUnlocked } from './sim-core.js?v=20261130g';
 
 export class IsometricFarmCanvas {
   constructor(canvasEl, { onSelectTile, onHoverTile }) {
@@ -169,13 +169,13 @@ export class IsometricFarmCanvas {
     if (!this.farm || !this.profiles) return;
     const obs = this.farm.lastObs;
 
-    // 2. Center the 5x5 isometric farm safely inside the clear area between left/right panels
-    const sidePad = w >= 1060 ? 590 : 40;
-    const availW = Math.max(280, w - sidePad);
-    const tileW = Math.min(availW / 4.85, (h - 170) / 3.35, 92);
+    // 2. Center the 5x5 isometric farm across the bright full-frame meadow (leaving compact margin for left icon rail)
+    const railMargin = w >= 720 ? 86 : 16;
+    const availW = Math.max(280, w - railMargin - 24);
+    const tileW = Math.min(availW / 5.3, (h - 140) / 3.45, 112);
     const tileH = tileW * 0.54;
-    const originX = w * 0.5;
-    const originY = (w >= 1060 ? h * 0.43 : h * 0.48) - tileH * 2.0;
+    const originX = railMargin + availW * 0.5;
+    const originY = h * 0.45 - tileH * 2.05;
 
     // Outer perimeter corners of the 5x5 diamond board
     const boardTop = [originX, originY - tileH * 0.65];
@@ -659,8 +659,14 @@ export class IsometricFarmCanvas {
       ctx.restore();
     }
 
-    // Crop Visuals (multi-tuft rice / maize / legumes like cozy mini stalks!)
-    if (tile.cropId) {
+    // Crop Visuals: supports both Single Crop and Intercropped Alternating Rows (Trồng đan xen)
+    if (tile.cropId && tile.intercropId) {
+      const c1 = this.profiles.crops.find((c) => c.id === tile.cropId);
+      const c2 = this.profiles.crops.find((c) => c.id === tile.intercropId);
+      const p1 = c1 ? Math.min(1, tile.gdd / c1.gdd_maturity) : 0.25;
+      const p2 = c2 ? Math.min(1, (tile.gdd2 || 0) / c2.gdd_maturity) : 0.25;
+      this._drawIntercropRows(ctx, cx, cy, tileW, p1, tile.stage, tile.cropId, p2, tile.stage2 || 'sprouting', tile.intercropId, idx);
+    } else if (tile.cropId) {
       const crop = this.profiles.crops.find((c) => c.id === tile.cropId);
       const prog = crop ? Math.min(1, tile.gdd / crop.gdd_maturity) : 0.25;
       this._drawCropStalks(ctx, cx, cy, tileW, prog, tile.stage, tile.cropId, idx);
@@ -687,13 +693,13 @@ export class IsometricFarmCanvas {
       ctx.restore();
     }
 
-    // Plot badge
+    // Plot badge & Harvest beacon
     ctx.save();
     ctx.font = '800 9.5px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = isSel ? '#fef08a' : '#ffffff';
     ctx.fillText(`#${tile.tileNum}`, cx - tileW * 0.24, cy + 10);
-    if (tile.stage === 'ripe') {
+    if (tile.stage === 'ripe' || tile.stage2 === 'ripe') {
       const pulse = Math.sin(this.time * 5) * 2;
       ctx.fillStyle = '#facc15';
       ctx.strokeStyle = '#713f12';
@@ -706,26 +712,26 @@ export class IsometricFarmCanvas {
     ctx.restore();
   }
 
-  _drawCropStalks(ctx, cx, cy, tileW, prog, stage, cropId, idx) {
+  _cropStalkColor(cropId, stage) {
+    if (stage === 'ripe') return '#facc15';
+    if (cropId === 'soybean') return '#4ade80';
+    if (cropId === 'cacao') return '#14532d';
+    if (cropId === 'maize') return '#ea580c';
+    if (cropId === 'grape') return '#9333ea';
+    return '#166534';
+  }
+
+  _drawIntercropRows(ctx, cx, cy, tileW, p1, s1, id1, p2, s2, id2, idx) {
+    const rowA = [[-tileW * 0.16, -4], [-tileW * 0.02, -5], [-tileW * 0.10, 4]];
+    const rowB = [[tileW * 0.12, -3], [tileW * 0.03, 3], [tileW * 0.16, 4]];
+    this._drawStalkBatch(ctx, cx, cy, rowA, p1, s1, id1, idx);
+    this._drawStalkBatch(ctx, cx, cy, rowB, p2, s2, id2, idx + 3);
+  }
+
+  _drawStalkBatch(ctx, cx, cy, offsets, prog, stage, cropId, idx) {
     const sway = Math.sin(this.time * 2.2 + idx) * (0.9 + prog * 1.5);
     const height = 5 + prog * 14;
-    const stalkColor =
-      stage === 'ripe'
-        ? '#facc15'
-        : cropId === 'soybean'
-        ? '#15803d'
-        : cropId === 'cacao'
-        ? '#14532d'
-        : '#166534';
-
-    const offsets = [
-      [-tileW * 0.16, -3],
-      [-tileW * 0.04, -6],
-      [tileW * 0.09, -4],
-      [-tileW * 0.10, 3],
-      [tileW * 0.03, 2],
-      [tileW * 0.15, 3],
-    ];
+    const stalkColor = this._cropStalkColor(cropId, stage);
     ctx.save();
     ctx.lineCap = 'round';
     for (const [ox, oy] of offsets) {
@@ -735,7 +741,6 @@ export class IsometricFarmCanvas {
       ctx.moveTo(cx + ox, cy + oy);
       ctx.quadraticCurveTo(cx + ox + sway * 0.5, cy + oy - height * 0.5, cx + ox + sway, cy + oy - height);
       ctx.stroke();
-
       if (stage === 'flowering') {
         ctx.fillStyle = '#fde047';
         ctx.beginPath();
@@ -749,6 +754,18 @@ export class IsometricFarmCanvas {
       }
     }
     ctx.restore();
+  }
+
+  _drawCropStalks(ctx, cx, cy, tileW, prog, stage, cropId, idx) {
+    const offsets = [
+      [-tileW * 0.16, -3],
+      [-tileW * 0.04, -6],
+      [tileW * 0.09, -4],
+      [-tileW * 0.10, 3],
+      [tileW * 0.03, 2],
+      [tileW * 0.15, 3],
+    ];
+    this._drawStalkBatch(ctx, cx, cy, offsets, prog, stage, cropId, idx);
   }
 
   _drawFlowers(ctx, cx, cy, tileW, flowerId, idx) {

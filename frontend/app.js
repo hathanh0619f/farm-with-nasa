@@ -1,5 +1,5 @@
-import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js?v=20261130f';
-import { IsometricFarmCanvas } from './farm-canvas.js?v=20261130f';
+import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js?v=20261130g';
+import { IsometricFarmCanvas } from './farm-canvas.js?v=20261130g';
 import {
   classifyClimateGroup,
   computeFarmSustainability,
@@ -7,13 +7,14 @@ import {
   computeUncertaintyBand,
   createInitialGrid,
   evaluateSuitability,
+  evaluateTerrainCropSuitability,
   findClimateTwin,
   isAdjacentToUnlocked,
   resolutionMetersForLevel,
   runStressTestJS,
   simulatedForecast,
   stepOneDay,
-} from './sim-core.js?v=20261130f';
+} from './sim-core.js?v=20261130g';
 
 const savedLang = typeof localStorage !== 'undefined' ? localStorage.getItem('farm_with_nasa_lang') : null;
 
@@ -32,6 +33,7 @@ const state = {
   resLevel: 3, // Default 30m HLS lens
   activeLayer: 'ndvi',
   viewOverlay: 'ndvi', // Canvas heatmap overlay
+  activeDrawerTab: 'crops', // 'sat' | 'crops' | 'livestock' | 'story' | 'terrain' | null
   lastFertAction: 'none',
   setupMap: null,
   tabletMap: null,
@@ -67,9 +69,9 @@ async function init() {
   }
 
   const [regRes, profRes, dailyRes] = await Promise.all([
-    fetch('./data/regions.json?v=20261130f', { cache: 'no-store' }).then((r) => r.json()),
-    fetch('./data/profiles.json?v=20261130f', { cache: 'no-store' }).then((r) => r.json()),
-    fetch('./data/daily_2006_2025.json?v=20261130f', { cache: 'no-store' }).then((r) => r.json()),
+    fetch('./data/regions.json?v=20261130g', { cache: 'no-store' }).then((r) => r.json()),
+    fetch('./data/profiles.json?v=20261130g', { cache: 'no-store' }).then((r) => r.json()),
+    fetch('./data/daily_2006_2025.json?v=20261130g', { cache: 'no-store' }).then((r) => r.json()),
   ]);
   state.regions = regRes.regions;
   state.profiles = profRes;
@@ -80,7 +82,6 @@ async function init() {
   initSetupMap();
   bindEvents();
   renderSetup();
-  startFarmGame({ preSeed: true });
 }
 
 function populateStartYears() {
@@ -265,7 +266,7 @@ function bindEvents() {
     navigator.geolocation.getCurrentPosition((pos) => loadCustomCoordinate(pos.coords.latitude, pos.coords.longitude));
   };
   document.getElementById('start-year-select').onchange = (e) => { state.startYear = e.target.value; };
-  document.getElementById('btn-start-game').onclick = startFarmGame;
+  document.getElementById('btn-start-game').onclick = () => startFarmGame();
   document.getElementById('btn-next-day').onclick = () => advanceDays(1);
   document.getElementById('btn-smart-skip').onclick = smartSkipDays;
   document.getElementById('btn-open-tablet').onclick = openTablet;
@@ -275,29 +276,27 @@ function bindEvents() {
   document.getElementById('btn-close-modal').onclick = () => actionModalEl.classList.add('hidden');
   tabletModalEl.onclick = (e) => { if (e.target === tabletModalEl) tabletModalEl.classList.add('hidden'); };
   actionModalEl.onclick = (e) => { if (e.target === actionModalEl) actionModalEl.classList.add('hidden'); };
-  document.getElementById('btn-open-report').onclick = openReportScreen;
+  document.getElementById('btn-close-drawer').onclick = () => {
+    state.activeDrawerTab = null;
+    if (state.farm) renderFarmScreen();
+  };
+  document.getElementById('farm-alerts').onclick = () => {
+    state.activeDrawerTab = 'story';
+    if (state.farm) renderFarmScreen();
+  };
+  document.querySelectorAll('#left-icon-rail .rail-btn[data-tab]').forEach((b) => {
+    b.onclick = () => {
+      state.activeDrawerTab = state.activeDrawerTab === b.dataset.tab ? null : b.dataset.tab;
+      if (state.farm) renderFarmScreen();
+    };
+  });
   document.getElementById('btn-back-farm').onclick = () => showScreen('farm');
-  const backSetupBtn = document.getElementById('btn-back-setup');
-  if (backSetupBtn) backSetupBtn.onclick = () => showScreen('setup');
   document.getElementById('btn-new-world').onclick = () => showScreen('setup');
   document.getElementById('btn-run-stress').onclick = renderIndependentStressTest;
   document.getElementById('btn-dict').onclick = openDictionaryModal;
   document.getElementById('btn-limits').onclick = openDataLimitsModal;
   document.getElementById('btn-tablet-groundtruth').onclick = performGroundTruthing;
 
-  document.querySelectorAll('#overlay-tabs .cozy-pill-opt').forEach((b) => {
-    b.onclick = () => {
-      state.viewOverlay = b.dataset.overlay;
-      if (b.dataset.overlay !== 'thermal') state.activeLayer = b.dataset.overlay;
-      if (state.farm) renderFarmScreen();
-    };
-  });
-  document.querySelectorAll('#res-switch .cozy-res-btn').forEach((b) => {
-    b.onclick = () => {
-      state.resLevel = state.isFreeCoord ? 1 : Number(b.dataset.res);
-      if (state.farm) renderFarmScreen();
-    };
-  });
   document.querySelectorAll('#tablet-layers .layer-btn').forEach((b) => {
     b.onclick = () => {
       state.activeLayer = b.dataset.layer;
@@ -343,14 +342,14 @@ function renderSetup() {
   document.getElementById('btn-home-link').textContent = L === 'vi' ? '← Trang chủ' : '← Home';
   document.getElementById('btn-dict').textContent = L === 'vi' ? '📖 Từ điển' : '📖 Dictionary';
   document.getElementById('btn-limits').textContent = L === 'vi' ? '🛰️ Giới hạn Dữ liệu' : '🛰️ Data Limits';
-  document.getElementById('setup-map-title').textContent = L === 'vi' ? 'Chọn 1 trong 5 Trạm Học viện Khí hậu hoặc Điểm bất kỳ' : 'Select a 5-Climate Academy Site or Any World Coordinate';
+  document.getElementById('setup-map-title').textContent = L === 'vi' ? '📍 Bước 1: Bạn đang canh tác ở đâu? (Vị trí & Địa hình)' : '📍 Step 1: Locate Your Farm & Inspect Terrain';
   document.getElementById('btn-geolocate').textContent = L === 'vi' ? '📍 GPS của tôi' : '📍 My GPS';
-  document.getElementById('passport-title').textContent = L === 'vi' ? 'Hộ chiếu Khí hậu (NASA POWER)' : 'Climate Passport (NASA POWER)';
-  document.getElementById('lbl-monthly-rain').textContent = L === 'vi' ? 'Lượng mưa TB theo tháng (mm/ngày)' : 'Mean Monthly Rainfall (mm/day)';
+  document.getElementById('passport-title').textContent = L === 'vi' ? '⛰️ Địa hình & Giống phù hợp (kèm Giá)' : '⛰️ Terrain & Matching Crop Prices';
+  document.getElementById('lbl-monthly-rain').textContent = L === 'vi' ? 'Lượng mưa TB tháng (mm/ngày)' : 'Mean Monthly Rainfall (mm/day)';
   document.getElementById('lbl-start-year').textContent = L === 'vi' ? 'Năm bắt đầu (2016–2022):' : 'Start Year (2016–2022):';
   document.getElementById('btn-start-game').textContent = L === 'vi'
-    ? '🌱 Khởi nghiệp trên Ô tâm #1 (1 ha · 500 Xu) →'
-    : '🌱 Start on Center Tile #1 (1 ha · 500 Coins) →';
+    ? '🚀 Chọn đất & Vào Nông trại (Ô #1 · 500 Xu) →'
+    : '🚀 Confirm Plot & Enter Farm (Plot #1 · 500 Coins) →';
 
   const sGrid = document.getElementById('station-buttons');
   sGrid.innerHTML = '';
@@ -371,13 +370,13 @@ function renderSetup() {
   document.getElementById('climate-group-badge').textContent = grp[L];
   document.getElementById('climate-group-banner').innerHTML = grp.group === 0
     ? `<strong class="err-txt">${grp[L]}</strong> — ${L === 'vi' ? 'Tọa độ quá lạnh (<10°C) hoặc cực hạn (<150 mm). Hãy chọn vùng đất canh tác được!' : 'Too cold (<10°C) or hyper-arid (<150 mm). Please pick an arable site!'}`
-    : `<strong>${st.name[L]} (${st.lat}°, ${st.lon}°)</strong><br/><span class="muted">${st.summary[L]}</span>`;
+    : `<strong>${st.name[L]} (${st.lat}°, ${st.lon}°)</strong> · ⛰️ ${st.elevation_m} m / ${st.slope_deg}° — <span class="muted">${st.summary[L]}</span>`;
 
   document.getElementById('passport-kpis').innerHTML = `
     <div class="kpi-card"><span class="muted">T_min / T_max</span><div class="kpi-val">${clim.t2m_min_month}° / ${clim.t2m_max_month}°C</div></div>
-    <div class="kpi-card"><span class="muted">${L === 'vi' ? 'Mưa năm' : 'Annual Rain'}</span><div class="kpi-val">${clim.rain_annual_mm} mm</div></div>
-    <div class="kpi-card"><span class="muted">NASADEM</span><div class="kpi-val">${st.elevation_m} m / ${st.slope_deg}°</div></div>
-    <div class="kpi-card"><span class="muted">${L === 'vi' ? 'Rủi ro chính' : 'Primary Risk'}</span><div class="kpi-val warn-txt">${st.primary_risk[L]}</div></div>
+    <div class="kpi-card"><span class="muted">${L === 'vi' ? 'Mưa năm' : 'Rain/Yr'}</span><div class="kpi-val">${clim.rain_annual_mm} mm</div></div>
+    <div class="kpi-card"><span class="muted">NASADEM</span><div class="kpi-val">${st.elevation_m}m · ${st.slope_deg}°</div></div>
+    <div class="kpi-card"><span class="muted">${L === 'vi' ? 'Rủi ro' : 'Risk'}</span><div class="kpi-val warn-txt">${st.primary_risk[L]}</div></div>
   `;
 
   const maxR = Math.max(...clim.rain_monthly_mm_day, 1);
@@ -387,17 +386,37 @@ function renderSetup() {
 
   const twin = findClimateTwin(clim, state.regions, state.isFreeCoord ? null : st.id);
   document.getElementById('climate-twin-box').innerHTML = twin
-    ? `🌍 <strong>${L === 'vi' ? 'Cặp song sinh khí hậu' : 'Climate Twin'}:</strong> ${twin.region.name[L]} (${Math.round(twin.similarity * 100)}%)`
+    ? `🌍 <strong>${L === 'vi' ? 'Vùng tương đồng' : 'Climate Twin'}:</strong> ${twin.region.name[L]} (${Math.round(twin.similarity * 100)}%)`
     : '';
 
-  const recCrops = st.recommended_crops.map((id) => state.profiles.crops.find((c) => c.id === id)).filter(Boolean);
-  const recLive = st.recommended_livestock.map((id) => state.profiles.livestock.find((l) => l.id === id)).filter(Boolean);
-  document.getElementById('setup-rec-box').innerHTML = L === 'vi'
-    ? `<strong>Đề xuất FAO EcoCrop:</strong> ${recCrops.map((c) => `${c.icon} ${c.name.vi}`).join(', ')} • ${recLive.map((l) => `${l.icon} ${l.name.vi}`).join(', ')}`
-    : `<strong>FAO EcoCrop Recommendations:</strong> ${recCrops.map((c) => `${c.icon} ${c.name.en}`).join(', ')} • ${recLive.map((l) => `${l.icon} ${l.name.en}`).join(', ')}`;
+  const rankedCrops = state.profiles.crops
+    .map((c) => ({ crop: c, ...evaluateTerrainCropSuitability(clim, st.elevation_m, st.slope_deg, c, 1) }))
+    .sort((a, b) => b.score - a.score);
+  const fitCount = rankedCrops.filter((r) => r.score >= 55).length;
+
+  document.getElementById('setup-rec-box').innerHTML = `
+    <div style="font-size:0.72rem;font-weight:700;color:#14532d;margin-bottom:2px">
+      ${fitCount >= 2
+        ? (L === 'vi' ? `🤝 Có ${fitCount} giống hợp địa hình — có thể TRỒNG ĐAN XEN 2 giống!` : `🤝 ${fitCount} crops fit this terrain — Intercropping (2 crops/plot) unlocked!`)
+        : (L === 'vi' ? '🌱 Bảng giống phù hợp địa hình & giá:' : '🌱 Terrain-matched crops & seed prices:')}
+    </div>
+    ${rankedCrops.slice(0, 4).map((r) => {
+      const badgeCls = r.tier === 'best' ? 'suit-best' : r.tier === 'good' ? 'suit-good' : 'suit-poor';
+      const tierTxt = r.tier === 'best' ? (L === 'vi' ? 'Rất hợp' : 'Best') : r.tier === 'good' ? (L === 'vi' ? 'Phù hợp' : 'Fits') : (L === 'vi' ? 'Kém hợp' : 'Hard');
+      return `
+        <div class="suit-crop-row ${r.tier === 'best' ? 'best' : ''}">
+          <div><strong>${r.crop.icon} ${r.crop.name[L]}</strong><br/><span class="muted">${r.terrainNote[L]}</span></div>
+          <div style="text-align:right">
+            <span class="suit-badge ${badgeCls}">${r.score}% · ${tierTxt}</span><br/>
+            <span>🪙 <strong>${r.seedCost}</strong> · <span class="muted">+~${r.estRevenue}</span></span>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
 }
 
-function startFarmGame({ preSeed = false } = {}) {
+function startFarmGame() {
   const dailyRows = state.dailyStations[state.selectedStation.id];
   const startPrefix = `${state.startYear}0101`;
   let startIdx = dailyRows.findIndex((r) => r[0] >= startPrefix);
@@ -405,13 +424,6 @@ function startFarmGame({ preSeed = false } = {}) {
 
   const firstRow = dailyRows[startIdx];
   const grid = createInitialGrid(state.selectedStation);
-  if (preSeed && state.profiles?.crops?.length) {
-    const starterCropId = state.selectedStation.recommended_crops?.[0] || 'rice';
-    const centerTile = grid[12];
-    centerTile.cropId = starterCropId;
-    centerTile.stage = 'sprouting';
-    centerTile.gdd = 210;
-  }
 
   state.farm = {
     station: state.selectedStation,
@@ -444,13 +456,14 @@ function startFarmGame({ preSeed = false } = {}) {
       {
         type: 'welcome',
         text: state.lang === 'vi'
-          ? 'Chào mừng tới Ô #1 (1 ha)! Hãy chọn lớp vệ tinh bên trái hoặc chăm sóc ô bên phải.'
-          : 'Welcome to Plot #1 (1 ha)! Switch satellite lenses on the left or manage your farm on the right.',
+          ? '📍 Đã nhận Ô #1! Xem địa hình bên trái để chọn giống phù hợp (có thể trồng đan xen 2 giống!).'
+          : '📍 Claimed Plot #1! Pick terrain-suited crops on the left drawer (intercrop 2 crops anytime!).',
       },
     ],
   };
   state.selectedTileIdx = 12; // Center Tile #1
   state.lastFertAction = 'none';
+  state.activeDrawerTab = 'crops'; // Immediately invite crop & intercrop selection based on terrain!
   showScreen('farm');
   if (!state.farmCanvas) {
     state.farmCanvas = new IsometricFarmCanvas(document.getElementById('farm-canvas'), {
@@ -530,170 +543,193 @@ function handleCanvasHover(idx, x, y) {
   tip.style.top = `${top}px`;
 }
 
-function renderLeftSatPanel(f, L, obs, sel, unc, cropsMap, fc) {
-  document.getElementById('left-panel-title').textContent = L === 'vi' ? '🛰️ Dữ liệu Vệ tinh' : '🛰️ Satellite Data';
-  document.getElementById('btn-open-tablet').textContent = L === 'vi' ? '🗺️ Bản đồ' : '🗺️ Map';
-
-  const layerLabels = L === 'vi'
-    ? { ndvi: 'NDVI', smap: 'Độ ẩm đất', gpm: 'Mưa 7 ngày', thermal: 'Nhiệt / THI' }
-    : { ndvi: 'NDVI', smap: 'Soil Moisture', gpm: '7d Rain', thermal: 'Temp / THI' };
-  document.querySelectorAll('#overlay-tabs .cozy-pill-opt').forEach((b) => {
-    b.classList.toggle('active', b.dataset.overlay === state.viewOverlay);
-    b.textContent = layerLabels[b.dataset.overlay] || b.textContent;
-  });
-
+function renderSatDrawer(body, f, L, obs, sel, unc, fc) {
   const effRes = state.isFreeCoord ? 50000 : resolutionMetersForLevel(state.resLevel);
-  document.querySelectorAll('#res-switch .cozy-res-btn').forEach((b) => {
-    b.classList.toggle('active', Number(b.dataset.res) === (effRes === 30 ? 3 : 1));
-  });
-
+  const layers = [
+    { id: 'ndvi', lbl: L === 'vi' ? 'NDVI (Xanh tán lá)' : 'NDVI (Canopy)' },
+    { id: 'smap', lbl: L === 'vi' ? 'Độ ẩm đất' : 'Soil Moisture' },
+    { id: 'gpm', lbl: L === 'vi' ? 'Mưa 7 ngày' : '7d Rain' },
+    { id: 'thermal', lbl: L === 'vi' ? 'Nhiệt / THI' : 'Temp / THI' },
+  ];
   const legends = {
-    ndvi: {
-      grad: 'linear-gradient(90deg, #eab308, #84cc16, #16a34a)',
-      l: L === 'vi' ? '0.2 cây yếu' : '0.2 weak',
-      r: L === 'vi' ? '0.8 rất xanh' : '0.8 lush',
-      src: effRes === 30 ? 'HLS (Landsat/Sentinel)' : 'NASA POWER 50 km',
-      metric: L === 'vi' ? 'Độ xanh tán lá' : 'Canopy greenness',
-    },
-    smap: {
-      grad: 'linear-gradient(90deg, #d97706, #22c55e, #0284c7)',
-      l: L === 'vi' ? 'Khô (<35%)' : 'Dry (<35%)',
-      r: L === 'vi' ? 'Ẩm bão hòa (>80%)' : 'Wet (>80%)',
-      src: 'SMAP L3 (Top 5 cm)',
-      metric: `${Math.round(obs.gwettop * 100)}% (5 cm)`,
-    },
-    gpm: {
-      grad: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #1d4ed8)',
-      l: L === 'vi' ? '0 mm nắng' : '0 mm dry',
-      r: L === 'vi' ? '>40 mm mưa to' : '>40 mm heavy',
-      src: 'GPM IMERG / POWER',
-      metric: `${obs.rainMm} mm / 24h`,
-    },
-    thermal: {
-      grad: 'linear-gradient(90deg, #4ade80, #fbbf24, #fb7185)',
-      l: L === 'vi' ? 'Mát (<72 THI)' : 'Cool (<72)',
-      r: L === 'vi' ? 'Stress nhiệt ≥80' : 'Heat ≥80 THI',
-      src: 'NASA T2M + NOAA THI',
-      metric: `${obs.t2m}°C · THI ${obs.thi}`,
-    },
+    ndvi: { grad: 'linear-gradient(90deg, #eab308, #84cc16, #16a34a)', l: L === 'vi' ? '0.2 yếu' : '0.2 weak', r: L === 'vi' ? '0.8 rất xanh' : '0.8 lush', src: effRes === 30 ? 'HLS (Landsat/Sentinel)' : 'NASA POWER 50 km', metric: L === 'vi' ? 'Độ xanh tán lá' : 'Canopy greenness' },
+    smap: { grad: 'linear-gradient(90deg, #d97706, #22c55e, #0284c7)', l: L === 'vi' ? 'Khô (<35%)' : 'Dry', r: L === 'vi' ? 'Úng (>80%)' : 'Wet', src: 'SMAP L3 (Top 5 cm)', metric: `${Math.round(obs.gwettop * 100)}% (5 cm)` },
+    gpm: { grad: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #1d4ed8)', l: '0 mm', r: '>40 mm', src: 'GPM IMERG / POWER', metric: `${obs.rainMm} mm / 24h` },
+    thermal: { grad: 'linear-gradient(90deg, #4ade80, #fbbf24, #fb7185)', l: '<72 THI', r: '≥80 THI', src: 'NASA T2M + NOAA THI', metric: `${obs.t2m}°C · THI ${obs.thi}` },
   };
   const lg = legends[state.viewOverlay] || legends.ndvi;
-  document.getElementById('sat-legend').innerHTML = `
-    <div style="font-weight:700">${lg.metric}</div>
-    <div class="cozy-legend-bar" style="background:${lg.grad}"></div>
-    <div class="cozy-legend-labels"><span>${lg.l}</span><span>${lg.r}</span></div>
-  `;
-
-  document.getElementById('sat-specs').innerHTML = `
-    <div class="cozy-spec-row"><span>${L === 'vi' ? 'Nguồn' : 'Source'}</span><strong>${lg.src}</strong></div>
-    <div class="cozy-spec-row"><span>${L === 'vi' ? 'Độ phân giải' : 'Resolution'}</span><strong>${effRes === 30 ? '30 m' : '50 km'} (±${unc}%)</strong></div>
-    <div class="cozy-spec-row"><span>${L === 'vi' ? 'Đo hôm nay' : 'Today Obs'}</span><strong>${obs.t2m}°C · ${obs.rainMm} mm</strong></div>
-    <div class="cozy-spec-row"><span>${L === 'vi' ? 'Dự báo 2 ngày*' : '2d Forecast*'}</span><strong>~${fc[1].rainMm} mm (±${fc[1].errPct}%)</strong></div>
-  `;
-
   let tip = L === 'vi'
     ? 'SMAP chỉ đo 5 cm lớp mặt đất. Bấm Thăm đồng để kiểm tra tầng rễ thật (±3%).'
-    : 'SMAP senses only top 5 cm soil. Use Ground-Truth to measure true root moisture (±3%).';
-  if (fc[1].rainMm >= 40) {
-    tip = L === 'vi'
-      ? `Cảnh báo: Dự báo mưa ~${fc[1].rainMm} mm trong 2 ngày tới — tránh bón đạm Urea dễ bị rửa trôi!`
-      : `Alert: Forecast ~${fc[1].rainMm} mm rain in 2d — avoid synthetic Urea to prevent runoff!`;
-  } else if (obs.thi >= 80) {
-    tip = L === 'vi'
-      ? `Nắng nóng THI=${obs.thi}! Hãy bật làm mát chuồng để bảo vệ vật nuôi.`
-      : `Heat stress THI=${obs.thi}! Turn on Barn Cooling to protect livestock yield.`;
-  }
-  document.getElementById('sat-tip-box').innerHTML = `💡 ${tip}`;
+    : 'SMAP senses only top 5 cm soil. Use Ground-Truth to inspect true root moisture (±3%).';
+  if (fc[1].rainMm >= 40) tip = L === 'vi' ? `Cảnh báo: Dự báo mưa ~${fc[1].rainMm} mm trong 2 ngày — tránh bón Urea!` : `Alert: Forecast ~${fc[1].rainMm} mm rain in 2d — avoid synthetic Urea!`;
+  else if (obs.thi >= 80) tip = L === 'vi' ? `Nắng nóng THI=${obs.thi}! Hãy bật làm mát chuồng.` : `Heat THI=${obs.thi}! Turn on Barn Cooling.`;
 
-  const adjSel = !sel.unlocked && isAdjacentToUnlocked(f.grid, state.selectedTileIdx);
-  const tileWord = L === 'vi' ? 'Ô' : 'Plot';
-  const swatchColor = !sel.unlocked ? '#9fd37f' : sel.cropId ? (sel.yieldHealth < 0.78 ? '#eab308' : '#22c55e') : '#9e764e';
-  document.getElementById('tile-inspector').innerHTML = !sel.unlocked
-    ? `
-      <span class="cozy-swatch" style="background:${swatchColor}"></span>
-      <div style="flex:1">
-        <strong>${tileWord} #${sel.tileNum} (${sel.areaHa} ha)</strong><br/>
-        ${adjSel ? `<button type="button" class="btn-primary-sm" id="btn-unlock-inline" style="margin-top:4px;font-size:0.72rem">🔓 ${L === 'vi' ? 'Mở ô' : 'Unlock'} (${sel.unlockCost} ${L === 'vi' ? 'Xu' : 'Coins'})</button>` : `<span class="muted">${L === 'vi' ? 'Mở ô liền kề trước' : 'Unlock neighbor first'}</span>`}
-      </div>
-    `
-    : `
-      <span class="cozy-swatch" style="background:${swatchColor}"></span>
-      <div style="flex:1">
-        <strong>${tileWord} #${sel.tileNum} (${sel.areaHa} ha)</strong> · ${sel.elevationM}m (${sel.slopeDeg}°)<br/>
-        <span>${sel.cropId ? `${cropsMap[sel.cropId].icon} ${cropsMap[sel.cropId].name[L]}` : (L === 'vi' ? 'Đất cày sẵn sàng' : 'Tilled soil ready')} · 💧 ${Math.round(sel.moisture)}%</span>
-      </div>
-      ${sel.cropId || sel.flowerId ? `<button type="button" class="cozy-chip-btn" id="btn-species-info" title="Species">📖</button>` : ''}
-    `;
-  const spBtn = document.getElementById('btn-species-info');
-  if (spBtn) spBtn.onclick = openSpeciesCard;
-  const unlBtn = document.getElementById('btn-unlock-inline');
-  if (unlBtn) unlBtn.onclick = () => openUnlockTileModal(state.selectedTileIdx);
-}
-
-function renderRightDecPanel(f, L, obs, sel, cropsMap, flowersMap, liveMap, fc) {
-  document.getElementById('right-panel-title').textContent = L === 'vi'
-    ? `🌾 Chăm sóc Ô #${sel.tileNum}`
-    : `🌾 Plot #${sel.tileNum} Care`;
-  document.getElementById('btn-back-setup').textContent = L === 'vi' ? '🌍 Đổi vùng' : '🌍 Sites';
-
-  const harvWrap = document.getElementById('harvest-cta-wrap');
-  harvWrap.innerHTML = sel.unlocked && sel.stage === 'ripe'
-    ? `<button type="button" class="cozy-harvest-btn" id="btn-harvest-cta">${L === 'vi' ? '🌾 THU HOẠCH NGAY!' : '🌾 HARVEST NOW!'}</button>`
-    : '';
-  const harvBtn = document.getElementById('btn-harvest-cta');
-  if (harvBtn) harvBtn.onclick = harvestSelectedTile;
-
-  const irrigNames = L === 'vi' ? ['Thủ công', 'Mương dẫn', 'Nhỏ giọt'] : ['Manual', 'Canal', 'Drip'];
-  const upgCost = f.irrigLevel === 1 ? 180 : 350;
-  document.getElementById('crop-water-box').innerHTML = `
-    <div class="cozy-sec-head">
-      <span>💧 ${L === 'vi' ? 'Giống & Tưới tiêu' : 'Crop & Irrigation'}</span>
-      <span class="muted">${irrigNames[f.irrigLevel - 1]} · ${f.waterTankPct}%</span>
+  body.innerHTML = `
+    <div class="cozy-layer-grid">
+      ${layers.map((ly) => `<button type="button" class="cozy-pill-opt ${state.viewOverlay === ly.id ? 'active' : ''}" data-ov="${ly.id}">${ly.lbl}</button>`).join('')}
     </div>
-    <div class="cozy-btn-row">
-      <button type="button" class="cozy-mini-btn" id="btn-act-plant">${L === 'vi' ? '🌱 Gieo / Hoa' : '🌱 Plant / Flower'}</button>
-      <button type="button" class="cozy-mini-btn" id="btn-act-irrigate">${L === 'vi' ? '💧 Tưới ô' : '💧 Irrigate'}</button>
+    <div class="cozy-legend-box">
+      <div style="font-weight:700">${lg.metric}</div>
+      <div class="cozy-legend-bar" style="background:${lg.grad}"></div>
+      <div class="cozy-legend-labels"><span>${lg.l}</span><span>${lg.r}</span></div>
     </div>
+    <div class="cozy-res-switch">
+      <button type="button" class="cozy-res-btn ${effRes === 30 ? 'active' : ''}" data-res="3">HLS 30 m</button>
+      <button type="button" class="cozy-res-btn ${effRes !== 30 ? 'active' : ''}" data-res="1">POWER 50 km</button>
+    </div>
+    <div class="cozy-specs">
+      <div class="cozy-spec-row"><span>${L === 'vi' ? 'Nguồn' : 'Source'}</span><strong>${lg.src}</strong></div>
+      <div class="cozy-spec-row"><span>${L === 'vi' ? 'Sai số Ô #' + sel.tileNum : 'Plot #' + sel.tileNum + ' Err'}</span><strong>±${unc}%</strong></div>
+      <div class="cozy-spec-row"><span>${L === 'vi' ? 'Đo hôm nay' : 'Observed'}</span><strong>${obs.t2m}°C · ${obs.rainMm} mm</strong></div>
+      <div class="cozy-spec-row"><span>${L === 'vi' ? 'Dự báo 2 ngày*' : '2d Forecast*'}</span><strong>~${fc[1].rainMm} mm (±${fc[1].errPct}%)</strong></div>
+    </div>
+    <div class="cozy-tip-box">💡 ${tip}</div>
     <div class="cozy-btn-row">
-      <button type="button" class="cozy-mini-btn" id="btn-pump-water">${L === 'vi' ? '🚰 Bơm bể (-30)' : '🚰 Pump (-30)'}</button>
-      ${f.irrigLevel < 3 ? `<button type="button" class="cozy-mini-btn" id="btn-upg-irrig">⬆️ Lv.${f.irrigLevel + 1} (-${upgCost})</button>` : ''}
+      <button type="button" class="cozy-mini-btn" id="drw-gt-btn">🔍 ${L === 'vi' ? 'Thăm đồng ±3%' : 'Ground-Truth ±3%'}</button>
+      <button type="button" class="cozy-mini-btn" id="drw-map-btn">🗺️ ${L === 'vi' ? 'Bản đồ Vệ tinh' : 'Satellite Map'}</button>
     </div>
   `;
-  document.getElementById('btn-act-plant').onclick = openPlantModal;
-  document.getElementById('btn-act-irrigate').onclick = irrigateSelectedTile;
-  document.getElementById('btn-pump-water').onclick = () => {
-    if (f.coins < 30) return;
-    f.coins -= 30;
-    f.waterTankPct = Math.min(100, f.waterTankPct + 35);
-    state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, '+35% 💧', '#0284c7');
-    renderFarmScreen();
-  };
-  const upgBtn = document.getElementById('btn-upg-irrig');
-  if (upgBtn) {
-    upgBtn.onclick = () => {
-      if (f.coins < upgCost) return;
-      f.coins -= upgCost;
-      f.irrigLevel++;
-      state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `💧 Lv.${f.irrigLevel}`, '#0284c7');
+  body.querySelectorAll('[data-ov]').forEach((b) => {
+    b.onclick = () => {
+      state.viewOverlay = b.dataset.ov;
+      if (b.dataset.ov !== 'thermal') state.activeLayer = b.dataset.ov;
       renderFarmScreen();
     };
+  });
+  body.querySelectorAll('[data-res]').forEach((b) => {
+    b.onclick = () => {
+      state.resLevel = state.isFreeCoord ? 1 : Number(b.dataset.res);
+      renderFarmScreen();
+    };
+  });
+  body.querySelector('#drw-gt-btn').onclick = performGroundTruthing;
+  body.querySelector('#drw-map-btn').onclick = openTablet;
+}
+
+function sowCropOnSelectedTile(cropId, seedCost, asIntercrop = false) {
+  const f = state.farm;
+  const L = state.lang;
+  const tile = f.grid[state.selectedTileIdx];
+  const crop = state.profiles.crops.find((c) => c.id === cropId);
+  if (!tile || !tile.unlocked || !crop) return;
+  if (f.lastObs.t2m < crop.gdd_base_c) {
+    alert(L === 'vi' ? `Nhiệt độ (${f.lastObs.t2m}°C) thấp hơn ngưỡng nảy mầm (${crop.gdd_base_c}°C). Hãy Tua ngày tới vụ ấm!` : `Too cold (${f.lastObs.t2m}°C < ${crop.gdd_base_c}°C). Smart Skip to warmer season!`);
+    return;
+  }
+  if (f.coins < seedCost) {
+    alert(L === 'vi' ? 'Không đủ Xu!' : 'Not enough Coins!');
+    return;
+  }
+  f.coins -= seedCost;
+  if (asIntercrop && tile.cropId && tile.cropId !== cropId) {
+    tile.intercropId = crop.id;
+    tile.gdd2 = 0;
+    tile.stage2 = 'sprouting';
+    tile.yieldHealth2 = 1.0;
+    f.envScore = Math.min(100, f.envScore + 2);
+    state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `🤝 +${crop.icon}`, '#15803d');
+  } else {
+    tile.cropId = crop.id;
+    tile.gdd = 0;
+    tile.stage = 'sprouting';
+    tile.yieldHealth = 1.0;
+    if (tile.intercropId === crop.id) tile.intercropId = null;
+    state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `🌱 +${crop.icon}`, '#16a34a');
+  }
+  renderFarmScreen();
+}
+
+function renderCropsDrawer(body, f, L, sel, cropsMap, flowersMap, fc) {
+  if (!sel.unlocked) {
+    const adj = isAdjacentToUnlocked(f.grid, state.selectedTileIdx);
+    body.innerHTML = `
+      <div class="cozy-tip-box">🌫️ <strong>${L === 'vi' ? 'Ô đất đang khóa' : 'Locked Parcel'} #${sel.tileNum} (${sel.areaHa} ha)</strong></div>
+      ${adj ? `<button type="button" class="cozy-primary-btn" id="drw-unlock-btn">🔓 ${L === 'vi' ? 'Mở khóa Ô này' : 'Unlock Plot'} (${sel.unlockCost} ${L === 'vi' ? 'Xu' : 'Coins'})</button>` : `<div class="muted">${L === 'vi' ? 'Hãy mở khóa ô liền kề trước.' : 'Unlock an adjacent plot first.'}</div>`}
+    `;
+    const uBtn = body.querySelector('#drw-unlock-btn');
+    if (uBtn) uBtn.onclick = () => openUnlockTileModal(state.selectedTileIdx);
+    return;
   }
 
-  const rainRisk = fc[1]?.rainMm >= 40 ? (L === 'vi' ? 'Rửa trôi: cao' : 'Runoff: high') : (L === 'vi' ? 'Rửa trôi: vừa' : 'Runoff: low');
-  document.getElementById('fert-seg-box').innerHTML = `
-    <div class="cozy-sec-head">
-      <span>🧪 ${L === 'vi' ? 'Bón phân' : 'Fertilizer'}</span>
-      <span class="pill-cream" style="padding:2px 7px;border-radius:8px;font-size:0.68rem">${rainRisk}</span>
-    </div>
-    <div class="cozy-seg-group">
-      <button type="button" class="cozy-seg-btn ${state.lastFertAction === 'none' ? 'active-green' : ''}" id="seg-fert-none">${L === 'vi' ? 'Giữ nguyên' : 'Skip'}</button>
-      <button type="button" class="cozy-seg-btn ${state.lastFertAction === 'organic' ? 'active-green' : ''}" id="seg-fert-org">${L === 'vi' ? '♻️ Hữu cơ (0)' : '♻️ Organic (0)'}</button>
-      <button type="button" class="cozy-seg-btn ${state.lastFertAction === 'urea' ? 'active-earth' : ''}" id="seg-fert-urea">${L === 'vi' ? '🧪 Urea (-60)' : '🧪 Urea (-60)'}</button>
+  const ranked = state.profiles.crops
+    .map((c) => ({ crop: c, ...evaluateTerrainCropSuitability(f.station.climatology, sel.elevationM, sel.slopeDeg, c, sel.areaHa) }))
+    .sort((a, b) => b.score - a.score);
+  const suitableCount = ranked.filter((r) => r.score >= 55).length;
+
+  const mainCrop = sel.cropId ? cropsMap[sel.cropId] : null;
+  const subCrop = sel.intercropId ? cropsMap[sel.intercropId] : null;
+  const statusHtml = `
+    <div class="crop-shop-card" style="background:#f0fdf4;border-color:#86efac">
+      <div><strong>${L === 'vi' ? 'Ô' : 'Plot'} #${sel.tileNum} (${sel.areaHa} ha)</strong> · ⛰️ ${sel.elevationM}m · ${L === 'vi' ? 'Dốc' : 'Slope'} ${sel.slopeDeg}°</div>
+      <div>${mainCrop ? `${mainCrop.icon} <strong>${mainCrop.name[L]}</strong> (${Math.round(sel.gdd)}/${mainCrop.gdd_maturity} GDD)` : `🟫 ${L === 'vi' ? 'Chưa gieo giống chính' : 'No primary crop yet'}`}</div>
+      ${subCrop ? `<div>🤝 ${L === 'vi' ? 'Đan xen:' : 'Intercrop:'} ${subCrop.icon} <strong>${subCrop.name[L]}</strong> (${Math.round(sel.gdd2 || 0)}/${subCrop.gdd_maturity} GDD · LER 1.24×)</div>` : ''}
+      <div>💧 ${L === 'vi' ? 'Ẩm rễ' : 'Moisture'}: <strong>${Math.round(sel.moisture)}%</strong> · SOM: <strong>${sel.som.toFixed(0)}</strong>${sel.flowerId ? ` · ${flowersMap[sel.flowerId].icon}` : ''}</div>
     </div>
   `;
-  document.getElementById('seg-fert-none').onclick = () => { state.lastFertAction = 'none'; renderFarmScreen(); };
-  document.getElementById('seg-fert-org').onclick = () => {
-    if (!sel.unlocked) return;
+
+  const rainRisk = fc[1]?.rainMm >= 40 ? (L === 'vi' ? 'Rửa trôi: cao' : 'Runoff: high') : (L === 'vi' ? 'Rửa trôi: vừa' : 'Runoff: low');
+  const cropRowsHtml = ranked.map((r) => {
+    const c = r.crop;
+    const isMain = sel.cropId === c.id;
+    const isSub = sel.intercropId === c.id;
+    const baseCost = f.antiSoftlockReady && c.id === 'soybean' ? 0 : r.seedCost;
+    const interCost = Math.round(baseCost * 0.85);
+    const tierTag = r.tier === 'best' ? (L === 'vi' ? `⭐ ${r.score}% Rất hợp` : `⭐ ${r.score}% Best`) : r.tier === 'good' ? `✅ ${r.score}%` : `⚠️ ${r.score}%`;
+    return `
+      <div class="crop-shop-card ${r.tier === 'best' ? 'best' : ''}">
+        <div class="crop-shop-head">
+          <strong>${c.icon} ${c.name[L]}</strong>
+          <span class="suit-badge ${r.tier === 'best' ? 'suit-best' : r.tier === 'good' ? 'suit-good' : 'suit-poor'}">${tierTag}</span>
+        </div>
+        <div class="muted">${r.terrainNote[L]} · ${L === 'vi' ? 'Bán dự kiến' : 'Est.'} +~${r.estRevenue} Xu</div>
+        <div class="cozy-btn-row" style="margin-top:2px">
+          ${isMain || isSub
+            ? `<span class="suit-badge suit-best">${L === 'vi' ? '✅ Đang trồng trên ô' : '✅ Growing here'}</span>`
+            : `
+              <button type="button" class="cozy-mini-btn drw-sow-main" data-cid="${c.id}" data-cost="${baseCost}">
+                ${L === 'vi' ? `🌱 Trồng (${baseCost} Xu)` : `🌱 Plant (${baseCost})`}
+              </button>
+              ${sel.cropId && suitableCount >= 2 ? `
+                <button type="button" class="cozy-mini-btn drw-sow-inter" data-cid="${c.id}" data-cost="${interCost}">
+                  ${L === 'vi' ? `🤝 Đan xen (${interCost})` : `🤝 Intercrop (${interCost})`}
+                </button>` : ''}
+            `}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  body.innerHTML = `
+    ${sel.stage === 'ripe' || sel.stage2 === 'ripe' ? `<button type="button" class="cozy-harvest-btn" id="drw-harvest-btn">${L === 'vi' ? '🌾 THU HOẠCH NGAY!' : '🌾 HARVEST NOW!'}</button>` : ''}
+    ${statusHtml}
+    ${suitableCount >= 2 && !sel.intercropId ? `<div class="cozy-tip-box">🤝 ${L === 'vi' ? 'Địa hình này hợp nhiều giống — trồng 1 cây chính rồi bấm <strong>🤝 Đan xen</strong> để giảm 12% bay hơi & đạt thưởng 1.24×!' : 'Multiple crops fit this terrain — pick a main crop then click <strong>🤝 Intercrop</strong> for -12% water loss & 1.24× yield!'}</div>` : ''}
+    <div class="cozy-sec-head"><span>🧪 ${L === 'vi' ? 'Bón phân' : 'Fertilizer'}</span><span class="pill-cream" style="padding:2px 6px;border-radius:8px;font-size:0.68rem">${rainRisk}</span></div>
+    <div class="cozy-seg-group">
+      <button type="button" class="cozy-seg-btn ${state.lastFertAction === 'none' ? 'active-green' : ''}" id="drw-fert-none">${L === 'vi' ? 'Giữ' : 'Skip'}</button>
+      <button type="button" class="cozy-seg-btn ${state.lastFertAction === 'organic' ? 'active-green' : ''}" id="drw-fert-org">${L === 'vi' ? '♻️ Hữu cơ (0)' : '♻️ Organic'}</button>
+      <button type="button" class="cozy-seg-btn ${state.lastFertAction === 'urea' ? 'active-earth' : ''}" id="drw-fert-urea">${L === 'vi' ? '🧪 Urea (-60)' : '🧪 Urea (-60)'}</button>
+    </div>
+    <div class="cozy-sec-head"><span>🌱 ${L === 'vi' ? 'Chọn giống theo địa hình & giá' : 'Terrain-Matched Seed Shop'}</span></div>
+    ${cropRowsHtml}
+    <div class="cozy-sec-head"><span>🌸 ${L === 'vi' ? 'Hoa sinh thái bờ ruộng' : 'Ecological Border Flowers'}</span></div>
+    <div class="cozy-btn-row">
+      ${state.profiles.flowers.map((fl) => `
+        <button type="button" class="cozy-mini-btn drw-flower-btn ${sel.flowerId === fl.id ? 'active' : ''}" data-fid="${fl.id}" data-cost="${f.antiSoftlockReady && fl.id === 'sunflower' ? 0 : fl.cost_coins}">
+          ${fl.icon} ${fl.name[L]} (${f.antiSoftlockReady && fl.id === 'sunflower' ? 0 : fl.cost_coins})
+        </button>`).join('')}
+    </div>
+  `;
+
+  const hBtn = body.querySelector('#drw-harvest-btn');
+  if (hBtn) hBtn.onclick = harvestSelectedTile;
+  body.querySelectorAll('.drw-sow-main').forEach((b) => {
+    b.onclick = () => sowCropOnSelectedTile(b.dataset.cid, Number(b.dataset.cost), false);
+  });
+  body.querySelectorAll('.drw-sow-inter').forEach((b) => {
+    b.onclick = () => sowCropOnSelectedTile(b.dataset.cid, Number(b.dataset.cost), true);
+  });
+  body.querySelector('#drw-fert-none').onclick = () => { state.lastFertAction = 'none'; renderFarmScreen(); };
+  body.querySelector('#drw-fert-org').onclick = () => {
     sel.som = Math.min(100, sel.som + 6);
     sel.yieldHealth = Math.min(1.25, sel.yieldHealth + 0.04);
     if ((fc[1]?.rainMm || 0) >= 40) f.trapsAvoided++;
@@ -701,8 +737,8 @@ function renderRightDecPanel(f, L, obs, sel, cropsMap, flowersMap, liveMap, fc) 
     state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, '+6 SOM ♻️', '#15803d');
     renderFarmScreen();
   };
-  document.getElementById('seg-fert-urea').onclick = () => {
-    if (!sel.unlocked || f.coins < 60) return;
+  body.querySelector('#drw-fert-urea').onclick = () => {
+    if (f.coins < 60) return;
     f.coins -= 60;
     sel.ureaDaysSince.push({ amount: 50, daysAgo: 0 });
     sel.yieldHealth = Math.min(1.28, sel.yieldHealth + 0.08);
@@ -710,78 +746,136 @@ function renderRightDecPanel(f, L, obs, sel, cropsMap, flowersMap, liveMap, fc) 
     state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, '+Yield 🧪', '#92400e');
     renderFarmScreen();
   };
-
-  const liveLabel = sel.livestockId ? `${liveMap[sel.livestockId].icon} ${liveMap[sel.livestockId].name[L]}` : (L === 'vi' ? '🐾 Thêm vật nuôi' : '🐾 Add Livestock');
-  document.getElementById('livestock-defense-box').innerHTML = `
-    <div class="cozy-sec-head">
-      <span>🐾 ${L === 'vi' ? 'Chăn nuôi & Bảo vệ' : 'Livestock & Defense'}</span>
-    </div>
-    <div class="cozy-btn-row">
-      <button type="button" class="cozy-mini-btn" id="btn-act-live">${liveLabel}</button>
-      <button type="button" class="cozy-mini-btn ${sel.hasBarnCooler ? 'active' : ''}" id="btn-act-cool">${sel.hasBarnCooler ? '❄️ ON' : (L === 'vi' ? '❄️ Chuồng mát' : '❄️ Cool Barn')}</button>
-    </div>
-    <div class="cozy-btn-row">
-      <button type="button" class="cozy-mini-btn" id="btn-act-def">${L === 'vi' ? '🛡️ Phòng thủ' : '🛡️ Defend'}</button>
-      <button type="button" class="cozy-mini-btn" id="btn-act-gt">${L === 'vi' ? '🔍 Thăm đồng ±3%' : '🔍 Ground-Truth'}</button>
-    </div>
-    <div class="cozy-thi-pill ${obs.thi >= 80 && !sel.hasBarnCooler ? 'thi-warn' : 'thi-ok'}">
-      ${obs.thi >= 80 && !sel.hasBarnCooler
-        ? (L === 'vi' ? `🔥 THI ${obs.thi} · stress nhiệt (${obs.t2m}°C, ẩm ${obs.rhPct}%)` : `🔥 THI ${obs.thi} · heat stress (${obs.t2m}°C, RH ${obs.rhPct}%)`)
-        : (L === 'vi' ? `✅ THI ${obs.thi} · Thời tiết dễ chịu (${obs.t2m}°C)` : `✅ THI ${obs.thi} · Comfort range (${obs.t2m}°C)`)}
-    </div>
-  `;
-  document.getElementById('btn-act-live').onclick = openLivestockModal;
-  document.getElementById('btn-act-cool').onclick = toggleBarnCooler;
-  document.getElementById('btn-act-def').onclick = openDefenseModal;
-  document.getElementById('btn-act-gt').onclick = performGroundTruthing;
-
-  document.getElementById('farm-alerts').innerHTML = f.alerts.length
-    ? f.alerts.slice(0, 2).map((a) => `<div>• ${a.text}</div>`).join('')
-    : `<div>🛰️ ${L === 'vi' ? 'Đồng ruộng bình yên.' : 'All fields stable.'}</div>`;
-
-  document.getElementById('btn-next-day').textContent = L === 'vi' ? '▶ +1 Ngày' : '▶ +1 Day';
-  document.getElementById('btn-smart-skip').textContent = L === 'vi' ? '⏩ Tua nhanh >>' : '⏩ Smart Skip >>';
-  document.getElementById('btn-open-report').textContent = L === 'vi' ? '📊 Báo cáo & Stress-Test 10 năm' : '📊 Milestone & 10-Yr Test';
-  document.getElementById('tablet-dot').classList.toggle('hidden', f.alerts.length === 0 && obs.thi < 72);
+  body.querySelectorAll('.drw-flower-btn').forEach((b) => {
+    b.onclick = () => {
+      const cost = Number(b.dataset.cost);
+      if (f.coins < cost) return;
+      const fl = state.profiles.flowers.find((x) => x.id === b.dataset.fid);
+      f.coins -= cost;
+      sel.flowerId = fl.id;
+      f.envScore = Math.min(100, f.envScore + fl.env_bonus);
+      state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `+${fl.icon}`, '#eab308');
+      renderFarmScreen();
+    };
+  });
 }
 
-function renderBottomStageBar(L, sel, cropsMap) {
-  const bar = document.getElementById('bottom-stage-bar');
-  const crop = sel.cropId ? cropsMap[sel.cropId] : null;
-  const steps = L === 'vi'
-    ? [
-        { k: 'fallow', lbl: 'Chuẩn bị' },
-        { k: 'sprouting', lbl: 'Gieo sạ' },
-        { k: 'vegetative', lbl: 'Sinh trưởng' },
-        { k: 'flowering', lbl: 'Trổ bông' },
-        { k: 'ripe', lbl: 'Thu hoạch' },
-      ]
-    : [
-        { k: 'fallow', lbl: 'Ready' },
-        { k: 'sprouting', lbl: 'Sprouting' },
-        { k: 'vegetative', lbl: 'Vegetative' },
-        { k: 'flowering', lbl: 'Flowering' },
-        { k: 'ripe', lbl: 'Harvest' },
-      ];
-  const curIdx = Math.max(0, steps.findIndex((s) => s.k === sel.stage));
-  const stageName = steps[curIdx]?.lbl || steps[0].lbl;
-  const gddStr = crop ? `${Math.round(sel.gdd)}/${crop.gdd_maturity} GDD` : (L === 'vi' ? 'Chọn cây trồng' : 'Ready to plant');
-
-  bar.innerHTML = `
-    <div class="stage-bar-meta">
-      <span class="muted">${L === 'vi' ? 'GIAI ĐOẠN Ô' : 'PLOT STAGE'} #${sel.tileNum}</span>
-      <strong>${stageName}</strong>
-      <span class="muted">${gddStr}</span>
+function renderLivestockDrawer(body, f, L, obs, sel, liveMap) {
+  const irrigNames = L === 'vi' ? ['Thủ công', 'Mương dẫn', 'Nhỏ giọt'] : ['Manual', 'Canal', 'Drip'];
+  const upgCost = f.irrigLevel === 1 ? 180 : 350;
+  body.innerHTML = `
+    <div class="cozy-thi-pill ${obs.thi >= 80 && !sel.hasBarnCooler ? 'thi-warn' : 'thi-ok'}">
+      ${obs.thi >= 80 && !sel.hasBarnCooler
+        ? (L === 'vi' ? `🔥 THI ${obs.thi} · Stress nhiệt (${obs.t2m}°C, RH ${obs.rhPct}%) — Cần bật Chuồng mát!` : `🔥 THI ${obs.thi} · Heat stress — Turn on Barn Cooler!`)
+        : (L === 'vi' ? `✅ THI ${obs.thi} · An toàn cho đàn vật nuôi (${obs.t2m}°C)` : `✅ THI ${obs.thi} · Comfort livestock zone (${obs.t2m}°C)`)}
     </div>
-    <div class="stage-steps">
-      ${steps.map((st, idx) => `
-        <div class="stage-step ${idx < curIdx ? 'done' : idx === curIdx ? 'current' : ''}">
-          <div class="stage-pip"></div>
-          <span>${st.lbl}</span>
-        </div>
-      `).join('')}
+    <div class="cozy-sec-head"><span>💧 ${L === 'vi' ? 'Hệ thống Thủy lợi' : 'Water & Irrigation'}</span><span>${irrigNames[f.irrigLevel - 1]} (${f.waterTankPct}%)</span></div>
+    <div class="cozy-btn-row">
+      <button type="button" class="cozy-mini-btn" id="drw-irrigate">💧 ${L === 'vi' ? 'Tưới Ô #' + sel.tileNum : 'Irrigate #' + sel.tileNum}</button>
+      <button type="button" class="cozy-mini-btn" id="drw-pump">🚰 ${L === 'vi' ? 'Bơm bể (-30)' : 'Pump (-30)'}</button>
+      ${f.irrigLevel < 3 ? `<button type="button" class="cozy-mini-btn" id="drw-upg-irrig">⬆️ Lv.${f.irrigLevel + 1} (-${upgCost})</button>` : ''}
+    </div>
+    <div class="cozy-sec-head"><span>🐄 ${L === 'vi' ? 'Vật nuôi trên Ô #' + sel.tileNum : 'Livestock on Plot #' + sel.tileNum}</span>
+      <button type="button" class="cozy-chip-btn ${sel.hasBarnCooler ? 'active' : ''}" id="drw-cool">${sel.hasBarnCooler ? '❄️ Cool ON' : '❄️ Cool OFF'}</button>
+    </div>
+    <div class="cozy-btn-row">
+      ${state.profiles.livestock.map((lv) => `
+        <button type="button" class="cozy-mini-btn drw-live-btn ${sel.livestockId === lv.id ? 'active' : ''}" data-lid="${lv.id}" data-cost="${lv.cost_coins}">
+          ${lv.icon} ${lv.name[L]} (${lv.cost_coins} Xu · +${lv.daily_income_coins}/d)
+        </button>`).join('')}
+    </div>
+    <div class="cozy-sec-head"><span>🛡️ ${L === 'vi' ? 'Công trình phòng thủ & Vệ tinh' : 'Farm Defenses'}</span></div>
+    <div class="cozy-btn-row">
+      <button type="button" class="cozy-mini-btn" id="drw-def-btn">🛡️ ${L === 'vi' ? 'Xây Bờ bao / Phủ rơm / Nhỏ giọt' : 'Build Mulch / Levee / Drip'}</button>
     </div>
   `;
+  body.querySelector('#drw-irrigate').onclick = irrigateSelectedTile;
+  body.querySelector('#drw-pump').onclick = () => {
+    if (f.coins < 30) return;
+    f.coins -= 30;
+    f.waterTankPct = Math.min(100, f.waterTankPct + 35);
+    state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, '+35% 💧', '#0284c7');
+    renderFarmScreen();
+  };
+  const upgBtn = body.querySelector('#drw-upg-irrig');
+  if (upgBtn) upgBtn.onclick = () => {
+    if (f.coins < upgCost) return;
+    f.coins -= upgCost;
+    f.irrigLevel++;
+    state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `💧 Lv.${f.irrigLevel}`, '#0284c7');
+    renderFarmScreen();
+  };
+  body.querySelector('#drw-cool').onclick = toggleBarnCooler;
+  body.querySelectorAll('.drw-live-btn').forEach((b) => {
+    b.onclick = () => {
+      const cost = Number(b.dataset.cost);
+      if (f.coins < cost) return;
+      const lv = state.profiles.livestock.find((x) => x.id === b.dataset.lid);
+      f.coins -= cost;
+      sel.livestockId = lv.id;
+      state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `+${lv.icon}`, '#eab308');
+      renderFarmScreen();
+    };
+  });
+  body.querySelector('#drw-def-btn').onclick = openDefenseModal;
+}
+
+function renderStoryDrawer(body, f, L, sel, sust, cropsMap) {
+  const unlocked = f.grid.filter((t) => t.unlocked).length;
+  const ch1Done = Boolean(sel.cropId) || f.harvestedCount > 0;
+  const ch2Done = f.totalUnlockedHa >= 9;
+  const ch3Done = f.totalUnlockedHa >= 50 || f.hasSatStation;
+  const stages = L === 'vi'
+    ? [{ k: 'empty', lbl: 'Đất trống' }, { k: 'sprouting', lbl: 'Gieo sạ' }, { k: 'vegetative', lbl: 'Sinh trưởng' }, { k: 'flowering', lbl: 'Trổ bông' }, { k: 'ripe', lbl: 'Thu hoạch' }]
+    : [{ k: 'empty', lbl: 'Empty' }, { k: 'sprouting', lbl: 'Sprouting' }, { k: 'vegetative', lbl: 'Vegetative' }, { k: 'flowering', lbl: 'Flowering' }, { k: 'ripe', lbl: 'Harvest' }];
+  const curIdx = Math.max(0, stages.findIndex((s) => s.k === sel.stage));
+
+  body.innerHTML = `
+    <div class="cozy-sec-head"><span>🌱 ${L === 'vi' ? 'Tiến độ Cây Ô #' + sel.tileNum : 'Plot #' + sel.tileNum + ' Growth'}</span><span>${sel.cropId ? `${Math.round(sel.gdd)}/${cropsMap[sel.cropId].gdd_maturity} GDD` : '0 GDD'}</span></div>
+    <div class="stage-steps" style="margin-bottom:4px">
+      ${stages.map((st, idx) => `<div class="stage-step ${idx < curIdx ? 'done' : idx === curIdx ? 'current' : ''}"><div class="stage-pip"></div><span>${st.lbl}</span></div>`).join('')}
+    </div>
+    <div class="cozy-sec-head"><span>📖 ${L === 'vi' ? 'Cốt truyện Farm Navigators' : 'Farm Navigators Storyline'}</span><span>${f.totalUnlockedHa}/57 ha</span></div>
+    <div class="cozy-story-step ${!ch1Done ? 'active' : ''}">
+      <strong>${ch1Done ? '✅' : '🧭'} ${L === 'vi' ? 'Chương 1: Kỹ sư Đất 1 ha' : 'Ch.1: 1 ha Navigator'}</strong><br/>
+      <span class="muted">${L === 'vi' ? 'Định vị tọa độ, đọc địa hình NASADEM & gieo giống đầu tiên (hoặc đan xen).' : 'Verify site terrain and sow your first matched crop(s).'}</span>
+    </div>
+    <div class="cozy-story-step ${ch1Done && !ch2Done ? 'active' : ''}">
+      <strong>${ch2Done ? '✅' : '🚜'} ${L === 'vi' ? 'Chương 2: Vành đai 9 ha (Sương mù)' : 'Ch.2: 9 ha Ring'}</strong><br/>
+      <span class="muted">${L === 'vi' ? 'Giữ Bền vững ≥1.1×, trồng hoa & mở rộng 8 ô liền kề qua sương mù.' : 'Keep Sustainability ≥1.1× and unlock surrounding plots.'}</span>
+    </div>
+    <div class="cozy-story-step ${ch2Done && !ch3Done ? 'active' : ''}">
+      <strong>${ch3Done ? '✅' : '🛰️'} ${L === 'vi' ? 'Chương 3: Trang trại Vệ tinh 50+ ha' : 'Ch.3: 50+ ha Smart Farm'}</strong><br/>
+      <span class="muted">${L === 'vi' ? 'Xây Trạm Vệ tinh để quét sườn dốc NASADEM xuyên sương & mở 25 ô.' : 'Build Sat Station to scan foggy NASADEM slopes & reach 50+ ha.'}</span>
+    </div>
+    <div class="cozy-specs">
+      <div class="cozy-spec-row"><span>${L === 'vi' ? 'Vụ đã thu / Bẫy né' : 'Harvests / Traps'}</span><strong>${f.harvestedCount} / ${f.trapsAvoided}</strong></div>
+      <div class="cozy-spec-row"><span>${L === 'vi' ? 'Nước / Đất / Môi trường' : 'Water / Soil / Env'}</span><strong>${sust.waterScore} / ${sust.soilScore} / ${sust.envScore}</strong></div>
+    </div>
+    <div class="cozy-alert-strip">${f.alerts.length ? f.alerts.map((a) => `<div>• ${a.text}</div>`).join('') : `🛰️ ${L === 'vi' ? 'Đồng ruộng bình yên.' : 'All fields stable.'}`}</div>
+    <button type="button" class="cozy-primary-btn" id="drw-report-btn">📊 ${L === 'vi' ? 'Mở Báo cáo & Stress-Test 10 năm' : 'Open Report & 10-Yr Stress Test'}</button>
+  `;
+  body.querySelector('#drw-report-btn').onclick = openReportScreen;
+}
+
+function renderTerrainDrawer(body, f, L, sel) {
+  const st = f.station;
+  const clim = st.climatology;
+  const grp = classifyClimateGroup(clim.t2m_min_month, clim.t2m_max_month, clim.rain_annual_mm);
+  body.innerHTML = `
+    <div class="crop-shop-card best">
+      <strong>📍 ${st.name[L]} (${st.lat}°, ${st.lon}°)</strong>
+      <div class="muted">${grp[L]}</div>
+      <div>NASADEM Ô #${sel.tileNum}: <strong>${sel.elevationM} m</strong> · ${L === 'vi' ? 'Độ dốc' : 'Slope'} <strong>${sel.slopeDeg}°</strong></div>
+    </div>
+    <div class="cozy-specs">
+      <div class="cozy-spec-row"><span>T_min / T_max</span><strong>${clim.t2m_min_month}° / ${clim.t2m_max_month}°C</strong></div>
+      <div class="cozy-spec-row"><span>${L === 'vi' ? 'Mưa TB năm' : 'Annual Rain'}</span><strong>${clim.rain_annual_mm} mm</strong></div>
+      <div class="cozy-spec-row"><span>${L === 'vi' ? 'Rủi ro chính' : 'Primary Risk'}</span><strong>${st.primary_risk[L]}</strong></div>
+    </div>
+    <button type="button" class="cozy-primary-btn" id="drw-change-site">🌍 ${L === 'vi' ? 'Đổi Vị trí / Quay lại Bước 1' : 'Change Location (Step 1)'}</button>
+  `;
+  body.querySelector('#drw-change-site').onclick = () => showScreen('setup');
 }
 
 function renderFarmScreen() {
@@ -818,6 +912,18 @@ function renderFarmScreen() {
     </div>
   `;
 
+  // Sync left iconic rail labels & active state
+  const railMap = L === 'vi'
+    ? { 'rail-lbl-sat': 'Vệ tinh', 'rail-lbl-crops': 'Cây trồng', 'rail-lbl-live': 'Vật nuôi', 'rail-lbl-story': 'Cốt truyện', 'rail-lbl-site': 'Vị trí', 'rail-lbl-map': 'Bản đồ' }
+    : { 'rail-lbl-sat': 'Satellite', 'rail-lbl-crops': 'Crops', 'rail-lbl-live': 'Animals', 'rail-lbl-story': 'Story', 'rail-lbl-site': 'Site', 'rail-lbl-map': 'Map' };
+  Object.entries(railMap).forEach(([id, txt]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  });
+  document.querySelectorAll('#left-icon-rail .rail-btn[data-tab]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === state.activeDrawerTab);
+  });
+
   const cropsMap = Object.fromEntries(state.profiles.crops.map((c) => [c.id, c]));
   const flowersMap = Object.fromEntries(state.profiles.flowers.map((fl) => [fl.id, fl]));
   const liveMap = Object.fromEntries(state.profiles.livestock.map((lv) => [lv.id, lv]));
@@ -825,9 +931,55 @@ function renderFarmScreen() {
   const unc = sel.groundTruthDaysLeft > 0 ? 3 : computeUncertaintyBand(sel.areaHa, state.isFreeCoord ? 50000 : resolutionMetersForLevel(state.resLevel));
   const fc = simulatedForecast(f.dailyRows, f.dayIdx);
 
-  renderLeftSatPanel(f, L, obs, sel, unc, cropsMap, fc);
-  renderRightDecPanel(f, L, obs, sel, cropsMap, flowersMap, liveMap, fc);
-  renderBottomStageBar(L, sel, cropsMap);
+  // Render Collapsible Drawer if open
+  const drawerEl = document.getElementById('cozy-drawer');
+  const bodyEl = document.getElementById('drawer-body');
+  if (!state.activeDrawerTab) {
+    drawerEl.classList.add('hidden');
+  } else {
+    drawerEl.classList.remove('hidden');
+    const titles = L === 'vi'
+      ? { sat: '🛰️ Chỉ số Vệ tinh NASA', crops: '🌱 Giống, Đan xen & Đất', livestock: '🐾 Vật nuôi & Thủy lợi', story: '📖 Tiến độ & Cốt truyện', terrain: '📍 Vị trí & Địa hình' }
+      : { sat: '🛰️ NASA Metrics & Maps', crops: '🌱 Seeds, Intercrop & Soil', livestock: '🐾 Animals & Water', story: '📖 Story & Progress', terrain: '📍 Site & Terrain' };
+    document.getElementById('drawer-title').textContent = titles[state.activeDrawerTab] || 'Farm';
+    if (state.activeDrawerTab === 'sat') renderSatDrawer(bodyEl, f, L, obs, sel, unc, fc);
+    else if (state.activeDrawerTab === 'crops') renderCropsDrawer(bodyEl, f, L, sel, cropsMap, flowersMap, fc);
+    else if (state.activeDrawerTab === 'livestock') renderLivestockDrawer(bodyEl, f, L, obs, sel, liveMap);
+    else if (state.activeDrawerTab === 'story') renderStoryDrawer(bodyEl, f, L, sel, sust, cropsMap);
+    else if (state.activeDrawerTab === 'terrain') renderTerrainDrawer(bodyEl, f, L, sel);
+  }
+
+  // Notification toast inside stage
+  const toastEl = document.getElementById('farm-alerts');
+  toastEl.textContent = f.alerts.length ? f.alerts[0].text : (L === 'vi' ? '🛰️ Đồng ruộng ổn định' : '🛰️ All fields stable');
+  document.getElementById('tablet-dot').classList.toggle('hidden', f.alerts.length === 0 && obs.thi < 72);
+
+  // Compact Bottom Bar inside #canvas-stage
+  const plotLabel = sel.unlocked
+    ? `<strong>${L === 'vi' ? 'Ô' : 'Plot'} #${sel.tileNum}</strong> (${sel.elevationM}m/${sel.slopeDeg}°) · ${
+        sel.cropId
+          ? `${cropsMap[sel.cropId].icon} ${cropsMap[sel.cropId].name[L]}${sel.intercropId ? ` + ${cropsMap[sel.intercropId].icon}` : ''}`
+          : (L === 'vi' ? 'Đất trống — chọn giống!' : 'Empty — pick seeds!')
+      } · 💧${Math.round(sel.moisture)}%`
+    : `<strong>${L === 'vi' ? 'Ô' : 'Plot'} #${sel.tileNum}</strong> · 🌫️ ${L === 'vi' ? 'Khóa' : 'Locked'} (${sel.unlockCost} Xu)`;
+  document.getElementById('bottom-plot-summary').innerHTML = plotLabel;
+
+  const qAct = document.getElementById('bottom-quick-actions');
+  const isRipe = sel.unlocked && (sel.stage === 'ripe' || sel.stage2 === 'ripe');
+  qAct.innerHTML = `
+    ${isRipe ? `<button type="button" class="cozy-harvest-btn" style="width:auto;padding:5px 10px;font-size:0.74rem" id="btm-harv">${L === 'vi' ? '🌾 THU HOẠCH!' : '🌾 HARVEST!'}</button>` : ''}
+    <button type="button" class="cozy-chip-btn" id="btm-crops">${L === 'vi' ? (sel.cropId && !sel.intercropId ? '🤝 Đan xen' : '🌱 Chọn giống') : (sel.cropId && !sel.intercropId ? '🤝 Intercrop' : '🌱 Seeds')}</button>
+    <button type="button" class="cozy-chip-btn" id="btm-irr">💧 ${L === 'vi' ? 'Tưới' : 'Water'}</button>
+    <button type="button" class="cozy-chip-btn" id="btm-gt">🔍 ±3%</button>
+  `;
+  const bh = qAct.querySelector('#btm-harv');
+  if (bh) bh.onclick = harvestSelectedTile;
+  qAct.querySelector('#btm-crops').onclick = () => { state.activeDrawerTab = 'crops'; renderFarmScreen(); };
+  qAct.querySelector('#btm-irr').onclick = irrigateSelectedTile;
+  qAct.querySelector('#btm-gt').onclick = performGroundTruthing;
+
+  document.getElementById('btn-next-day').textContent = L === 'vi' ? '▶ +1 Ngày' : '▶ +1 Day';
+  document.getElementById('btn-smart-skip').textContent = L === 'vi' ? '⏩ Tua >>' : '⏩ Skip >>';
 }
 
 function irrigateSelectedTile() {
@@ -853,32 +1005,51 @@ function irrigateSelectedTile() {
 function harvestSelectedTile() {
   const f = state.farm;
   const tile = f.grid[state.selectedTileIdx];
-  if (!tile.unlocked || !tile.cropId || tile.stage !== 'ripe') return;
-  const crop = state.profiles.crops.find((c) => c.id === tile.cropId);
+  const ripe1 = tile.unlocked && tile.cropId && tile.stage === 'ripe';
+  const ripe2 = tile.unlocked && tile.intercropId && tile.stage2 === 'ripe';
+  if (!ripe1 && !ripe2) return;
+
   const flower = tile.flowerId ? state.profiles.flowers.find((fl) => fl.id === tile.flowerId) : null;
   const sust = computeFarmSustainability(f);
+  const lerScale = tile.cropId && tile.intercropId ? 0.62 : 1.0;
 
-  let pollBonus = 1.0;
-  if (flower && crop.needs_pollination) pollBonus += flower.pollination_bonus_pct / 100;
-  const kg = crop.base_yield_kg_per_ha * tile.areaHa * tile.yieldHealth * pollBonus;
-  const gross = kg * crop.price_per_kg_usd * 0.28; // Balanced Coin scale
-  const reward = Math.round(gross * sust.mult);
+  const calcSlotReward = (cId, health) => {
+    const crop = state.profiles.crops.find((c) => c.id === cId);
+    let pollBonus = 1.0;
+    if (flower && crop.needs_pollination) pollBonus += flower.pollination_bonus_pct / 100;
+    const kg = crop.base_yield_kg_per_ha * tile.areaHa * health * pollBonus * lerScale;
+    const reward = Math.round(kg * crop.price_per_kg_usd * 0.28 * sust.mult);
+    if (crop.soil_n_bonus) tile.som = Math.min(100, tile.som + crop.soil_n_bonus);
+    return reward;
+  };
 
-  f.coins += reward;
+  let totalReward = 0;
+  if (ripe1) {
+    totalReward += calcSlotReward(tile.cropId, tile.yieldHealth);
+    tile.cropId = null; tile.gdd = 0; tile.stage = 'fallow'; tile.yieldHealth = 1.0;
+  }
+  if (ripe2) {
+    totalReward += calcSlotReward(tile.intercropId, tile.yieldHealth2 || 1.0);
+    tile.intercropId = null; tile.gdd2 = 0; tile.stage2 = 'empty'; tile.yieldHealth2 = 1.0;
+  }
+  // Promote secondary crop into primary slot if only Slot 1 harvested
+  if (!tile.cropId && tile.intercropId) {
+    tile.cropId = tile.intercropId;
+    tile.gdd = tile.gdd2 || 0;
+    tile.stage = tile.stage2 || 'sprouting';
+    tile.yieldHealth = tile.yieldHealth2 || 1.0;
+    tile.intercropId = null; tile.gdd2 = 0; tile.stage2 = 'empty'; tile.yieldHealth2 = 1.0;
+  }
+
+  f.coins += totalReward;
   f.harvestedCount++;
-  tile.cropId = null;
-  tile.gdd = 0;
-  tile.stage = 'fallow';
-  tile.yieldHealth = 1.0;
-  if (crop.soil_n_bonus) tile.som = Math.min(100, tile.som + crop.soil_n_bonus);
-
   f.alerts.unshift({
     type: 'harvest',
     text: state.lang === 'vi'
-      ? `🎉 Thu hoạch Ô #${tile.tileNum}: +${reward} Xu (×${sust.mult} Bền vững)!`
-      : `🎉 Harvested Tile #${tile.tileNum}: +${reward} Coins (×${sust.mult} Sustainability)!`,
+      ? `🎉 Thu hoạch Ô #${tile.tileNum}: +${totalReward} Xu (×${sust.mult} Bền vững)!`
+      : `🎉 Harvested Plot #${tile.tileNum}: +${totalReward} Coins (×${sust.mult} Sustainability)!`,
   });
-  state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `+${reward} 🪙`, '#facc15');
+  state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `+${totalReward} 🪙`, '#facc15');
   renderFarmScreen();
 }
 
