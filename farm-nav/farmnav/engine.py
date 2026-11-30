@@ -1,4 +1,4 @@
-"""Deterministic 12-week seasonal simulation for TerraPulse: Farm Navigators."""
+"""Deterministic 12-week seasonal simulation for Farm with NASA."""
 
 from dataclasses import dataclass, field
 from typing import Any

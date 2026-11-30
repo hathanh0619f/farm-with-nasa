@@ -1,4 +1,4 @@
-# TerraPulse: Farm Navigators
+# Farm with NASA
 
 **NASA Space Apps Challenge · Challenge "NASA Farm Navigators: Using NASA Data Exploration in Agriculture"**
 
@@ -6,7 +6,7 @@ An interactive, bilingual (English / Vietnamese) educational farming game powere
 
 | | |
 |---|---|
-| 🎮 Playable Web Game | [`frontend/`](frontend/) (`index.html` Landing Page → `game.html` 4-step game; GitHub Pages ready) |
+| 🎮 Playable Web Game | [`frontend/`](frontend/) (`index.html` Opening Page · `home.html` Home · `game.html` 4-step game; GitHub Pages ready) |
 | 🧪 Simulation & Data Pipeline | [`farm-nav/`](farm-nav/) (`farmnav` Python package + unit tests) |
 | 📐 Schemas & Contracts | [`contracts/`](contracts/) |
 | 📚 Methodology & Validation | [`docs/METHOD.md`](docs/METHOD.md) · [`docs/VALIDATION.md`](docs/VALIDATION.md) |
@@ -69,9 +69,9 @@ flowchart LR
 python -m unittest discover -s farm-nav/tests -v
 python qa/verify_repo.py
 
-# 2. Launch the landing page & playable web game
+# 2. Launch the opening page, homepage & playable web game
 cd frontend && python -m http.server 8080
-# Open http://localhost:8080 (landing page) or http://localhost:8080/game.html (game)
+# Open http://localhost:8080 (opening page), http://localhost:8080/home.html (home), or http://localhost:8080/game.html (game)
 ```
 
 ## AI use

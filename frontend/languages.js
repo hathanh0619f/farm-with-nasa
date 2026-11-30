@@ -51,8 +51,12 @@ export const COUNTRY_LANGUAGES = [
 ];
 
 const EN_BASE = {
+  introPageTitle: 'Farm with NASA',
   pageTitle: 'Farm with NASA — Home',
   projectName: 'Farm with NASA',
+  navHome: '🏠 Home',
+  enterGame: '🚀 Enter Game',
+  themeToggleTitle: 'Switch Day / Night mode',
   navHow: 'How to Play',
   navData: 'Data',
   navApi: 'API',
@@ -61,21 +65,21 @@ const EN_BASE = {
   heroTag: 'NASA Space Apps Challenge — Farm Navigators',
   heroOverview:
     'Farm with NASA is an educational strategy & simulation game where you start as a 1 ha smallholder and grow to a 57 ha commercial farm using real 2016–2025 NASA Earth observations, ground-truthing, and sustainable farming.',
-  heroPlay: '🚀 Play Web Game (New Tab) ↗',
+  heroPlay: '🚀 Play Web Game',
   heroNote: 'Runs in browser • Real 2016–2025 NASA POWER data • 2006–2015 Stress-Test • Multi-language',
   stat1: 'Global Climate Zones',
   stat2: 'Real NASA Timeline',
-  stat3: '5×5 Fog-of-War Grid',
+  stat3: '3×3 Wide Farm Grid',
   stat4: 'Sustainability Multiplier',
 
-  purposeTitle: '1. About & Purpose of the Web Game',
+  purposeTitle: 'About & Purpose of the Web Game',
   purposeCards: [
     ['🎯 Core Purpose', 'Show both what NASA satellites CAN do and what they CANNOT do (50 km grid vs 1 ha plot, SMAP 5 cm depth, observation latency), teaching players to pair remote sensing with Ground-Truthing.'],
     ['🌱 Conservation & Biodiversity', 'Reward long-term water conservation, soil organic matter (SOM), ecological flowers (marigold, sunflower, pollinator belts), and runoff prevention rather than reckless short-term yield.'],
     ['🗺️ 2-Tier Map Architecture', 'Unite a ~50 km global climate grid (5 non-overlapping climate zones) with an expandable 5×5 farm grid (1 → 9 → 57 ha) under NASADEM terrain Fog of War.'],
   ],
 
-  howTitle: '2. How to Play',
+  howTitle: 'How to Play',
   howSteps: [
     ['Step 1 · Climate Passport & 1 ha Start', 'Use GPS, click anywhere on the world map, or pick 1 of 5 climate-zone academy sites. Classify into 1 of 5 climate groups and start on Center Tile #1 (1 ha) with 500 Coins.'],
     ['Step 2 · 2.5D Farm & Water System', 'Plant crops, ecological flowers, and livestock (continuous daily income & manure), upgrade irrigation (Manual → Canal → Drip), and build disaster defenses.'],
@@ -83,7 +87,7 @@ const EN_BASE = {
     ['Step 4 · Expand 5×5 & 10-Yr Stress-Test', 'Unlock adjacent fog-covered tiles (revealing NASADEM slope/elevation), manage all tiles in parallel, and verify resilience on independent 2006–2015 NASA POWER years.'],
   ],
 
-  mechTitle: '3. Game Mechanics, Scoring & Point Exchange',
+  mechTitle: 'Game Mechanics, Scoring & Point Exchange',
   mechCards: [
     ['⚙️ Daily GDD, NOAA THI & Parallel Care', 'Daily Growing Degree Days (GDD) advance crop stages (flowering is 3× drought-sensitive); livestock heat stress uses Thom/NOAA THI (≥80 severe); livestock & old tiles run continuously across seasons.'],
     ['📊 Sustainability Multiplier (0.50× – 1.50×)', 'Sustainability = 0.50 + (0.35×Water + 0.35×Soil + 0.30×Environment) / 100. Urea applied before heavy rain leaches down NASADEM slopes, heavily penalizing Environment score.'],
@@ -91,7 +95,7 @@ const EN_BASE = {
     ['⚠️ Active Data Traps & Anti-Softlock', 'Interactive traps test SMAP 5 cm depth, 2 m T2M vs barn THI, observation latency, and noisy forecasts. If sustainability drops below 0.80 with zero Coins, free cover crops restore your soil.'],
   ],
 
-  dataTitle: '4. Data Sources & Reference Links',
+  dataTitle: 'Data Sources & Reference Links',
   dataDesc: 'All datasets and agronomic baselines used to power the simulation and educational content:',
   dataLinks: [
     ['NASA POWER Project (Agroclimatology)', 'https://power.larc.nasa.gov/', 'Daily 2006–2025 weather and climatology (T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT).'],
@@ -110,7 +114,7 @@ const EN_BASE = {
     ['Deterministic Parity Core (sim-core.js ↔ engine.py)', './game.html', 'Client-side ES Module simulation validated against Python unit tests (qa/verify_repo.py) and bundled with pre-fetched regions.json fallback.'],
   ],
 
-  devTitle: '5. Developers (Team of 8)',
+  devTitle: 'Developers',
   devDesc: 'Development team members (photos, full names, and detailed bios will be updated later):',
   devPlaceholderName: 'Member',
   devPlaceholderBio: 'Photo, full name, and detailed bio will be updated soon.',
@@ -126,8 +130,8 @@ const EN_BASE = {
   ],
 
   ctaTitle: 'Ready to farm with NASA satellite data?',
-  ctaDesc: 'Open the interactive web game in a new browser tab.',
-  ctaBtn: '🚀 Play Web Game (New Tab) ↗',
+  ctaDesc: 'Launch the interactive 3D web game directly in your browser.',
+  ctaBtn: '🚀 Play Web Game',
   footerNoteLeft: 'Simulated agronomic outcomes do not replace real-world field advice or official forecasts.',
   footerAiNote: 'AI-assisted implementation · Project source & docs · Feedback',
   footerCol1Title: 'Schools',
@@ -145,8 +149,12 @@ const EN_BASE = {
 };
 
 const VI_TEXT = {
+  introPageTitle: 'Farm with NASA',
   pageTitle: 'Farm with NASA — Trang chủ',
   projectName: 'Farm with NASA',
+  navHome: '🏠 Trang chủ',
+  enterGame: '🚀 Vào Game',
+  themeToggleTitle: 'Chuyển chế độ Ngày / Đêm',
   navHow: 'Hướng dẫn chơi',
   navData: 'Dữ liệu',
   navApi: 'API',
@@ -154,38 +162,38 @@ const VI_TEXT = {
   searchLangPlaceholder: 'Tìm theo tên nước hoặc ngôn ngữ...',
   heroTag: 'Thử thách NASA Space Apps — Farm Navigators',
   heroOverview:
-    'Farm with NASA là web game chiến thuật – mô phỏng nông nghiệp bền vững, đưa bạn từ nông hộ 1 ha mở rộng lên 57 ha bằng dữ liệu quan sát Trái Đất thật giai đoạn 2016–2025 của NASA, kết hợp Thăm đồng thực tế và quản lý sinh thái.',
-  heroPlay: '🚀 Chơi Web Game (Mở tab mới) ↗',
+    'Farm with NASA là web game chiến thuật – mô phỏng nông nghiệp bền vững 3D, sử dụng dữ liệu quan sát Trái Đất thật giai đoạn 2016–2025 của NASA, kết hợp Thăm đồng thực tế và quản lý sinh thái.',
+  heroPlay: '🚀 Chơi Web Game',
   heroNote: 'Chạy trên trình duyệt • Dữ liệu NASA POWER 2016–2025 thật • Stress-Test 2006–2015 • Đa ngôn ngữ',
   stat1: 'Nhóm Khí hậu Toàn cầu',
   stat2: 'Chuỗi dữ liệu NASA thật',
-  stat3: 'Lưới Sương mù 5×5',
+  stat3: 'Thửa ruộng 3D (57 ha)',
   stat4: 'Hệ số Thưởng Bền vững',
 
-  purposeTitle: '1. Giới thiệu Web Game & Mục đích',
+  purposeTitle: 'Giới thiệu Web Game & Mục đích',
   purposeCards: [
-    ['🎯 Mục đích cốt lõi', 'Giúp người chơi hiểu song song “vệ tinh làm được gì” và “vệ tinh KHÔNG làm được gì” (lưới 50 km vs 1 ha, SMAP chỉ đo 5 cm lớp mặt, độ trễ quan trắc), buộc kết hợp viễn thám với Thăm đồng thực tế.'],
+    ['🎯 Mục đích cốt lõi', 'Giúp người chơi hiểu song song “vệ tinh làm được gì” và “vệ tinh KHÔNG làm được gì” (lưới 50 km vs từng thửa đất, SMAP chỉ đo 5 cm lớp mặt, độ trễ quan trắc), buộc kết hợp viễn thám với Thăm đồng thực tế.'],
     ['🌱 Bảo tồn & Đa dạng sinh học', 'Khuyến khích giữ nước, nuôi dưỡng chất hữu cơ đất (SOM), trồng hoa sinh thái (cúc vạn thọ, hướng dương, vành đai thụ phấn) và ngăn rửa trôi đạm thay vì chạy theo sản lượng ngắn hạn.'],
-    ['🗺️ Bản đồ 2 tầng (1 → 57 ha)', 'Kết nối lưới khí hậu toàn cầu ~50 km (5 nhóm khí hậu không chồng chéo) với lưới nông trại 5×5 (tổng 57 ha) phủ Sương mù Khám phá gắn địa hình NASADEM.'],
+    ['🗺️ Bản đồ 2 tầng (5° → 0.5°)', 'Kết nối lưới khí hậu toàn cầu theo 5 nhóm khí hậu với nông trại 3D thích ứng địa hình thực tế và hệ thống phòng thủ thiên tai.'],
   ],
 
-  howTitle: '2. Hướng dẫn Chơi Game',
+  howTitle: 'Hướng dẫn Chơi Game',
   howSteps: [
-    ['Bước 1 · Khởi nghiệp Ô #1 (1 ha)', 'Định vị GPS, bấm tọa độ bất kỳ hoặc chọn 1 trong 5 trạm Học viện Khí hậu. Khởi đầu với 500 Xu trên Ô tâm #1 (1 ha) giữa màn sương mù.'],
-    ['Bước 2 · Vườn 2.5D & Thủy lợi', 'Gieo cây, trồng hoa sinh thái, nuôi vật nuôi (thu Xu hằng ngày & phân hữu cơ), nâng cấp hệ thống nước (Thủ công → Mương → Nhỏ giọt) và xây công trình phòng thủ thiên tai.'],
-    ['Bước 3 · Thiết bị NASA & Thăm đồng', 'Bấm Qua 1 ngày hoặc Smart Skip >> đến khi Thiết bị Vệ tinh nhấp nháy đỏ. Đối chiếu Quan trắc thật NASA với Dự báo mô phỏng có nhiễu (±10–40%), rồi Thăm đồng giảm sai số xuống ±3% trong 4 ngày.'],
-    ['Bước 4 · Tan sương 5×5 & Stress-Test', 'Dùng Xu mở khóa 25 ô (lộ độ dốc NASADEM), chăm sóc song song toàn vườn và kiểm chứng chiến thuật trên 10 năm độc lập 2006–2015.'],
+    ['Bước 1 · Chọn Vùng đất & Địa hình', 'Định vị GPS, bấm tọa độ đất liền trên bản đồ thế giới (phân màu 5 nhóm khí hậu) hoặc chọn 1 trong 5 trạm Học viện Khí hậu.'],
+    ['Bước 2 · Nông trại 3D & Thủy lợi', 'Gieo 16 loài cây thế giới, xây chuồng chăn nuôi riêng, thả vật nuôi ra bãi cỏ, lấy nước sông và nâng cấp hệ thống tưới.'],
+    ['Bước 3 · Thiết bị NASA & Nông dân AI', 'Xem bản đồ phủ màu NDVI/GPM/SMAP, hỏi Trợ lý Nông dân AI, kết hợp Thăm đồng (±3%) và xây công trình phòng thủ thiên tai.'],
+    ['Bước 4 · Thu hoạch & Stress-Test 10 năm', 'Tối ưu hệ số Bền vững (0.50×–1.50×) và kiểm chứng chiến thuật trên 10 năm độc lập 2006–2015 của NASA POWER.'],
   ],
 
-  mechTitle: '3. Cơ chế Game, Cách tính điểm & Đổi điểm',
+  mechTitle: 'Cơ chế Game, Cách tính điểm & Đổi điểm',
   mechCards: [
-    ['⚙️ Mô phỏng Theo ngày (GDD & THI)', 'GDD tích lũy theo ngày (thiếu nước lúc ra hoa mất năng suất gấp 3 lần); vật nuôi tính theo NOAA THI (>= 80 stress nặng); chăm sóc song song mọi ô qua cả khoảng nghỉ đất.'],
+    ['⚙️ Mô phỏng Theo ngày (GDD & THI)', 'GDD tích lũy theo ngày (thiếu nước lúc ra hoa mất năng suất gấp 3 lần); vật nuôi tính theo NOAA THI (≥ 80 stress nặng); chăm sóc song song toàn vườn.'],
     ['📊 Hệ số Bền vững (0.50× – 1.50×)', 'Hệ số = 0.50 + (0.35×Nước + 0.35×Đất SOM + 0.30×Môi trường) / 100. Bón đạm trước mưa lớn trên sườn dốc NASADEM gây rửa trôi sẽ trừ nặng điểm Môi trường.'],
-    ['🪙 Kinh tế Xu & Mở khóa 5×5', 'Vật nuôi trả 15–40 Xu/ngày; cây trồng thưởng (Sản lượng × Đơn giá) × Hệ số Bền vững. Dùng Xu mở khóa Vòng 1 (1 ha/ô) & Vòng 2 (3 ha/ô) tới 57 ha và nâng cấp trang trại.'],
+    ['🪙 Kinh tế Xu & Chuồng trại', 'Vật nuôi trong chuồng trả Xu hằng ngày; cây trồng thưởng (Sản lượng × Đơn giá) × Hệ số Bền vững. Dùng Xu xây chuồng và công trình thích ứng.'],
     ['⚠️ Bẫy Dữ liệu & Chống bế tắc', 'Cảnh báo chủ động bẫy SMAP 5 cm, T2M 2 m, độ trễ và dự báo nhiễu. Nếu cạn Xu & đất bạc màu (<0.80×), game cấp gói đậu tương/hướng dương cải tạo đất miễn phí.'],
   ],
 
-  dataTitle: '4. Nguồn Dữ liệu & Đường dẫn Tham khảo',
+  dataTitle: 'Nguồn Dữ liệu & Đường dẫn Tham khảo',
   dataDesc: 'Toàn bộ bộ dữ liệu mở thật của NASA và tài liệu nông học chuẩn hóa phục vụ mô phỏng:',
   dataLinks: [
     ['NASA POWER Project (Nông nghiệp)', 'https://power.larc.nasa.gov/', 'Dữ liệu ngày 2006–2025 và khí hậu nhiều năm (T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT).'],
@@ -204,8 +212,8 @@ const VI_TEXT = {
     ['Lõi Mô phỏng Đối chứng (sim-core.js ↔ engine.py)', './game.html', 'Module JS chạy phía trình duyệt, được kiểm tra khớp 100% với engine Python (qa/verify_repo.py) và dự phòng offline qua regions.json.'],
   ],
 
-  devTitle: '5. Nhà phát triển (Đội ngũ 8 thành viên)',
-  devDesc: 'Danh sách 8 thành viên phát triển dự án (ảnh chân dung, họ tên và nội dung giới thiệu chi tiết sẽ bổ sung sau):',
+  devTitle: 'Nhà phát triển',
+  devDesc: 'Danh sách thành viên phát triển dự án (ảnh chân dung, họ tên và nội dung giới thiệu chi tiết sẽ bổ sung sau):',
   devPlaceholderName: 'Thành viên',
   devPlaceholderBio: 'Ảnh, họ tên và nội dung giới thiệu sẽ bổ sung sau.',
   devRoles: [
@@ -220,8 +228,8 @@ const VI_TEXT = {
   ],
 
   ctaTitle: 'Sẵn sàng trải nghiệm làm nông cùng dữ liệu vệ tinh NASA?',
-  ctaDesc: 'Nhấn nút bên cạnh để mở web game tương tác trong một tab trình duyệt mới.',
-  ctaBtn: '🚀 Chơi Web Game (Mở tab mới) ↗',
+  ctaDesc: 'Nhấn nút bên cạnh để vào web game tương tác 3D.',
+  ctaBtn: '🚀 Chơi Web Game',
   footerNoteLeft: 'Kết quả mô phỏng nông học mang tính giáo dục, không thay thế khuyến cáo canh tác ngoài thực địa.',
   footerAiNote: 'Triển khai có AI hỗ trợ · Kho mã nguồn dự án · Góp ý cho dự án',
   footerCol1Title: 'Trường',
@@ -244,6 +252,8 @@ export const HOME_I18N = {
   es: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — Inicio',
+    navHome: '🏠 Inicio',
+    enterGame: '🚀 Entrar al juego',
     navHow: 'Cómo jugar',
     navData: 'Datos',
     navApi: 'API',
@@ -266,6 +276,8 @@ export const HOME_I18N = {
   fr: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — Accueil',
+    navHome: '🏠 Accueil',
+    enterGame: '🚀 Entrer dans le jeu',
     navHow: 'Comment jouer',
     navData: 'Données',
     navApi: 'API',
@@ -288,6 +300,8 @@ export const HOME_I18N = {
   de: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — Startseite',
+    navHome: '🏠 Startseite',
+    enterGame: '🚀 Spiel starten',
     navHow: 'Spielanleitung',
     navData: 'Daten',
     navApi: 'API',
@@ -306,6 +320,8 @@ export const HOME_I18N = {
   pt: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — Início',
+    navHome: '🏠 Início',
+    enterGame: '🚀 Entrar no jogo',
     navHow: 'Como jogar',
     navData: 'Dados',
     navApi: 'API',
@@ -324,6 +340,8 @@ export const HOME_I18N = {
   ja: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — ホーム',
+    navHome: '🏠 ホーム',
+    enterGame: '🚀 ゲームへ入る',
     navHow: '遊び方',
     navData: 'データ',
     navApi: 'API',
@@ -342,6 +360,8 @@ export const HOME_I18N = {
   ko: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — 홈',
+    navHome: '🏠 홈',
+    enterGame: '🚀 게임 시작',
     navHow: '게임 방법',
     navData: '데이터',
     navApi: 'API',
@@ -360,6 +380,8 @@ export const HOME_I18N = {
   zh: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — 首页',
+    navHome: '🏠 首页',
+    enterGame: '🚀 进入游戏',
     navHow: '玩法指南',
     navData: '数据源',
     navApi: 'API',
@@ -378,6 +400,8 @@ export const HOME_I18N = {
   ar: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — الرئيسية',
+    navHome: '🏠 الرئيسية',
+    enterGame: '🚀 دخول اللعبة',
     navHow: 'طريقة اللعب',
     navData: 'البيانات',
     navApi: 'API',
@@ -396,6 +420,8 @@ export const HOME_I18N = {
   hi: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — होम',
+    navHome: '🏠 होम',
+    enterGame: '🚀 गेम शुरू करें',
     navHow: 'कैसे खेलें',
     navData: 'डेटा',
     navApi: 'API',
@@ -414,6 +440,8 @@ export const HOME_I18N = {
   id: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — Beranda',
+    navHome: '🏠 Beranda',
+    enterGame: '🚀 Masuk ke Game',
     navHow: 'Cara Bermain',
     navData: 'Data',
     navApi: 'API',
@@ -432,6 +460,8 @@ export const HOME_I18N = {
   th: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — หน้าแรก',
+    navHome: '🏠 หน้าแรก',
+    enterGame: '🚀 เข้าสู่เกม',
     navHow: 'วิธีเล่น',
     navData: 'ข้อมูล',
     navApi: 'API',
@@ -450,6 +480,8 @@ export const HOME_I18N = {
   ru: {
     ...EN_BASE,
     pageTitle: 'Farm with NASA — Главная',
+    navHome: '🏠 Главная',
+    enterGame: '🚀 Войти в игру',
     navHow: 'Как играть',
     navData: 'Данные',
     navApi: 'API',

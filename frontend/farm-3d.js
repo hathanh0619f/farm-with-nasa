@@ -1,0 +1,1620 @@
+/**
+ * Farm with NASA — Interactive 3D WebGL Farm Scene (Three.js)
+ * - 3x3 spacious farm plots with realistic distinct 3D crop morphologies
+ * - Infinite horizon terrain + distant Fog-of-War mist clouds
+ * - Left-click & drag (or right-drag) to orbit 3D camera; scroll to zoom
+ * - Upgraded glass Water Tank showing live internal water level; click for water details
+ * - Clickable Barns: 1st click sends animals out to pasture, 2nd click brings them back inside
+ * - Clickable River & Wooden Dock to send farmer for water
+ * - Terrain-adapted Grazing & Feeding Zone matching player's climate & slope
+ */
+
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+function getPastureBiome(station) {
+  if (!station) return 'temperate';
+  const g = station.climate_group;
+  const slope = station.slope_deg || 0;
+  if (g === 1) return 'tropical';
+  if (g === 2 || slope >= 5) return 'mediterranean';
+  if (g === 3) return 'forest';
+  if (g === 5) return 'dryland';
+  return 'temperate';
+}
+
+function getTerrainProfile(station) {
+  if (!station) return 'plains';
+  const rain = station.rain_annual_mm ?? 900;
+  const elev = station.elevation_m ?? 20;
+  const slope = station.slope_deg ?? 1;
+  const g = station.climate_group;
+  if (rain < 420 || g === 4 || (g === 5 && rain < 500)) return 'desert';
+  if (elev >= 220 || slope >= 4) return 'mountain';
+  if (g === 1 && elev < 40) return 'coast_delta';
+  if (g === 1 || g === 3) return 'forest';
+  return 'plains';
+}
+
+export class Farm3DScene {
+  constructor(canvasEl, { onSelectTile, onHoverTile, onClickRiver, onClickPasture, onClickTank, onClickBarn }) {
+    this.canvas = canvasEl;
+    this.onSelectTile = onSelectTile;
+    this.onHoverTile = onHoverTile;
+    this.onClickRiver = onClickRiver;
+    this.onClickPasture = onClickPasture;
+    this.onClickTank = onClickTank;
+    this.onClickBarn = onClickBarn;
+
+    this.farm = null;
+    this.profiles = null;
+    this.lang = 'en';
+    this.selectedIdx = 4;
+    this.hoverIdx = -1;
+    this.viewOverlay = 'natural';
+    this.resLevel = 3;
+    this.gameHour = 9.0; // 0..24 driven by 25x game clock
+
+    this.animalsOutside = false;
+    this.time = 0;
+    this._lastTs = performance.now();
+    this._lastStateKey = '';
+    this._lastBiomeKey = '';
+    this._lastEnvKey = '';
+    this.flyingBirds = [];
+    this._isDisposed = false;
+
+    // Camera orbit state
+    this.camYaw = 0.0;
+    this.camPitch = 0.68;
+    this.camDist = 23.5;
+    this.camTarget = new THREE.Vector3(0, 0.2, 0.8);
+
+    // Farmer navigation
+    this.farmerPos = new THREE.Vector3(-4.5, 0, 6.2);
+    this.farmerTarget = null;
+    this.farmerCallback = null;
+    this.farmerCarryWater = 0;
+
+    this.popups = [];
+    this._popupLayer = this._ensurePopupLayer();
+
+    this._initThree();
+    this._buildStaticWorld();
+    this._buildFarmer();
+    this._bindEvents();
+    this.resize();
+    this._loop();
+  }
+
+  _ensurePopupLayer() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return null;
+    let layer = parent.querySelector('.farm3d-popups');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'farm3d-popups';
+      parent.appendChild(layer);
+    }
+    return layer;
+  }
+
+  _initThree() {
+    this.scene = new THREE.Scene();
+    this.scene.fog = new THREE.FogExp2(0xdcfce7, 0.014);
+
+    this.camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 220);
+    this._updateCamera();
+
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: this.canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    this.hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x4d7c0f, 0.95);
+    this.scene.add(this.hemiLight);
+
+    this.dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+    this.dirLight.position.set(16, 24, 14);
+    this.dirLight.castShadow = true;
+    this.dirLight.shadow.mapSize.set(1024, 1024);
+    this.dirLight.shadow.camera.near = 2;
+    this.dirLight.shadow.camera.far = 70;
+    const d = 20;
+    this.dirLight.shadow.camera.left = -d;
+    this.dirLight.shadow.camera.right = d;
+    this.dirLight.shadow.camera.top = d;
+    this.dirLight.shadow.camera.bottom = -d;
+    this.scene.add(this.dirLight);
+
+    this.raycaster = new THREE.Raycaster();
+    this.pointer = new THREE.Vector2();
+    this.clickables = [];
+    this.tileMeshes = [];
+    this.animalEntries = []; // { mesh, homePos, pasturePos }
+    this.rainParticles = null;
+    this.snowParticles = null;
+    this._colDayGround = new THREE.Color(0xa6c89a);
+    this._colNightGround = new THREE.Color(0x36584b);
+    this._colFrostGround = new THREE.Color(0xcbd5e1);
+    this._colDayFog = new THREE.Color(0xbae6fd);
+    this._colDuskFog = new THREE.Color(0xfdba74);
+    this._colNightFog = new THREE.Color(0x0f172a);
+    this._colStormFog = new THREE.Color(0x64748b);
+    this._colDayLight = new THREE.Color(0xfffbeb);
+    this._colDuskLight = new THREE.Color(0xfb923c);
+    this._colNightLight = new THREE.Color(0xcbd5e1);
+    this._colDayHemi = new THREE.Color(0xe0f2fe);
+    this._colNightHemi = new THREE.Color(0x93c5fd);
+    this._colDayHemiG = new THREE.Color(0x65a30d);
+    this._colNightHemiG = new THREE.Color(0x1e293b);
+  }
+
+  _updateCamera() {
+    const cx = this.camTarget.x + Math.sin(this.camYaw) * Math.cos(this.camPitch) * this.camDist;
+    const cy = this.camTarget.y + Math.sin(this.camPitch) * this.camDist;
+    const cz = this.camTarget.z + Math.cos(this.camYaw) * Math.cos(this.camPitch) * this.camDist;
+    this.camera.position.set(cx, cy, cz);
+    this.camera.lookAt(this.camTarget);
+  }
+
+  _createGrassTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#74c668';
+    ctx.fillRect(0, 0, 256, 256);
+    const tones = ['#5eb854', '#86d674', '#4da845', '#96df80'];
+    for (let i = 0; i < 420; i++) {
+      ctx.fillStyle = tones[i % tones.length];
+      const x = (i * 73) % 256;
+      const y = (i * 137) % 256;
+      ctx.fillRect(x, y, 3, 7);
+    }
+    ctx.fillStyle = 'rgba(255, 250, 205, 0.45)';
+    for (let i = 0; i < 18; i++) {
+      ctx.beginPath();
+      ctx.arc((i * 97 + 19) % 256, (i * 53 + 31) % 256, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(36, 36);
+    return tex;
+  }
+
+  _buildStaticWorld() {
+    // Expansive world ground stretching to horizon with lush meadow grass texture
+    const groundGeo = new THREE.PlaneGeometry(240, 240);
+    groundGeo.rotateX(-Math.PI / 2);
+    this._biomeGroundColor = new THREE.Color(0xffffff);
+    this._sunFactor = 1;
+    const grassTex = this._createGrassTexture();
+    this.groundMat = new THREE.MeshStandardMaterial({ map: grassTex, color: 0xffffff, roughness: 0.94 });
+    this.groundMesh = new THREE.Mesh(groundGeo, this.groundMat);
+    this.groundMesh.receiveShadow = true;
+    this.groundMesh.userData = { kind: 'ground' };
+    this.scene.add(this.groundMesh);
+    this.clickables.push(this.groundMesh);
+
+    // Subtle 3D grass tufts & meadow wildflowers around the farm perimeter
+    const tuftMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 });
+    const bloomCols = [0xfef08a, 0xf9a8d4, 0xffffff];
+    for (let i = 0; i < 36; i++) {
+      const ang = (i / 36) * Math.PI * 2;
+      const rad = 12.5 + (i % 4) * 2.4;
+      const gx = Math.cos(ang) * rad;
+      const gz = Math.sin(ang) * rad;
+      if (gz > 7 && gz < 12.2) continue; // skip river channel
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.34, 5), tuftMat);
+      tuft.position.set(gx, 0.17, gz);
+      this.scene.add(tuft);
+      if (i % 3 === 0) {
+        const fl = new THREE.Mesh(
+          new THREE.SphereGeometry(0.08, 6, 6),
+          new THREE.MeshStandardMaterial({ color: bloomCols[i % bloomCols.length], roughness: 0.7 })
+        );
+        fl.position.set(gx + 0.14, 0.24, gz + 0.08);
+        this.scene.add(fl);
+      }
+    }
+
+    // Soft radial-gradient atmospheric horizon mist sprites (replaces hard geometry blobs)
+    const mistCanvas = document.createElement('canvas');
+    mistCanvas.width = 128;
+    mistCanvas.height = 128;
+    const mCtx = mistCanvas.getContext('2d');
+    const grad = mCtx.createRadialGradient(64, 64, 6, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(241, 249, 244, 0.48)');
+    grad.addColorStop(0.5, 'rgba(226, 240, 232, 0.22)');
+    grad.addColorStop(1, 'rgba(226, 240, 232, 0)');
+    mCtx.fillStyle = grad;
+    mCtx.fillRect(0, 0, 128, 128);
+    const mistTex = new THREE.CanvasTexture(mistCanvas);
+    this.mistSprites = [];
+    for (let i = 0; i < 22; i++) {
+      const ang = (i / 22) * Math.PI * 2;
+      const rad = 28 + (i % 3) * 7;
+      const spMat = new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: 0.72, depthWrite: false });
+      const sp = new THREE.Sprite(spMat);
+      sp.scale.set(16 + (i % 3) * 4, 5.5, 1);
+      sp.position.set(Math.cos(ang) * rad, 1.4, Math.sin(ang) * rad);
+      sp.userData = { baseAng: ang, rad, spd: 0.008 + (i % 4) * 0.003 };
+      this.scene.add(sp);
+      this.mistSprites.push(sp);
+    }
+
+    // Stone footpaths
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.95 });
+    const path1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.05, 1.0), pathMat);
+    path1.position.set(-7.5, 0.025, -2.5);
+    path1.receiveShadow = true;
+    this.scene.add(path1);
+
+    const path2 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 6.2), pathMat);
+    path2.position.set(-3.4, 0.025, 5.8);
+    path2.receiveShadow = true;
+    this.scene.add(path2);
+
+    this._buildRiver();
+    this._buildFarmhouse();
+    this._buildWaterTank();
+    this._buildBarn();
+
+    this.pastureGroup = new THREE.Group();
+    this.pastureGroup.position.set(10.2, 0, 3.2);
+    this.scene.add(this.pastureGroup);
+
+    this.envGroup = new THREE.Group();
+    this.scene.add(this.envGroup);
+
+    this.gridGroup = new THREE.Group();
+    this.scene.add(this.gridGroup);
+
+    // Click target ring
+    const ringGeo = new THREE.RingGeometry(0.32, 0.48, 24);
+    ringGeo.rotateX(-Math.PI / 2);
+    this.targetRingMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+    this.targetRing = new THREE.Mesh(ringGeo, this.targetRingMat);
+    this.targetRing.position.y = 0.06;
+    this.scene.add(this.targetRing);
+
+    // Rain particles
+    const rainCount = 240;
+    const rainPos = new Float32Array(rainCount * 3);
+    for (let i = 0; i < rainCount; i++) {
+      rainPos[i * 3] = (Math.random() - 0.5) * 32;
+      rainPos[i * 3 + 1] = Math.random() * 14 + 1;
+      rainPos[i * 3 + 2] = (Math.random() - 0.5) * 28;
+    }
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+    const rainMat = new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.14, transparent: true, opacity: 0.75 });
+    this.rainParticles = new THREE.Points(rainGeo, rainMat);
+    this.rainParticles.visible = false;
+    this.scene.add(this.rainParticles);
+
+    // Snow particles (for freezing temps <= 2 C)
+    const snowCount = 220;
+    const snowPos = new Float32Array(snowCount * 3);
+    for (let i = 0; i < snowCount; i++) {
+      snowPos[i * 3] = (Math.random() - 0.5) * 34;
+      snowPos[i * 3 + 1] = Math.random() * 14 + 0.5;
+      snowPos[i * 3 + 2] = (Math.random() - 0.5) * 30;
+    }
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+    const snowMat = new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.22, transparent: true, opacity: 0.88 });
+    this.snowParticles = new THREE.Points(snowGeo, snowMat);
+    this.snowParticles.visible = false;
+    this.scene.add(this.snowParticles);
+  }
+
+  _buildRiver() {
+    this.riverGroup = new THREE.Group();
+
+    const bankMat = new THREE.MeshStandardMaterial({ color: 0xd6b88d, roughness: 0.95 });
+    const bankNorth = new THREE.Mesh(new THREE.BoxGeometry(240, 0.12, 0.7), bankMat);
+    bankNorth.position.set(0, 0.04, 7.6);
+    bankNorth.receiveShadow = true;
+    this.riverGroup.add(bankNorth);
+
+    const bankSouth = new THREE.Mesh(new THREE.BoxGeometry(240, 0.12, 0.7), bankMat);
+    bankSouth.position.set(0, 0.04, 11.4);
+    bankSouth.receiveShadow = true;
+    this.riverGroup.add(bankSouth);
+
+    this.riverWaterMat = new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      roughness: 0.18,
+      metalness: 0.15,
+      transparent: true,
+      opacity: 0.9,
+    });
+    this.riverWater = new THREE.Mesh(new THREE.BoxGeometry(240, 0.14, 3.2), this.riverWaterMat);
+    this.riverWater.position.set(0, 0.03, 9.5);
+    this.riverWater.receiveShadow = true;
+    this.riverWater.userData = { kind: 'river' };
+    this.riverGroup.add(this.riverWater);
+    this.clickables.push(this.riverWater);
+
+    // Wooden Dock
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+    const dock = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 2.0), woodMat);
+    dock.position.set(-3.4, 0.15, 7.9);
+    dock.castShadow = true;
+    dock.receiveShadow = true;
+    dock.userData = { kind: 'river' };
+    this.riverGroup.add(dock);
+    this.clickables.push(dock);
+
+    [[-4.4, 8.7], [-2.4, 8.7], [-4.4, 7.1], [-2.4, 7.1]].forEach(([px, pz]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.65, 8), woodMat);
+      post.position.set(px, 0.24, pz);
+      post.castShadow = true;
+      this.riverGroup.add(post);
+    });
+
+    const alertGeo = new THREE.RingGeometry(1.25, 1.55, 28);
+    alertGeo.rotateX(-Math.PI / 2);
+    this.riverAlertMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    this.riverAlertRing = new THREE.Mesh(alertGeo, this.riverAlertMat);
+    this.riverAlertRing.position.set(-3.4, 0.25, 7.9);
+    this.riverGroup.add(this.riverAlertRing);
+
+    this.scene.add(this.riverGroup);
+  }
+
+  _buildFarmhouse() {
+    const house = new THREE.Group();
+    house.position.set(-10.2, 0, -4.0);
+
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(4.0, 0.35, 3.4),
+      new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 })
+    );
+    plinth.position.y = 0.175;
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    house.add(plinth);
+
+    const walls = new THREE.Mesh(
+      new THREE.BoxGeometry(3.6, 2.1, 3.0),
+      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 })
+    );
+    walls.position.y = 1.4;
+    walls.castShadow = true;
+    walls.receiveShadow = true;
+    house.add(walls);
+
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(3.0, 1.65, 4),
+      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.78 })
+    );
+    roof.position.y = 3.22;
+    roof.rotation.y = Math.PI / 4;
+    roof.castShadow = true;
+    house.add(roof);
+
+    const chimney = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 1.15, 0.45),
+      new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.9 })
+    );
+    chimney.position.set(1.0, 3.4, -0.5);
+    chimney.castShadow = true;
+    house.add(chimney);
+
+    const door = new THREE.Mesh(
+      new THREE.BoxGeometry(0.7, 1.3, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+    );
+    door.position.set(0, 1.0, 1.52);
+    house.add(door);
+
+    this.windowMat = new THREE.MeshStandardMaterial({
+      color: 0xfde68a,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.15,
+      roughness: 0.3,
+    });
+    [-1.05, 1.05].forEach((wx) => {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.08), this.windowMat);
+      win.position.set(wx, 1.5, 1.52);
+      house.add(win);
+    });
+
+    const porch = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.12, 0.9),
+      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 })
+    );
+    porch.position.set(0, 1.9, 1.85);
+    porch.castShadow = true;
+    house.add(porch);
+
+    this.scene.add(house);
+  }
+
+  _buildWaterTank() {
+    const tankGroup = new THREE.Group();
+    tankGroup.position.set(-10.0, 0, 2.2);
+
+    // Octagonal stone base
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.5, 1.65, 0.24, 16),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 })
+    );
+    pad.position.y = 0.12;
+    pad.receiveShadow = true;
+    tankGroup.add(pad);
+
+    // Steel-braced trestle legs
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.45, roughness: 0.5 });
+    [[-0.85, -0.85], [0.85, -0.85], [-0.85, 0.85], [0.85, 0.85]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.35, 10), legMat);
+      leg.position.set(lx, 0.85, lz);
+      leg.castShadow = true;
+      tankGroup.add(leg);
+    });
+
+    // Platform deck
+    const deck = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.28, 1.32, 0.16, 24),
+      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.35, roughness: 0.6 })
+    );
+    deck.position.y = 1.54;
+    deck.castShadow = true;
+    tankGroup.add(deck);
+
+    // Crystal-clear glass cylinder tank
+    const shell = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.12, 1.12, 2.4, 24),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.26,
+        roughness: 0.08,
+        metalness: 0.05,
+        depthWrite: false,
+      })
+    );
+    shell.position.y = 2.82;
+    tankGroup.add(shell);
+
+    // Metallic level bands (25%, 50%, 75%)
+    [2.2, 2.8, 3.4, 3.98].forEach((by) => {
+      const band = new THREE.Mesh(
+        new THREE.TorusGeometry(1.13, 0.035, 8, 28),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.35 })
+      );
+      band.rotation.x = Math.PI / 2;
+      band.position.y = by;
+      tankGroup.add(band);
+    });
+
+    // Dynamic inner blue water column
+    this.tankWaterMat = new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.28,
+      roughness: 0.15,
+      transparent: true,
+      opacity: 0.88,
+    });
+    this.tankWaterMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.0, 1.0, 2.25, 22),
+      this.tankWaterMat
+    );
+    this.tankWaterMesh.position.y = 1.7;
+    tankGroup.add(this.tankWaterMesh);
+
+    // Domed silver-blue roof cap + finial
+    const cap = new THREE.Mesh(
+      new THREE.ConeGeometry(1.24, 0.72, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.3, roughness: 0.4 })
+    );
+    cap.position.y = 4.38;
+    cap.castShadow = true;
+    tankGroup.add(cap);
+
+    const finial = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 10, 10),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.5 })
+    );
+    finial.position.y = 4.8;
+    tankGroup.add(finial);
+
+    // Outlet pipe
+    const pipe = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.08, 0.85, 8),
+      legMat
+    );
+    pipe.rotation.z = Math.PI / 2;
+    pipe.position.set(1.4, 1.68, 0);
+    tankGroup.add(pipe);
+
+    tankGroup.traverse((obj) => {
+      if (obj.isMesh) obj.userData = { kind: 'tank' };
+    });
+    this.clickables.push(pad, shell, deck, cap);
+    this.scene.add(tankGroup);
+  }
+
+  _buildBarn() {
+    const barn = new THREE.Group();
+    barn.position.set(10.2, 0, -3.8);
+
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 2.2, 3.0),
+      new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.82 })
+    );
+    body.position.y = 1.1;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    body.userData = { kind: 'barn' };
+    barn.add(body);
+    this.clickables.push(body);
+
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.08), trimMat);
+    doorFrame.position.set(0, 0.78, 1.52);
+    doorFrame.userData = { kind: 'barn' };
+    barn.add(doorFrame);
+    this.clickables.push(doorFrame);
+
+    const doorInner = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 1.35, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+    );
+    doorInner.position.set(0, 0.72, 1.53);
+    doorInner.userData = { kind: 'barn' };
+    barn.add(doorInner);
+
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(3.0, 1.5, 4),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.75 })
+    );
+    roof.position.y = 2.95;
+    roof.rotation.y = Math.PI / 4;
+    roof.castShadow = true;
+    roof.userData = { kind: 'barn' };
+    barn.add(roof);
+    this.clickables.push(roof);
+
+    const fenceMat = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.88 });
+    const addFenceRail = (x, z, w, d) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), fenceMat);
+      rail.position.set(x, 0.42, z);
+      rail.castShadow = true;
+      barn.add(rail);
+    };
+    addFenceRail(0, 3.4, 4.2, 0.1);
+    addFenceRail(-2.1, 2.4, 0.1, 2.0);
+    addFenceRail(2.1, 2.4, 0.1, 2.0);
+
+    const trough = new THREE.Mesh(
+      new THREE.BoxGeometry(1.2, 0.28, 0.45),
+      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 })
+    );
+    trough.position.set(-1.1, 0.14, 2.5);
+    barn.add(trough);
+
+    const hay = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.35, 0.35, 0.6, 12),
+      new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.95 })
+    );
+    hay.rotation.z = Math.PI / 2;
+    hay.position.set(1.2, 0.35, 2.4);
+    hay.castShadow = true;
+    barn.add(hay);
+
+    this.barnAnimalsGroup = new THREE.Group();
+    this.scene.add(this.barnAnimalsGroup);
+    this.scene.add(barn);
+  }
+
+  _rebuildPastureBiome(station) {
+    const biome = getPastureBiome(station);
+    const key = `${biome}_${station ? station.id : 'none'}`;
+    if (this._lastBiomeKey === key) return;
+    this._lastBiomeKey = key;
+
+    while (this.pastureGroup.children.length) {
+      this.pastureGroup.remove(this.pastureGroup.children[0]);
+    }
+    this.clickables = this.clickables.filter((m) => !m.userData || m.userData.kind !== 'pasture');
+
+    const padColors = {
+      tropical: 0x22c55e,
+      mediterranean: 0x84cc16,
+      forest: 0x16a34a,
+      temperate: 0x65a30d,
+      dryland: 0xca8a04,
+    };
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(5.0, 0.18, 5.2),
+      new THREE.MeshStandardMaterial({ color: padColors[biome], roughness: 0.92 })
+    );
+    pad.position.y = 0.09;
+    pad.receiveShadow = true;
+    pad.userData = { kind: 'pasture', biome };
+    this.pastureGroup.add(pad);
+    this.clickables.push(pad);
+
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+    const addTree = (x, z, crownColor, crownScale = 1, flatTop = false) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.95, 7), trunkMat);
+      trunk.position.set(x, 0.65, z);
+      trunk.castShadow = true;
+      this.pastureGroup.add(trunk);
+
+      const crownGeo = flatTop
+        ? new THREE.CylinderGeometry(0.75 * crownScale, 0.35 * crownScale, 0.42, 8)
+        : new THREE.DodecahedronGeometry(0.62 * crownScale, 0);
+      const crown = new THREE.Mesh(
+        crownGeo,
+        new THREE.MeshStandardMaterial({ color: crownColor, roughness: 0.85 })
+      );
+      crown.position.set(x, 1.32, z);
+      crown.castShadow = true;
+      this.pastureGroup.add(crown);
+    };
+
+    if (biome === 'tropical') {
+      addTree(-1.5, -1.5, 0x15803d, 1.05);
+      addTree(1.5, -1.4, 0x16a34a, 0.95);
+      const pond = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.0, 1.0, 0.08, 16),
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25 })
+      );
+      pond.position.set(0.2, 0.19, 1.0);
+      this.pastureGroup.add(pond);
+    } else if (biome === 'mediterranean') {
+      const terrace = new THREE.Mesh(
+        new THREE.BoxGeometry(4.8, 0.32, 2.2),
+        new THREE.MeshStandardMaterial({ color: 0xa3e635, roughness: 0.9 })
+      );
+      terrace.position.set(0, 0.25, -1.3);
+      terrace.receiveShadow = true;
+      this.pastureGroup.add(terrace);
+      addTree(-1.4, -1.2, 0x4d7c0f, 0.9);
+      addTree(1.3, -1.0, 0x65a30d, 0.85);
+    } else if (biome === 'forest') {
+      addTree(-1.6, -1.6, 0x166534, 1.15);
+      addTree(1.5, -1.5, 0x15803d, 1.1);
+      addTree(1.6, 1.4, 0x22c55e, 0.9);
+    } else if (biome === 'dryland') {
+      addTree(-1.3, -1.3, 0x4d7c0f, 1.15, true);
+      const trough = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.24, 0.45),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 })
+      );
+      trough.position.set(0.9, 0.24, 1.1);
+      this.pastureGroup.add(trough);
+    } else {
+      addTree(-1.6, -1.6, 0x15803d, 1.0);
+      const hay = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.32, 0.55, 12),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.92 })
+      );
+      hay.rotation.z = Math.PI / 2;
+      hay.position.set(1.2, 0.44, 1.1);
+      hay.castShadow = true;
+      this.pastureGroup.add(hay);
+    }
+  }
+
+  _createFlyingBird(radius, height, speed, phase) {
+    const bird = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
+    const wingMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.34), bodyMat);
+    bird.add(body);
+    const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.16), wingMat);
+    leftWing.position.set(-0.24, 0.04, 0);
+    const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.16), wingMat);
+    rightWing.position.set(0.24, 0.04, 0);
+    bird.add(leftWing, rightWing);
+    bird.userData = { radius, height, speed, phase, leftWing, rightWing };
+    this.envGroup.add(bird);
+    this.flyingBirds.push(bird);
+  }
+
+  _rebuildEnvironment(station) {
+    const profile = getTerrainProfile(station);
+    const key = `${profile}_${station ? station.id : 'none'}`;
+    if (this._lastEnvKey === key) return;
+    this._lastEnvKey = key;
+
+    while (this.envGroup.children.length) {
+      this.envGroup.remove(this.envGroup.children[0]);
+    }
+    this.flyingBirds = [];
+
+    const groundColors = {
+      desert: 0xe2c792,
+      mountain: 0xd8f0d0,
+      coast_delta: 0xe6fae0,
+      forest: 0xcbeec6,
+      plains: 0xf4fff0,
+    };
+    if (this._biomeGroundColor) {
+      this._biomeGroundColor.setHex(groundColors[profile] || 0xf4fff0);
+    }
+    if (this.riverGroup) {
+      this.riverGroup.visible = profile !== 'desert';
+    }
+
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+    const addPine = (x, z, scale = 1) => {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.22 * scale, 1.4 * scale, 6), trunkMat);
+      t.position.set(x, 0.7 * scale, z);
+      t.castShadow = true;
+      const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.1 * scale, 1.9 * scale, 7), new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 }));
+      c1.position.set(x, 2.0 * scale, z);
+      c1.castShadow = true;
+      const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.8 * scale, 1.4 * scale, 7), new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 }));
+      c2.position.set(x, 2.9 * scale, z);
+      c2.castShadow = true;
+      this.envGroup.add(t, c1, c2);
+    };
+    const addLeafTree = (x, z, scale = 1, col = 0x15803d) => {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.24 * scale, 1.3 * scale, 6), trunkMat);
+      t.position.set(x, 0.65 * scale, z);
+      t.castShadow = true;
+      const c = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 * scale, 0), new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 }));
+      c.position.set(x, 2.0 * scale, z);
+      c.castShadow = true;
+      this.envGroup.add(t, c);
+    };
+    const addRock = (x, z, scale = 1, col = 0x78716c) => {
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75 * scale, 0), new THREE.MeshStandardMaterial({ color: col, roughness: 0.95 }));
+      r.scale.set(1.3, 0.75, 1.1);
+      r.position.set(x, 0.35 * scale, z);
+      r.castShadow = true;
+      this.envGroup.add(r);
+    };
+
+    if (profile === 'desert') {
+      const duneMat = new THREE.MeshStandardMaterial({ color: 0xdcb978, roughness: 0.95 });
+      [[-18, -14, 5.5, 1.8], [18, -16, 6.2, 2.1], [-20, 14, 5.0, 1.6], [19, 15, 5.8, 1.9], [0, -20, 7.5, 2.2]].forEach(([x, z, r, h]) => {
+        const dune = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14), duneMat);
+        dune.position.set(x, h / 2 - 0.1, z);
+        dune.receiveShadow = true;
+        this.envGroup.add(dune);
+      });
+      const cactusMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 });
+      [[-13, -7], [-15, 4], [16, -6], [17, 7], [-9, -14], [11, -14]].forEach(([x, z]) => {
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 1.8, 8), cactusMat);
+        stem.position.set(x, 0.9, z);
+        stem.castShadow = true;
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.8, 7), cactusMat);
+        arm.position.set(x + 0.32, 1.1, z);
+        arm.rotation.z = -0.6;
+        this.envGroup.add(stem, arm);
+      });
+      [[-11, 8, 1.2], [14, 11, 1.0], [-16, -10, 1.3]].forEach(([x, z, s]) => addRock(x, z, s, 0xa8a29e));
+    } else if (profile === 'mountain') {
+      const peakMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.92 });
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
+      const snowy = (station?.climate_group === 5) || ((station?.elevation_m || 0) >= 600);
+      [[-20, -20, 7.5, 12], [-8, -23, 9.0, 15], [6, -22, 8.2, 13.5], [20, -19, 7.2, 11.5], [-24, -6, 6.5, 9.5], [24, -5, 6.8, 10]].forEach(([x, z, r, h]) => {
+        const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), peakMat);
+        peak.position.set(x, h / 2 - 0.2, z);
+        peak.receiveShadow = true;
+        this.envGroup.add(peak);
+        if (snowy) {
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.36, h * 0.34, 7), snowMat);
+          cap.position.set(x, h - (h * 0.18), z);
+          this.envGroup.add(cap);
+        }
+      });
+      [[-15, -10, 1.1], [-12, -13, 1.3], [15, -11, 1.2], [17, -7, 1.0], [-17, 4, 1.15], [16, 7, 1.1]].forEach(([x, z, s]) => addPine(x, z, s));
+      [[-13, 5, 1.3], [14, -9, 1.1], [-7, -14, 1.4]].forEach(([x, z, s]) => addRock(x, z, s, 0x64748b));
+    } else if (profile === 'forest') {
+      [[-15, -10, 1.2], [-12, -13, 1.3], [-4, -15, 1.15], [5, -15, 1.25], [15, -11, 1.3], [17, -4, 1.2], [-17, 2, 1.15], [-16, 13, 1.1], [16, 13, 1.2]].forEach(([x, z, s], i) => {
+        addLeafTree(x, z, s, i % 2 === 0 ? 0x15803d : 0x166534);
+      });
+      for (let i = 0; i < 2; i++) {
+        this._createFlyingBird(14 + i * 2.5, 7.2 + i * 1.2, 0.28 + i * 0.05, i * 2.1);
+      }
+    } else if (profile === 'coast_delta') {
+      [[-15, -11, 1.1], [16, -10, 1.15], [-16, 4, 1.05], [16, 13, 1.0]].forEach(([x, z, s]) => addLeafTree(x, z, s, 0x16a34a));
+      for (let i = 0; i < 2; i++) {
+        this._createFlyingBird(13 + i * 2.2, 6.8 + i * 1.1, 0.25 + i * 0.04, i * 2.4);
+      }
+    } else {
+      [[-15, -11, 1.05], [16, -11, 1.1], [-16, 4, 0.95]].forEach(([x, z, s]) => addLeafTree(x, z, s, 0x22c55e));
+    }
+  }
+
+  _createMiniAnimal(kind) {
+    const g = new THREE.Group();
+    const isDuck = kind === 'duck' || kind === 'poultry';
+    if (isDuck) {
+      const body = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.8 })
+      );
+      body.scale.set(1.2, 0.9, 1);
+      body.position.y = 0.22;
+      body.castShadow = true;
+      g.add(body);
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 8, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.8 })
+      );
+      head.position.set(0.2, 0.38, 0);
+      g.add(head);
+    } else {
+      const col = kind === 'pig' ? 0xfda4af : kind === 'goat' || kind === 'sheep' ? 0xf1f5f9 : 0xf8fafc;
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.4, 0.38),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 })
+      );
+      body.position.y = 0.38;
+      body.castShadow = true;
+      g.add(body);
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.28, 0.26, 0.28),
+        new THREE.MeshStandardMaterial({ color: kind === 'dairy_cow' || kind === 'beef_cattle' ? 0x334155 : col, roughness: 0.85 })
+      );
+      head.position.set(0.38, 0.5, 0);
+      head.castShadow = true;
+      g.add(head);
+    }
+    g.userData.phase = Math.random() * 6.28;
+    return g;
+  }
+
+  _createRealCropCluster(tx, topY, tz, cropId, stage) {
+    const group = new THREE.Group();
+    group.position.set(tx, topY, tz);
+    const s = stage === 'ripe' ? 1.0 : stage === 'flowering' ? 0.78 : stage === 'vegetative' ? 0.54 : 0.28;
+
+    const offsets = [
+      [-0.85, -0.85], [0, -0.85], [0.85, -0.85],
+      [-0.85, 0], [0, 0], [0.85, 0],
+      [-0.85, 0.85], [0, 0.85], [0.85, 0.85],
+    ];
+
+    const greenMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.82 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: stage === 'ripe' ? 0xfacc15 : 0x84cc16, roughness: 0.78 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+
+    offsets.forEach(([ox, oz], idx) => {
+      const plant = new THREE.Group();
+      plant.position.set(ox, 0, oz);
+
+      if (cropId === 'maize') {
+        // Tall corn stalk + broad leaves + yellow cob + top tassel
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.35 * s, 6), greenMat);
+        stalk.position.y = 0.68 * s;
+        stalk.castShadow = true;
+        plant.add(stalk);
+        [-1, 1].forEach((side) => {
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.45 * s, 0.04, 0.14), leafMat);
+          leaf.position.set(side * 0.22 * s, 0.6 * s, 0);
+          leaf.rotation.z = side * -0.4;
+          plant.add(leaf);
+        });
+        if (s > 0.5) {
+          const cob = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.28 * s, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+          cob.position.set(0.11, 0.72 * s, 0.06);
+          cob.rotation.z = -0.35;
+          plant.add(cob);
+        }
+      } else if (cropId === 'rice' || cropId === 'wheat' || cropId === 'barley' || cropId === 'sorghum' || cropId === 'quinoa') {
+        // Slender grass stalks + drooping/spiky grain panicle head
+        const h = (cropId === 'sorghum' ? 1.15 : 0.85) * s;
+        [-0.08, 0, 0.08].forEach((dx, j) => {
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, h, 5), greenMat);
+          stem.position.set(dx, h / 2, (j - 1) * 0.06);
+          stem.rotation.z = (j - 1) * 0.12;
+          plant.add(stem);
+          const headCol = cropId === 'sorghum' ? 0xb45309 : (stage === 'ripe' ? 0xfacc15 : 0xa3e635);
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.24 * s, 5), new THREE.MeshStandardMaterial({ color: headCol }));
+          ear.position.set(dx * 1.3, h + 0.08 * s, (j - 1) * 0.06);
+          ear.rotation.z = cropId === 'rice' ? 0.35 : 0.08;
+          plant.add(ear);
+        });
+      } else if (cropId === 'grape') {
+        // Wooden vineyard trellis + vine foliage + purple grape clusters
+        if (idx % 3 === 0) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0 * s, 6), woodMat);
+          post.position.y = 0.5 * s;
+          plant.add(post);
+        }
+        const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28 * s, 0), leafMat);
+        canopy.scale.set(1.3, 0.8, 1.0);
+        canopy.position.y = 0.72 * s;
+        canopy.castShadow = true;
+        plant.add(canopy);
+        if (s > 0.5) {
+          const grape = new THREE.Mesh(new THREE.SphereGeometry(0.11 * s, 6, 6), new THREE.MeshStandardMaterial({ color: 0x7e22ce }));
+          grape.position.set(0.1, 0.5 * s, 0.14);
+          plant.add(grape);
+        }
+      } else if (cropId === 'cacao' || cropId === 'coffee' || cropId === 'olive' || cropId === 'tea') {
+        // Woody tree/shrub + distinct fruit pods/cherries/olives
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.55 * s, 6), woodMat);
+        trunk.position.y = 0.28 * s;
+        plant.add(trunk);
+        const crownCol = cropId === 'olive' ? 0x65a30d : cropId === 'tea' ? 0x22c55e : 0x15803d;
+        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 * s, 0), new THREE.MeshStandardMaterial({ color: crownCol, roughness: 0.85 }));
+        crown.position.y = 0.72 * s;
+        crown.castShadow = true;
+        plant.add(crown);
+        if (s > 0.5 && cropId !== 'tea') {
+          const fruitCol = cropId === 'cacao' ? 0xd97706 : cropId === 'coffee' ? 0xdc2626 : 0x365314;
+          const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.08 * s, 6, 6), new THREE.MeshStandardMaterial({ color: fruitCol }));
+          fruit.position.set(0.18 * s, 0.65 * s, 0.16 * s);
+          plant.add(fruit);
+        }
+      } else if (cropId === 'dragon_fruit') {
+        // Concrete post + drooping green cactus arms + magenta dragon fruit
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.85 * s, 6), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+        post.position.y = 0.42 * s;
+        plant.add(post);
+        const top = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24 * s, 0), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+        top.position.y = 0.85 * s;
+        plant.add(top);
+        if (s > 0.5) {
+          const df = new THREE.Mesh(new THREE.SphereGeometry(0.09 * s, 6, 6), new THREE.MeshStandardMaterial({ color: 0xec4899 }));
+          df.position.set(0.2, 0.78 * s, 0.1);
+          plant.add(df);
+        }
+      } else {
+        // Bushy crops: Soybean, Potato, Cassava, Cotton
+        const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.26 * s, 0), leafMat);
+        bush.scale.set(1.15, 0.85, 1.15);
+        bush.position.y = 0.24 * s;
+        bush.castShadow = true;
+        plant.add(bush);
+        if (cropId === 'cotton' && s > 0.6) {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.09 * s, 6, 6), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+          puff.position.set(0, 0.42 * s, 0);
+          plant.add(puff);
+        }
+        if ((cropId === 'potato' || cropId === 'cassava') && s > 0.7) {
+          const mound = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.12, 8), woodMat);
+          mound.position.y = 0.06;
+          plant.add(mound);
+        }
+      }
+
+      group.add(plant);
+    });
+
+    return group;
+  }
+
+  _buildFarmer() {
+    this.farmer = new THREE.Group();
+    this.farmer.position.copy(this.farmerPos);
+
+    const bootMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.85 });
+    this.farmerLeftLeg = new THREE.Group();
+    this.farmerRightLeg = new THREE.Group();
+    [this.farmerLeftLeg, this.farmerRightLeg].forEach((leg, i) => {
+      const pant = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.4, 0.16), legMat);
+      pant.position.y = -0.2;
+      pant.castShadow = true;
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.22), bootMat);
+      boot.position.set(0, -0.44, 0.03);
+      leg.add(pant, boot);
+      leg.position.set(i === 0 ? -0.11 : 0.11, 0.52, 0);
+      this.farmer.add(leg);
+    });
+
+    const torso = new THREE.Mesh(
+      new THREE.BoxGeometry(0.44, 0.52, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 })
+    );
+    torso.position.y = 0.8;
+    torso.castShadow = true;
+    this.farmer.add(torso);
+
+    const armMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
+    this.farmerLeftArm = new THREE.Group();
+    this.farmerRightArm = new THREE.Group();
+    [this.farmerLeftArm, this.farmerRightArm].forEach((arm, i) => {
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.42, 0.14), armMat);
+      sleeve.position.y = -0.18;
+      sleeve.castShadow = true;
+      arm.add(sleeve);
+      arm.position.set(i === 0 ? -0.3 : 0.3, 1.0, 0);
+      this.farmer.add(arm);
+    });
+
+    this.farmerBucket = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.11, 0.24, 10),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.3, roughness: 0.4 })
+    );
+    this.farmerBucket.position.set(0, -0.44, 0.08);
+    this.farmerBucket.visible = false;
+    this.farmerRightArm.add(this.farmerBucket);
+
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 14, 12),
+      new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.75 })
+    );
+    head.position.y = 1.24;
+    head.castShadow = true;
+    this.farmer.add(head);
+
+    const brim = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.44, 0.06, 16),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.85 })
+    );
+    brim.position.y = 1.4;
+    brim.castShadow = true;
+    const crown = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.25, 0.2, 14),
+      new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.85 })
+    );
+    crown.position.y = 1.5;
+    crown.castShadow = true;
+    this.farmer.add(brim, crown);
+
+    this.scene.add(this.farmer);
+  }
+
+  moveFarmerTo(x, z, onArrive = null) {
+    const clampedX = Math.max(-16, Math.min(16, x));
+    const clampedZ = Math.max(-12, Math.min(7.2, z));
+    this.farmerTarget = new THREE.Vector3(clampedX, 0, clampedZ);
+    this.farmerCallback = onArrive;
+    this.targetRing.position.set(clampedX, 0.08, clampedZ);
+    this.targetRingMat.opacity = 0.85;
+  }
+
+  _rebuildGrid() {
+    if (!this.farm) return;
+    while (this.gridGroup.children.length) {
+      this.gridGroup.remove(this.gridGroup.children[0]);
+    }
+    this.clickables = this.clickables.filter((m) => !m.userData || m.userData.kind !== 'tile');
+    this.tileMeshes = [];
+
+    const grid = this.farm.grid;
+    const cols = 3;
+    const step = 3.55;
+    const tileSize = 3.2;
+    const startX = -step;
+    const startZ = -step;
+
+    // Unified raised earth bed under all 3x3 plots (matches clean soil-frame style)
+    const earthBed = new THREE.Mesh(
+      new THREE.BoxGeometry(11.3, 0.16, 11.3),
+      new THREE.MeshStandardMaterial({ color: 0x9a6b3b, roughness: 0.94 })
+    );
+    earthBed.position.set(0, 0.08, 0);
+    earthBed.receiveShadow = true;
+    earthBed.castShadow = true;
+    this.gridGroup.add(earthBed);
+
+    grid.forEach((tile, idx) => {
+      const r = Math.floor(idx / cols);
+      const c = idx % cols;
+      const tx = startX + c * step;
+      const tz = startZ + r * step;
+
+      const hOffset = Math.min(0.24, (tile.slopeDeg || 0) * 0.025);
+      const tileHeight = 0.24 + hOffset;
+
+      let baseCol = 0xdbeafe;
+      if (this.viewOverlay === 'smap') {
+        baseCol = tile.moisture < 35 ? 0xfbbf24 : tile.moisture > 78 ? 0x38bdf8 : 0x86efac;
+      } else if (this.viewOverlay === 'gpm') {
+        baseCol = this.farm.lastObs.rainMm > 15 ? 0x60a5fa : 0xbae6fd;
+      } else if (this.viewOverlay === 'thermal') {
+        baseCol = this.farm.lastObs.thi >= 80 ? 0xf87171 : 0x86efac;
+      } else {
+        baseCol = tile.cropId ? 0xd9eef9 : 0xe5f1f8;
+      }
+
+      const mat = new THREE.MeshStandardMaterial({ color: baseCol, roughness: 0.9 });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(tileSize, tileHeight, tileSize), mat);
+      box.position.set(tx, tileHeight / 2, tz);
+      box.castShadow = true;
+      box.receiveShadow = true;
+      box.userData = { kind: 'tile', idx, tx, tz, topY: tileHeight };
+      this.gridGroup.add(box);
+      this.clickables.push(box);
+      this.tileMeshes.push(box);
+
+      if (idx === this.selectedIdx) {
+        const selRing = new THREE.Mesh(
+          new THREE.RingGeometry(1.58, 1.75, 4),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+        );
+        selRing.rotation.x = -Math.PI / 2;
+        selRing.rotation.z = Math.PI / 4;
+        selRing.position.set(tx, tileHeight + 0.025, tz);
+        this.gridGroup.add(selRing);
+      }
+
+      if (tile.cropId) {
+        this.gridGroup.add(this._createRealCropCluster(tx, tileHeight, tz, tile.cropId, tile.stage));
+      }
+
+      if (tile.flowerId) {
+        const flCol = tile.flowerId === 'marigold' ? 0xf97316 : tile.flowerId === 'sunflower' ? 0xfacc15 : 0xf472b6;
+        [-1.1, -0.4, 0.4, 1.1].forEach((fx) => {
+          const fl = new THREE.Mesh(
+            new THREE.SphereGeometry(0.14, 7, 7),
+            new THREE.MeshStandardMaterial({ color: flCol, roughness: 0.7 })
+          );
+          fl.position.set(tx + fx, tileHeight + 0.18, tz + 1.32);
+          this.gridGroup.add(fl);
+        });
+      }
+
+      if (tile.hasDrip) {
+        const pipe = new THREE.Mesh(
+          new THREE.BoxGeometry(2.9, 0.06, 0.1),
+          new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+        );
+        pipe.position.set(tx, tileHeight + 0.04, tz);
+        this.gridGroup.add(pipe);
+      }
+      if (tile.hasLevee) {
+        const levee = new THREE.Mesh(
+          new THREE.BoxGeometry(tileSize, 0.16, 0.18),
+          new THREE.MeshStandardMaterial({ color: 0x15803d })
+        );
+        levee.position.set(tx, tileHeight + 0.08, tz + tileSize / 2 - 0.1);
+        this.gridGroup.add(levee);
+      }
+    });
+
+    // Rebuild Built Livestock Barns & Animals (toggle inside barn vs outside pasture)
+    while (this.barnAnimalsGroup.children.length) {
+      this.barnAnimalsGroup.remove(this.barnAnimalsGroup.children[0]);
+    }
+    this.animalEntries = [];
+
+    const builtBarns = this.farm.barns || [];
+    const mainAnimals = builtBarns.length ? builtBarns.slice(0, 3).map((b) => b.livestockId) : ['dairy_cow', 'duck'];
+    mainAnimals.forEach((lid, i) => {
+      const a = this._createMiniAnimal(lid);
+      const homePos = new THREE.Vector3(9.2 + i * 0.9, 0, -1.6 + (i % 2) * 0.6);
+      const pasturePos = new THREE.Vector3(9.0 + i * 1.1, 0.2, 2.2 + (i % 2) * 1.4);
+      a.position.copy(this.animalsOutside ? pasturePos : homePos);
+      this.barnAnimalsGroup.add(a);
+      this.animalEntries.push({ mesh: a, homePos, pasturePos });
+    });
+
+    const extraSlots = [
+      [13.8, -3.5],
+      [13.8, 0.1],
+      [7.4, -6.8],
+      [11.2, -6.8],
+      [13.8, 3.8],
+    ];
+    builtBarns.slice(1, 6).forEach((b, idx) => {
+      const [bx, bz] = extraSlots[idx];
+      const coop = new THREE.Group();
+      coop.position.set(bx, 0, bz);
+      const wallCol = b.livestockId === 'duck' ? 0xf59e0b : 0x991b1b;
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 1.35, 1.8),
+        new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.85 })
+      );
+      body.position.y = 0.68;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      body.userData = { kind: 'barn' };
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(1.7, 0.95, 4),
+        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78 })
+      );
+      roof.position.y = 1.82;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      roof.userData = { kind: 'barn' };
+      coop.add(body, roof);
+      this.clickables.push(body, roof);
+      this.gridGroup.add(coop);
+
+      const animal = this._createMiniAnimal(b.livestockId);
+      const homePos = new THREE.Vector3(bx, 0, bz + 1.35);
+      const pasturePos = new THREE.Vector3(9.4 + (idx % 2) * 1.6, 0.2, 3.6 + (idx % 3) * 0.9);
+      animal.position.copy(this.animalsOutside ? pasturePos : homePos);
+      this.barnAnimalsGroup.add(animal);
+      this.animalEntries.push({ mesh: animal, homePos, pasturePos });
+    });
+  }
+
+  resize() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+    const rect = parent.getBoundingClientRect();
+    const w = Math.max(320, rect.width);
+    const h = Math.max(360, rect.height);
+    this.width = w;
+    this.height = h;
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false);
+  }
+
+  setState({ farm, profiles, selectedTileIdx, lang, viewOverlay, resLevel, gameHour }) {
+    this.farm = farm;
+    this.profiles = profiles;
+    this.selectedIdx = selectedTileIdx;
+    this.lang = lang || 'en';
+    if (viewOverlay) this.viewOverlay = viewOverlay;
+    if (resLevel) this.resLevel = resLevel;
+    if (typeof gameHour === 'number') this.gameHour = gameHour;
+
+    if (farm) {
+      this._rebuildEnvironment(farm.station);
+      this._rebuildPastureBiome(farm.station);
+      const stateKey = [
+        farm.dateStr,
+        selectedTileIdx,
+        this.viewOverlay,
+        farm.waterTankPct,
+        (farm.barns || []).map((b) => `${b.livestockId}:${b.hasCooler ? 1 : 0}`).join(','),
+        farm.grid.map((t) => `${t.cropId || ''}${t.stage}${t.flowerId || ''}${t.hasDrip ? 1 : 0}${t.hasLevee ? 1 : 0}`).join('|'),
+      ].join('::');
+      if (stateKey !== this._lastStateKey) {
+        this._lastStateKey = stateKey;
+        this._rebuildGrid();
+      }
+    }
+  }
+
+  spawnPopupOnTile(tileIdx, text, color = '#15803d') {
+    const r = Math.floor(tileIdx / 3);
+    const c = tileIdx % 3;
+    const tx = -3.55 + c * 3.55;
+    const tz = -3.55 + r * 3.55;
+    this.spawnPopupAtWorld(tx, 1.5, tz, text, color);
+  }
+
+  spawnPopupAtWorld(x, y, z, text, color = '#15803d') {
+    if (!this._popupLayer) return;
+    const el = document.createElement('div');
+    el.className = 'farm3d-popup';
+    el.textContent = text;
+    el.style.color = color;
+    this._popupLayer.appendChild(el);
+    this.popups.push({ pos: new THREE.Vector3(x, y, z), el, life: 0, maxLife: 75 });
+  }
+
+  setAnimalsOutside(flag) {
+    this.animalsOutside = Boolean(flag);
+    this.spawnPopupAtWorld(
+      10.2,
+      2.6,
+      -2.0,
+      this.animalsOutside
+        ? (this.lang === 'vi' ? '🐾 Ra bãi cỏ ăn!' : '🐾 Out to pasture!')
+        : (this.lang === 'vi' ? '🏠 Về chuồng nghỉ!' : '🏠 Back inside barn!'),
+      '#0284c7'
+    );
+  }
+
+  _getRayHits(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    return this.raycaster.intersectObjects(this.clickables, false);
+  }
+
+  _bindEvents() {
+    let pointerDown = false;
+    let isDragging = false;
+    let downX = 0;
+    let downY = 0;
+    let lastX = 0;
+    let lastY = 0;
+
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.button !== 2 && e.button !== 1) return;
+      pointerDown = true;
+      isDragging = e.button === 2 || e.button === 1;
+      downX = lastX = e.clientX;
+      downY = lastY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!pointerDown) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (!isDragging && Math.hypot(e.clientX - downX, e.clientY - downY) >= 6) {
+        isDragging = true;
+      }
+      if (isDragging) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        this.camYaw -= dx * 0.007;
+        this.camPitch = Math.max(0.28, Math.min(1.28, this.camPitch + dy * 0.006));
+        this._updateCamera();
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!pointerDown) return;
+      const wasDrag = isDragging;
+      pointerDown = false;
+      isDragging = false;
+      if (wasDrag || e.button !== 0) return;
+
+      const hits = this._getRayHits(e.clientX, e.clientY);
+      if (!hits.length) return;
+      const hit = hits[0];
+      const data = hit.object.userData || {};
+
+      if (data.kind === 'tile') {
+        this.moveFarmerTo(data.tx, data.tz);
+        if (this.onSelectTile) this.onSelectTile(data.idx);
+      } else if (data.kind === 'river') {
+        this.moveFarmerTo(-3.4, 7.15, () => {
+          this.farmerCarryWater = 3.5;
+          if (this.onClickRiver) this.onClickRiver();
+        });
+      } else if (data.kind === 'tank') {
+        this.moveFarmerTo(-8.0, 2.2, () => {
+          if (this.onClickTank) this.onClickTank();
+        });
+      } else if (data.kind === 'barn') {
+        this.moveFarmerTo(8.2, -1.6, () => {
+          if (this.onClickBarn) {
+            this.onClickBarn(this.animalsOutside);
+          } else {
+            this.setAnimalsOutside(!this.animalsOutside);
+          }
+        });
+      } else if (data.kind === 'pasture') {
+        this.moveFarmerTo(hit.point.x, hit.point.z, () => {
+          if (this.onClickPasture) this.onClickPasture(data.biome);
+        });
+      } else {
+        this.moveFarmerTo(hit.point.x, hit.point.z);
+      }
+    });
+
+    this.canvas.addEventListener('mousemove', (e) => {
+      if (pointerDown) return;
+      const rect = this.canvas.getBoundingClientRect();
+      const hits = this._getRayHits(e.clientX, e.clientY);
+      const hit = hits[0];
+      const data = hit?.object?.userData || {};
+      const nextIdx = data.kind === 'tile' ? data.idx : -1;
+      this.hoverIdx = nextIdx;
+      const interactive = ['tile', 'river', 'pasture', 'tank', 'barn'].includes(data.kind);
+      this.canvas.style.cursor = interactive ? 'pointer' : 'grab';
+      if (this.onHoverTile) {
+        this.onHoverTile(nextIdx, e.clientX - rect.left, e.clientY - rect.top);
+      }
+    });
+
+    this.canvas.addEventListener('mouseleave', () => {
+      this.hoverIdx = -1;
+      if (this.onHoverTile) this.onHoverTile(-1, 0, 0);
+    });
+
+    this.canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        this.camDist = Math.max(12, Math.min(36, this.camDist + e.deltaY * 0.015));
+        this._updateCamera();
+      },
+      { passive: false }
+    );
+
+    window.addEventListener('resize', () => this.resize());
+    if (typeof ResizeObserver !== 'undefined' && this.canvas.parentElement) {
+      this._ro = new ResizeObserver(() => this.resize());
+      this._ro.observe(this.canvas.parentElement);
+    }
+  }
+
+  _updateThemeLighting() {
+    const isNight = document.documentElement.getAttribute('data-theme') === 'night';
+    const targetSun = isNight ? 0 : 1;
+    this._sunFactor = (this._sunFactor ?? 1) + (targetSun - (this._sunFactor ?? 1)) * 0.08;
+    const sunFactor = this._sunFactor;
+
+    const rainMm = this.farm?.lastObs?.rainMm ?? 0;
+    const t2m = this.farm?.lastObs?.t2m ?? 25;
+    const stormFactor = rainMm >= 25 ? Math.min(0.65, (rainMm - 20) / 50) : 0;
+    const frostFactor = t2m <= 2 ? Math.min(0.7, (3 - t2m) / 6) : 0;
+
+    this.hemiLight.color.lerpColors(this._colNightHemi, this._colDayHemi, sunFactor);
+    this.hemiLight.groundColor.lerpColors(this._colNightHemiG, this._colDayHemiG, sunFactor);
+    this.hemiLight.intensity = (0.56 + sunFactor * 0.42) * (1 - stormFactor * 0.25);
+
+    this.dirLight.color.lerpColors(this._colNightLight, this._colDayLight, sunFactor);
+    this.dirLight.intensity = (0.62 + sunFactor * 0.72) * (1 - stormFactor * 0.35);
+    this.dirLight.position.set(isNight ? 12 : -10, isNight ? 18 : 22, 14);
+
+    const dayCol = this._biomeGroundColor || this._colDayGround;
+    this.groundMat.color.lerpColors(this._colNightGround, dayCol, sunFactor);
+    if (frostFactor > 0) this.groundMat.color.lerp(this._colFrostGround, frostFactor * 0.55);
+
+    this.scene.fog.color.lerpColors(this._colNightFog, this._colDayFog, sunFactor);
+    if (stormFactor > 0) this.scene.fog.color.lerp(this._colStormFog, stormFactor);
+
+    this.windowMat.emissiveIntensity = 0.1 + (1 - sunFactor) * 1.15;
+  }
+
+  _stepFarmer(dt) {
+    if (this.farmerCarryWater > 0) {
+      this.farmerCarryWater = Math.max(0, this.farmerCarryWater - dt);
+      this.farmerBucket.visible = true;
+    } else {
+      this.farmerBucket.visible = false;
+    }
+
+    if (this.targetRingMat.opacity > 0) {
+      this.targetRingMat.opacity = Math.max(0, this.targetRingMat.opacity - dt * 0.9);
+    }
+
+    if (!this.farmerTarget) {
+      this.farmerLeftLeg.rotation.x *= 0.82;
+      this.farmerRightLeg.rotation.x *= 0.82;
+      this.farmerLeftArm.rotation.x *= 0.82;
+      this.farmerRightArm.rotation.x *= 0.82;
+      this.farmer.position.y = 0;
+      return;
+    }
+
+    const dx = this.farmerTarget.x - this.farmerPos.x;
+    const dz = this.farmerTarget.z - this.farmerPos.z;
+    const dist = Math.hypot(dx, dz);
+    const speed = 7.4;
+
+    if (dist < 0.15) {
+      this.farmerPos.copy(this.farmerTarget);
+      this.farmer.position.set(this.farmerPos.x, 0, this.farmerPos.z);
+      const cb = this.farmerCallback;
+      this.farmerTarget = null;
+      this.farmerCallback = null;
+      if (cb) cb();
+      return;
+    }
+
+    const stepDist = Math.min(dist, speed * dt);
+    this.farmerPos.x += (dx / dist) * stepDist;
+    this.farmerPos.z += (dz / dist) * stepDist;
+    this.farmer.position.set(this.farmerPos.x, Math.abs(Math.sin(this.time * 14)) * 0.08, this.farmerPos.z);
+    this.farmer.rotation.y = Math.atan2(dx, dz);
+
+    const swing = Math.sin(this.time * 14) * 0.65;
+    this.farmerLeftLeg.rotation.x = swing;
+    this.farmerRightLeg.rotation.x = -swing;
+    this.farmerLeftArm.rotation.x = -swing * 0.8;
+    this.farmerRightArm.rotation.x = swing * 0.8;
+  }
+
+  _updatePopups(dt) {
+    if (!this._popupLayer || !this.width) return;
+    const v = new THREE.Vector3();
+    for (let i = this.popups.length - 1; i >= 0; i--) {
+      const p = this.popups[i];
+      p.life += dt * 60;
+      p.pos.y += dt * 0.9;
+      v.copy(p.pos).project(this.camera);
+      const sx = (v.x * 0.5 + 0.5) * this.width;
+      const sy = (-v.y * 0.5 + 0.5) * this.height;
+      p.el.style.transform = `translate(-50%, -50%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+      p.el.style.opacity = String(Math.max(0, 1 - p.life / p.maxLife));
+      if (p.life >= p.maxLife) {
+        p.el.remove();
+        this.popups.splice(i, 1);
+      }
+    }
+  }
+
+  _loop() {
+    if (this._isDisposed) return;
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - this._lastTs) / 1000);
+    this._lastTs = now;
+    this.time += dt;
+
+    this._updateThemeLighting();
+    this._stepFarmer(dt);
+
+    this.riverWater.position.y = 0.03 + Math.sin(this.time * 2.4) * 0.02;
+    const tankPct = this.farm ? this.farm.waterTankPct : 75;
+    const frac = Math.max(0.03, Math.min(1, tankPct / 100));
+    this.tankWaterMesh.scale.y = frac;
+    this.tankWaterMesh.position.y = 1.66 + (2.25 * frac) / 2;
+
+    this.riverAlertMat.opacity = tankPct < 15 ? 0.45 + 0.45 * Math.sin(this.time * 5) : 0;
+
+    const rainMm = this.farm?.lastObs?.rainMm ?? 0;
+    const t2m = this.farm?.lastObs?.t2m ?? 25;
+
+    if (rainMm > 2 && t2m > 2) {
+      this.rainParticles.visible = true;
+      const spd = rainMm >= 30 ? 21 : 14;
+      const posAttr = this.rainParticles.geometry.getAttribute('position');
+      for (let i = 0; i < posAttr.count; i++) {
+        let y = posAttr.getY(i) - dt * spd;
+        let x = posAttr.getX(i) + dt * (rainMm >= 30 ? 2.5 : 0.8);
+        if (y < 0) y = 14;
+        if (x > 16) x = -16;
+        posAttr.setY(i, y);
+        posAttr.setX(i, x);
+      }
+      posAttr.needsUpdate = true;
+    } else {
+      this.rainParticles.visible = false;
+    }
+
+    if (t2m <= 2) {
+      this.snowParticles.visible = true;
+      const posAttr = this.snowParticles.geometry.getAttribute('position');
+      for (let i = 0; i < posAttr.count; i++) {
+        let y = posAttr.getY(i) - dt * 2.4;
+        let x = posAttr.getX(i) + Math.sin(this.time * 1.6 + i) * dt * 0.7;
+        if (y < 0) y = 14;
+        posAttr.setY(i, y);
+        posAttr.setX(i, x);
+      }
+      posAttr.needsUpdate = true;
+    } else {
+      this.snowParticles.visible = false;
+    }
+
+    // Smoothly animate barn animals between inside-barn and pasture
+    this.animalEntries.forEach(({ mesh, homePos, pasturePos }) => {
+      const target = this.animalsOutside ? pasturePos : homePos;
+      mesh.position.x += (target.x - mesh.position.x) * Math.min(1, dt * 3.5);
+      mesh.position.z += (target.z - mesh.position.z) * Math.min(1, dt * 3.5);
+      const ph = mesh.userData.phase || 0;
+      mesh.position.y = target.y + Math.max(0, Math.sin(this.time * 3 + ph) * 0.04);
+    });
+
+    // Occasional 1-2 birds gliding peacefully across the sky (visible ~9s every ~45s)
+    if (this.flyingBirds && this.flyingBirds.length) {
+      const cycle = this.time % 45;
+      const isFlyWindow = cycle < 9;
+      this.flyingBirds.forEach((b, idx) => {
+        b.visible = isFlyWindow;
+        if (!isFlyWindow) return;
+        const d = b.userData;
+        const t = cycle / 9;
+        const nx = -22 + t * 44 + idx * 1.8;
+        const nz = -8 + idx * 2.2 + Math.sin(t * Math.PI) * 3;
+        b.position.set(nx, d.height + Math.sin(this.time * 2 + d.phase) * 0.25, nz);
+        b.rotation.y = Math.PI / 2;
+        const flap = Math.sin(this.time * 8 + d.phase) * 0.5;
+        d.leftWing.rotation.z = flap;
+        d.rightWing.rotation.z = -flap;
+      });
+    }
+
+    // Gently drift horizon mist sprites
+    if (this.mistSprites) {
+      this.mistSprites.forEach((sp) => {
+        const a = sp.userData.baseAng + this.time * sp.userData.spd;
+        sp.position.x = Math.cos(a) * sp.userData.rad;
+        sp.position.z = Math.sin(a) * sp.userData.rad;
+      });
+    }
+
+    this.renderer.render(this.scene, this.camera);
+    this._updatePopups(dt);
+
+    requestAnimationFrame(() => this._loop());
+  }
+}

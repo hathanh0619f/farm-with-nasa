@@ -25,6 +25,6 @@
 
 ## 2. Model Limitations (Explicitly Disclosed)
 
-- **Not real-time field advice:** `TerraPulse` is an educational simulation compressed into 12 weekly turns.
+- **Not real-time field advice:** `Farm with NASA` is an educational simulation compressed into 12 weekly turns.
 - **Observations vs. Forecasts:** NASA POWER data are historical observations (~2–3 day latency); in-game next-week forecasts are modeled approximations with noise.
 - **Scale mismatch:** `NASA POWER` uses a ~50 km grid; `SMAP` senses ~5 cm topsoil; `T2M` is 2 m air temperature.

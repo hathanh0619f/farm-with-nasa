@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "TerraPulse Crop & Livestock Profiles",
+  "title": "Farm with NASA Crop & Livestock Profiles",
   "type": "object",
   "required": ["metadata", "crops", "livestock"],
   "properties": {

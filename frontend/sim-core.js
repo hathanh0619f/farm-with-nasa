@@ -61,20 +61,22 @@ export function tileUnlockCost(tileNum) {
 export function createInitialGrid(station) {
   const baseElev = station.elevation_m || 10;
   const baseSlope = station.slope_deg || 1.2;
-  const grid = new Array(25);
-  SPIRAL_POSITIONS.forEach(([r, c], idx) => {
-    const tileNum = idx + 1;
-    // Deterministic local micro-topography seeded around station NASADEM baseline
+  const areas = [6, 6, 6, 6, 9, 6, 6, 6, 6]; // 9 spacious 3x3 plots = 57 ha total
+  return Array.from({ length: 9 }, (_, i) => {
+    const r = Math.floor(i / 3);
+    const c = i % 3;
+    const tileNum = i + 1;
+    const isCenter = i === 4;
     const elevOffset = Number((((((r * 7 + c * 13) % 9) - 4) * 0.45)).toFixed(1));
     const slope = Number(Math.max(0.2, baseSlope + (((r + c * 3) % 5) - 1) * 0.45).toFixed(1));
-    grid[r * 5 + c] = {
+    return {
       row: r,
       col: c,
       tileNum,
-      areaHa: tileAreaHa(tileNum),
-      unlockCost: tileUnlockCost(tileNum),
-      unlocked: tileNum === 1,
-      scanned: tileNum === 1,
+      areaHa: areas[i],
+      unlockCost: 0,
+      unlocked: true,
+      scanned: true,
       elevationM: Number((baseElev + elevOffset).toFixed(1)),
       slopeDeg: slope,
       cropId: null,
@@ -83,10 +85,10 @@ export function createInitialGrid(station) {
       livestockId: null,
       gdd: 0,
       gdd2: 0,
-      stage: 'empty', // empty | fallow | sprouting | vegetative | flowering | ripe
+      stage: 'empty',
       stage2: 'empty',
       moisture: 58,
-      som: 82, // Soil Organic Matter (0..100)
+      som: 82,
       yieldHealth: 1.0,
       yieldHealth2: 1.0,
       livestockHealth: 1.0,
@@ -94,13 +96,12 @@ export function createInitialGrid(station) {
       hasLevee: false,
       hasMulch: false,
       hasBarnCooler: false,
-      ureaDaysSince: [], // array of { amount, daysAgo }
-      groundTruthDaysLeft: tileNum === 1 ? 4 : 0,
+      ureaDaysSince: [],
+      groundTruthDaysLeft: isCenter ? 4 : 0,
       pestWarning: false,
       fallowDays: 0,
     };
   });
-  return grid;
 }
 
 export function isAdjacentToUnlocked(grid, targetIdx) {
@@ -290,6 +291,37 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
 
     return t;
   });
+
+  next.grid = next.grid;
+  // Built Livestock Barns continuous daily operation (separate from crop plots)
+  let manureSomGain = 0;
+  next.barns = (farmState.barns || []).map((barn) => {
+    const lv = liveMap[barn.livestockId];
+    if (!lv) return barn;
+    let outputFactor = 1.0;
+    let health = barn.health ?? 1.0;
+    if (thi >= 80) {
+      if (barn.hasCooler && next.waterTankPct >= 4) {
+        next.waterTankPct = Math.max(0, Number((next.waterTankPct - 2.5).toFixed(1)));
+        outputFactor = 0.92;
+      } else {
+        outputFactor = 0.7;
+        health = Math.max(0.4, health - 0.015);
+        next.alerts.push({ type: 'thi', text: `Barn (${lv.icon}): Severe THI=${thi} heat stress!` });
+      }
+    } else if (thi >= 72) {
+      outputFactor = barn.hasCooler ? 0.98 : 0.9;
+    }
+    totalDailyIncome += Math.round(lv.daily_income_coins * outputFactor);
+    manureSomGain += 0.08 * lv.organic_manure_bonus;
+    return { ...barn, health };
+  });
+
+  if (manureSomGain > 0) {
+    next.grid = next.grid.map((t) =>
+      t.unlocked ? { ...t, som: Math.min(100, Number((t.som + manureSomGain / 5).toFixed(2))) } : t
+    );
+  }
 
   next.coins += totalDailyIncome;
   next.totalUnlockedHa = next.grid.filter((t) => t.unlocked).reduce((s, t) => s + t.areaHa, 0);

@@ -22,7 +22,7 @@ from farmnav.climate import classify_climate_group, tile_area_ha, tile_unlock_co
 from farmnav.engine import SeasonConfig, WeekDecision  # noqa: E402
 
 
-class TerraPulseEngineTests(unittest.TestCase):
+class FarmWithNasaEngineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.profiles = json.loads((ROOT / "frontend" / "data" / "profiles.json").read_text(encoding="utf-8"))

@@ -1,4 +1,4 @@
-"""TerraPulse Farm Navigators deterministic agronomic simulation package."""
+"""Farm with NASA Farm Navigators deterministic agronomic simulation package."""
 
 from .climate import climate_twin, compute_uncertainty_band, resolution_meters_for_level
 from .engine import compute_thi, evaluate_suitability, simulate_season

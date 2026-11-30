@@ -4,8 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Play Game — Farm with NASA</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('farm_with_nasa_theme');
+        if (t === 'day' || t === 'night') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261130h" />
+  <link rel="stylesheet" href="./styles.css?v=20261130q" />
 </head>
 <body class="home-body game-body">
   <!-- Animated Sky Backdrop shared with Homepage -->
@@ -24,11 +37,12 @@
   <!-- Top Toolbar -->
   <header class="topbar topbar-glass">
     <div class="brand">
-      <span class="badge">FARM WITH NASA</span>
-      <a href="./index.html" id="btn-home-link" class="btn-outline nav-link">← Home</a>
+      <a href="./index.html" class="badge nav-link" title="Opening Page">FARM WITH NASA</a>
+      <a href="./home.html" id="btn-home-link" class="btn-outline nav-link" title="Trang chủ / Home" aria-label="Home">🏠</a>
     </div>
     <nav class="topbar-actions">
-      <button id="btn-dict" class="btn-outline" type="button">📖 Science Dictionary</button>
+      <button id="user-pill" class="btn-outline hidden" type="button" title="Tài khoản / Đăng xuất">👤 <span id="user-name-label"></span></button>
+      <button id="btn-dict" class="btn-outline" type="button">📖 Từ điển</button>
       <button id="btn-limits" class="btn-outline" type="button">🛰️ Data &amp; Model Limits</button>
       <div class="lang-picker" id="lang-picker">
         <button id="home-lang-btn" class="btn-outline" type="button" aria-haspopup="listbox" aria-expanded="false">
@@ -88,13 +102,17 @@
       <div class="cozy-hud-strip" id="farm-hud"></div>
 
       <div class="cozy-stage" id="canvas-stage">
-        <canvas id="farm-canvas" aria-label="Interactive 5x5 Isometric Cozy Farm"></canvas>
+        <canvas id="farm-canvas" aria-label="Interactive 3D Cozy Farm"></canvas>
 
-        <!-- Left Corner Iconic Toolbar -->
+        <!-- Left Corner Iconic Toolbar + 3-Bar Collapse Toggle -->
+        <button id="btn-toggle-rail" class="rail-toggle-btn" type="button" title="Thu gọn / Mở bộ công cụ" aria-label="Toggle tools">
+          <span class="hamburger-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
         <nav class="left-icon-rail" id="left-icon-rail" aria-label="Farm Menu">
           <button type="button" class="rail-btn" data-tab="sat"><span class="rail-ico">🛰️</span><span id="rail-lbl-sat">Vệ tinh</span></button>
           <button type="button" class="rail-btn" data-tab="crops"><span class="rail-ico">🌱</span><span id="rail-lbl-crops">Giống &amp; Cây</span></button>
           <button type="button" class="rail-btn" data-tab="livestock"><span class="rail-ico">🐾</span><span id="rail-lbl-live">Vật nuôi</span></button>
+          <button type="button" class="rail-btn" data-tab="defense"><span class="rail-ico">🛡️</span><span id="rail-lbl-def">Phòng thủ</span></button>
           <button type="button" class="rail-btn" data-tab="story"><span class="rail-ico">📖</span><span id="rail-lbl-story">Cốt truyện</span></button>
           <button type="button" class="rail-btn" data-tab="terrain"><span class="rail-ico">📍</span><span id="rail-lbl-site">Vị trí</span></button>
           <button id="btn-open-tablet" class="rail-btn rail-map-btn" type="button">
@@ -115,6 +133,41 @@
         <!-- Top-Right Compact Notification Toast -->
         <button id="farm-alerts" type="button" class="cozy-toast"></button>
 
+        <!-- 3D-Styled Waving Mini AI Farmer & Hello Bubble (Bottom-Right) -->
+        <button id="ai-farmer-widget" type="button" class="ai-farmer-widget" title="Trợ lý Nông dân AI & Từ điển">
+          <span id="ai-hello-bubble" class="ai-hello-bubble">Hello! 👋</span>
+          <svg class="ai-farmer-svg" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
+            <defs>
+              <radialGradient id="hatGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#ca8a04" />
+              </radialGradient>
+              <radialGradient id="faceGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="100%" stop-color="#eab308" />
+              </radialGradient>
+              <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22c55e" />
+                <stop offset="100%" stop-color="#15803d" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="32" cy="59" rx="16" ry="3.5" fill="rgba(15,23,42,0.22)" />
+            <rect x="20" y="37" width="24" height="20" rx="8" fill="url(#shirtGrad)" />
+            <rect x="24" y="42" width="16" height="14" rx="4" fill="#1d4ed8" />
+            <g class="farmer-wave-arm">
+              <rect x="44" y="25" width="7" height="17" rx="3.5" fill="#22c55e" />
+              <circle cx="47.5" cy="24" r="4" fill="#fde68a" />
+            </g>
+            <rect x="13" y="38" width="7" height="15" rx="3.5" fill="#22c55e" />
+            <circle cx="32" cy="27" r="10.5" fill="url(#faceGrad)" />
+            <circle cx="28.5" cy="26.5" r="1.4" fill="#1e293b" />
+            <circle cx="35.5" cy="26.5" r="1.4" fill="#1e293b" />
+            <path d="M28.5 31 Q32 34 35.5 31" stroke="#92400e" stroke-width="1.6" fill="none" stroke-linecap="round" />
+            <ellipse cx="32" cy="18.5" rx="18" ry="4.5" fill="url(#hatGrad)" />
+            <path d="M21 18 C21 9 43 9 43 18 Z" fill="#eab308" />
+          </svg>
+        </button>
+
         <!-- Unified Compact Bottom Control Strip -->
         <div class="cozy-bottom-bar">
           <div id="bottom-plot-summary" class="cozy-bottom-plot"></div>
@@ -130,30 +183,42 @@
       </div>
     </section>
 
-    <!-- SCREEN D: MILESTONE REPORT & INDEPENDENT 2006-2015 STRESS TEST -->
-    <section id="screen-report" class="panel-grid hidden">
-      <div class="card col-6">
-        <div class="card-head">
-          <h2 id="report-title">Farm Sustainability &amp; Milestone Report</h2>
-          <button id="btn-back-farm" class="btn-outline" type="button">← Back to Farm</button>
+    <!-- SCREEN D: SEASON REPORT & INDEPENDENT 2006-2015 STRESS TEST -->
+    <section id="screen-report" class="report-shell hidden">
+      <div class="report-header">
+        <div class="report-header-left">
+          <button id="btn-back-farm" class="btn-outline report-back-btn" type="button" aria-label="Back to Farm">‹</button>
+          <div>
+            <h2 id="report-title">Kết thúc mùa vụ</h2>
+            <p id="report-subtitle" class="muted"></p>
+          </div>
         </div>
-        <div id="report-summary" class="summary-box"></div>
-        <div id="report-badges" class="info-banner"></div>
+        <div class="report-header-actions">
+          <button id="btn-share-report" class="btn-outline" type="button">🔗 Chia sẻ kết quả</button>
+          <button id="btn-next-season" class="btn-primary-sm" type="button">Mùa vụ tiếp theo</button>
+        </div>
       </div>
 
-      <div class="card col-6 flex-col-between">
-        <div>
-          <div class="card-head">
-            <h2 id="stress-title">⏳ 10-Year Independent Climate Stress-Test (2006–2015)</h2>
-            <button id="btn-run-stress" class="btn-primary-sm" type="button">Run 2006–2015 Test</button>
+      <div class="report-main-grid">
+        <div class="card report-sust-card" id="report-sust-card"></div>
+        <div class="report-right-col">
+          <div class="report-kpi-row" id="report-kpis"></div>
+          <div class="card report-chart-card" id="report-ndvi-card"></div>
+          <div class="report-insights-row" id="report-insights"></div>
+        </div>
+      </div>
+
+      <div class="card report-stress-card">
+        <div class="card-head">
+          <h2 id="stress-title">⏳ Stress-Test 10 Năm Độc lập (2006–2015)</h2>
+          <div class="btn-row">
+            <button id="btn-run-stress" class="btn-primary-sm" type="button">Chạy 2006–2015</button>
+            <button id="btn-new-world" class="btn-outline" type="button">↺ Đổi vị trí</button>
           </div>
-          <p id="stress-desc" class="muted"></p>
-          <div id="stress-grid" class="stress-grid"></div>
-          <div id="stress-summary" class="info-banner"></div>
         </div>
-        <div class="btn-row" style="margin-top:12px">
-          <button id="btn-new-world" class="btn-outline" type="button">↺ New Site / Reset</button>
-        </div>
+        <p id="stress-desc" class="muted"></p>
+        <div id="stress-grid" class="stress-grid"></div>
+        <div id="stress-summary" class="info-banner" style="margin-top:10px"></div>
       </div>
     </section>
   </main>
@@ -173,6 +238,7 @@
             <button type="button" class="layer-btn" data-layer="smap">SMAP 5cm</button>
           </div>
           <div id="tablet-map" class="map-box-sm" style="height:215px"></div>
+          <div id="tablet-color-legend" class="tablet-legend-box"></div>
           <div class="lens-box">
             <div class="lens-head">
               <span id="lbl-lens">Resolution Lens:</span>
@@ -209,7 +275,29 @@
     </div>
   </div>
 
+  <!-- Player Login / Save Progress Gate -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card auth-card">
+      <div class="card-head">
+        <h2 id="auth-title">👤 Đăng nhập / Tạo tài khoản Nông trại</h2>
+      </div>
+      <p id="auth-desc" class="muted">Nhập tên người dùng và mật khẩu để lưu lại toàn bộ tiến độ canh tác, Xu và các ô đã mở khóa khi thoát ra và quay lại.</p>
+      <form id="auth-form" class="auth-form">
+        <label class="auth-label">
+          <span id="auth-lbl-user">Tên người dùng</span>
+          <input id="auth-username" class="ai-chat-input" type="text" required minlength="2" maxlength="32" autocomplete="username" />
+        </label>
+        <label class="auth-label">
+          <span id="auth-lbl-pass">Mật khẩu</span>
+          <input id="auth-password" class="ai-chat-input" type="password" required minlength="3" maxlength="64" autocomplete="current-password" />
+        </label>
+        <div id="auth-error" class="err-txt hidden" style="font-size:0.8rem"></div>
+        <button id="auth-submit-btn" type="submit" class="btn-primary">🚀 Vào chơi &amp; Lưu tiến độ</button>
+      </form>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="./app.js?v=20261130g"></script>
+  <script type="module" src="./app.js?v=20261130q"></script>
 </body>
 </html>

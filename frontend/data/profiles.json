@@ -1,12 +1,12 @@
 {
   "metadata": {
     "reference": "FAO EcoCrop, NOAA/Thom (1959) THI & Ecological Pest/Pollinator baselines",
-    "note": "Coin economy tuned for 500 Coins start and 1 -> 57 ha 5x5 Fog-of-War progression."
+    "note": "Global botanical & livestock catalog with full Vietnamese diacritics."
   },
   "crops": [
     {
       "id": "rice",
-      "name": { "en": "Short-duration Rice (OM5451)", "vi": "Lua ngan ngay (OM5451)" },
+      "name": { "en": "Short-duration Rice (OM5451)", "vi": "Lúa ngắn ngày (OM5451)" },
       "icon": "🌾",
       "source": "FAO EcoCrop (Oryza sativa)",
       "temp_opt_c": [22, 32],
@@ -22,11 +22,11 @@
       "drought_sensitivity_by_week": [0.3, 0.3, 0.4, 0.5, 0.7, 1.0, 1.0, 0.9, 0.6, 0.4, 0.2, 0.1],
       "nitrogen_need": "medium",
       "needs_pollination": false,
-      "notes": { "en": "Thrives in Group 1 Tropical Wet deltas; loses 3x yield if water-stressed during flowering.", "vi": "Thich hop Nhom 1 Nhiet doi am; thieu nuoc luc tro bong giam nang suat gap 3 lan." }
+      "notes": { "en": "Thrives in Group 1 Tropical Wet deltas; loses 3x yield if water-stressed during flowering.", "vi": "Thích hợp Nhóm 1 Nhiệt đới ẩm (đồng bằng phù sa); thiếu nước lúc trổ bông giảm năng suất gấp 3 lần." }
     },
     {
       "id": "soybean",
-      "name": { "en": "Soybean (N-Fixing)", "vi": "Dau tuong (Co dinh dam)" },
+      "name": { "en": "Soybean (N-Fixing)", "vi": "Đậu tương (Cố định đạm)" },
       "icon": "🫘",
       "source": "FAO EcoCrop (Glycine max)",
       "temp_opt_c": [20, 30],
@@ -43,11 +43,11 @@
       "nitrogen_need": "low",
       "soil_n_bonus": 6,
       "needs_pollination": true,
-      "notes": { "en": "Fixes atmospheric nitrogen to restore Soil Organic Matter (SOM); benefits +12% from Pollinator Belt.", "vi": "Co dinh dam phuc hoi huu co dat (SOM); tang 12% nang suat khi co Vanh dai hoa thu phan." }
+      "notes": { "en": "Fixes atmospheric nitrogen to restore Soil Organic Matter (SOM); benefits +12% from Pollinator Belt.", "vi": "Cố định đạm phục hồi chất hữu cơ đất (SOM); hợp vùng nhiệt đới bán ẩm & ôn đới ấm." }
     },
     {
       "id": "maize",
-      "name": { "en": "Field Maize", "vi": "Ngo" },
+      "name": { "en": "Field Maize", "vi": "Ngô đồng bằng" },
       "icon": "🌽",
       "source": "FAO EcoCrop (Zea mays)",
       "temp_opt_c": [18, 30],
@@ -63,11 +63,11 @@
       "drought_sensitivity_by_week": [0.2, 0.2, 0.3, 0.5, 0.7, 1.0, 1.0, 0.9, 0.6, 0.3, 0.2, 0.1],
       "nitrogen_need": "high",
       "needs_pollination": false,
-      "notes": { "en": "Deep 110 cm roots — watch out for SMAP 5 cm surface moisture trap!", "vi": "Re sau 110 cm — coi chung bay do am mat 5 cm cua SMAP!" }
+      "notes": { "en": "Deep 110 cm roots — watch out for SMAP 5 cm surface moisture trap!", "vi": "Rễ sâu 110 cm — hợp đồng bằng ôn đới/nhiệt đới; coi chừng bẫy độ ẩm mặt 5 cm của SMAP." }
     },
     {
       "id": "wheat",
-      "name": { "en": "Spring Wheat", "vi": "Lua mi" },
+      "name": { "en": "Spring Wheat", "vi": "Lúa mì mùa xuân" },
       "icon": "🌾",
       "source": "FAO EcoCrop (Triticum aestivum)",
       "temp_opt_c": [14, 24],
@@ -83,11 +83,11 @@
       "drought_sensitivity_by_week": [0.3, 0.3, 0.4, 0.6, 0.8, 1.0, 1.0, 0.8, 0.5, 0.3, 0.2, 0.1],
       "nitrogen_need": "medium",
       "needs_pollination": false,
-      "notes": { "en": "Cool-season grain suited for Mediterranean/Temperate spring windows.", "vi": "Cay vu xuan mat phu hop Nhom 3–4; nhay cam voi han ngam va suong gia muon." }
+      "notes": { "en": "Cool-season grain suited for Mediterranean/Temperate spring windows.", "vi": "Cây vụ xuân mát phù hợp Nhóm 4–5 (Ôn đới, Lục địa lạnh); chịu lạnh tốt." }
     },
     {
       "id": "cacao",
-      "name": { "en": "Agroforestry Cacao", "vi": "Cacao tan che" },
+      "name": { "en": "Agroforestry Cacao", "vi": "Ca cao tán che" },
       "icon": "🍫",
       "source": "FAO EcoCrop (Theobroma cacao)",
       "temp_opt_c": [21, 30],
@@ -103,11 +103,11 @@
       "drought_sensitivity_by_week": [0.4, 0.4, 0.5, 0.6, 0.7, 0.8, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3],
       "nitrogen_need": "low",
       "needs_pollination": true,
-      "notes": { "en": "High-value shade agroforestry crop; benefits strongly from pollination and mulching.", "vi": "Cay nong lam gia tri cao; can che bong va thu phan sinh thai." }
+      "notes": { "en": "High-value shade agroforestry crop; benefits strongly from pollination and mulching.", "vi": "Cây nông lâm giá trị cao vùng nhiệt đới ẩm; cần che bóng và thụ phấn sinh thái." }
     },
     {
       "id": "sorghum",
-      "name": { "en": "Drought-Tolerant Sorghum", "vi": "Cao luong chiu han" },
+      "name": { "en": "Drought-Tolerant Sorghum", "vi": "Cao lương chịu hạn" },
       "icon": "🌾",
       "source": "FAO EcoCrop (Sorghum bicolor)",
       "temp_opt_c": [22, 34],
@@ -123,11 +123,11 @@
       "drought_sensitivity_by_week": [0.1, 0.2, 0.2, 0.3, 0.5, 0.7, 0.7, 0.5, 0.3, 0.2, 0.1, 0.1],
       "nitrogen_need": "low",
       "needs_pollination": false,
-      "notes": { "en": "Resilient dryland cereal with 130 cm roots for Group 2/3 heat.", "vi": "Cay chiu han tuyet voi voi bo re sau 130 cm cho vung nang nong." }
+      "notes": { "en": "Resilient dryland cereal with 130 cm roots for Group 2/3 heat.", "vi": "Ngũ cốc chịu hạn xuất sắc với bộ rễ sâu 130 cm cho vùng Xavan & Khô hạn." }
     },
     {
       "id": "grape",
-      "name": { "en": "Mediterranean Wine Grape", "vi": "Nho Dia Trung Hai" },
+      "name": { "en": "Mediterranean Wine Grape", "vi": "Nho Địa Trung Hải" },
       "icon": "🍇",
       "source": "FAO EcoCrop (Vitis vinifera)",
       "temp_opt_c": [16, 28],
@@ -143,11 +143,11 @@
       "drought_sensitivity_by_week": [0.2, 0.2, 0.3, 0.4, 0.6, 0.8, 0.8, 0.6, 0.4, 0.2, 0.1, 0.1],
       "nitrogen_need": "low",
       "needs_pollination": false,
-      "notes": { "en": "Deep 150 cm roots suited for Mediterranean slopes; monitor Global ESI for flash drought.", "vi": "Re sau 150 cm; dung Global ESI de phat hien som cang thang nuoc." }
+      "notes": { "en": "Deep 150 cm roots suited for Mediterranean slopes; monitor Global ESI for flash drought.", "vi": "Rễ sâu 150 cm hợp sườn đồi Địa Trung Hải thoát nước tốt; theo dõi Global ESI ngừa hạn." }
     },
     {
       "id": "barley",
-      "name": { "en": "Malting Barley", "vi": "Lua mach" },
+      "name": { "en": "Malting Barley", "vi": "Lúa mạch" },
       "icon": "🌾",
       "source": "FAO EcoCrop (Hordeum vulgare)",
       "temp_opt_c": [12, 24],
@@ -163,48 +163,208 @@
       "drought_sensitivity_by_week": [0.2, 0.3, 0.4, 0.6, 0.8, 0.9, 0.9, 0.7, 0.4, 0.2, 0.1, 0.1],
       "nitrogen_need": "medium",
       "needs_pollination": false,
-      "notes": { "en": "Key crop for Australian Murray-Darling dryland farms; pair with mulching.", "vi": "Cay chu luc cho luu vuc kho han Uc; nen ket hop phu rom giu am." }
+      "notes": { "en": "Key crop for Australian Murray-Darling dryland farms; pair with mulching.", "vi": "Cây chủ lực vùng khô hạn ôn hòa & lục địa mát; nên phủ rơm giữ ẩm." }
+    },
+    {
+      "id": "coffee",
+      "name": { "en": "Highland Arabica Coffee", "vi": "Cà phê Arabica cao nguyên" },
+      "icon": "☕",
+      "source": "FAO EcoCrop (Coffea arabica)",
+      "temp_opt_c": [15, 24],
+      "temp_abs_c": [10, 30],
+      "rain_season_mm": [450, 1200],
+      "gdd_base_c": 10,
+      "gdd_maturity": 1480,
+      "flood_tolerant": false,
+      "root_depth_cm": 115,
+      "price_per_kg_usd": 2.40,
+      "base_yield_kg_per_ha": 1800,
+      "seed_cost_per_ha_usd": 140,
+      "drought_sensitivity_by_week": [0.3, 0.4, 0.5, 0.6, 0.7, 0.9, 0.9, 0.8, 0.5, 0.3, 0.2, 0.1],
+      "nitrogen_need": "medium",
+      "needs_pollination": true,
+      "notes": { "en": "Prefers cool tropical highlands & sloped volcanic/well-drained soils.", "vi": "Ưa cao nguyên mát mẻ, đất dốc thoát nước tốt; hợp vùng núi nhiệt đới & cận nhiệt." }
+    },
+    {
+      "id": "olive",
+      "name": { "en": "Mediterranean Olive", "vi": "Ô-liu Địa Trung Hải" },
+      "icon": "🫒",
+      "source": "FAO EcoCrop (Olea europaea)",
+      "temp_opt_c": [15, 29],
+      "temp_abs_c": [5, 38],
+      "rain_season_mm": [150, 500],
+      "gdd_base_c": 8,
+      "gdd_maturity": 1420,
+      "flood_tolerant": false,
+      "root_depth_cm": 160,
+      "price_per_kg_usd": 1.45,
+      "base_yield_kg_per_ha": 3600,
+      "seed_cost_per_ha_usd": 135,
+      "drought_sensitivity_by_week": [0.1, 0.2, 0.2, 0.3, 0.5, 0.6, 0.6, 0.5, 0.3, 0.2, 0.1, 0.1],
+      "nitrogen_need": "low",
+      "needs_pollination": false,
+      "notes": { "en": "Drought-hardy Mediterranean tree thriving on sunny hillsides.", "vi": "Cây chịu hạn bền bỉ, rất hợp sườn đồi nắng ấm Địa Trung Hải và vùng khô." }
+    },
+    {
+      "id": "cassava",
+      "name": { "en": "Tropical Cassava", "vi": "Sắn (Khoai mì) chịu hạn" },
+      "icon": "🥔",
+      "source": "FAO EcoCrop (Manihot esculenta)",
+      "temp_opt_c": [23, 32],
+      "temp_abs_c": [15, 38],
+      "rain_season_mm": [280, 1100],
+      "gdd_base_c": 12,
+      "gdd_maturity": 1360,
+      "flood_tolerant": false,
+      "root_depth_cm": 100,
+      "price_per_kg_usd": 0.22,
+      "base_yield_kg_per_ha": 12000,
+      "seed_cost_per_ha_usd": 75,
+      "drought_sensitivity_by_week": [0.2, 0.2, 0.3, 0.4, 0.5, 0.5, 0.4, 0.3, 0.2, 0.1, 0.1, 0.1],
+      "nitrogen_need": "low",
+      "needs_pollination": false,
+      "notes": { "en": "Resilient tropical root crop for savanna & upland soils; avoid waterlogging.", "vi": "Cây lấy củ chịu hạn tốt vùng nhiệt đới và Xavan; tránh đất trũng ngập úng." }
+    },
+    {
+      "id": "potato",
+      "name": { "en": "Temperate Potato", "vi": "Khoai tây ôn đới" },
+      "icon": "🥔",
+      "source": "FAO EcoCrop (Solanum tuberosum)",
+      "temp_opt_c": [12, 22],
+      "temp_abs_c": [4, 29],
+      "rain_season_mm": [260, 750],
+      "gdd_base_c": 5,
+      "gdd_maturity": 1180,
+      "flood_tolerant": false,
+      "root_depth_cm": 55,
+      "price_per_kg_usd": 0.42,
+      "base_yield_kg_per_ha": 14500,
+      "seed_cost_per_ha_usd": 125,
+      "drought_sensitivity_by_week": [0.3, 0.4, 0.5, 0.7, 0.8, 0.9, 0.9, 0.7, 0.5, 0.3, 0.2, 0.1],
+      "nitrogen_need": "medium",
+      "needs_pollination": false,
+      "notes": { "en": "Short-cycle cool-climate tuber ideal for temperate & cold continental summers.", "vi": "Cây lấy củ ngắn ngày ưa khí hậu mát vùng ôn đới và lục địa lạnh." }
+    },
+    {
+      "id": "tea",
+      "name": { "en": "Mountain Green Tea", "vi": "Chè xanh vùng núi" },
+      "icon": "🍵",
+      "source": "FAO EcoCrop (Camellia sinensis)",
+      "temp_opt_c": [16, 26],
+      "temp_abs_c": [8, 33],
+      "rain_season_mm": [500, 1400],
+      "gdd_base_c": 8,
+      "gdd_maturity": 1350,
+      "flood_tolerant": false,
+      "root_depth_cm": 110,
+      "price_per_kg_usd": 1.65,
+      "base_yield_kg_per_ha": 2800,
+      "seed_cost_per_ha_usd": 115,
+      "drought_sensitivity_by_week": [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.8, 0.6, 0.4, 0.3, 0.2, 0.2],
+      "nitrogen_need": "medium",
+      "needs_pollination": false,
+      "notes": { "en": "Thrives on humid mid-elevation slopes with acidic, well-drained soil.", "vi": "Ưa sườn đồi ẩm mát, thoát nước tốt; rất hợp vùng trung du & cao nguyên ẩm." }
+    },
+    {
+      "id": "quinoa",
+      "name": { "en": "Highland Quinoa", "vi": "Diêm mạch (Quinoa) vùng cao" },
+      "icon": "🌿",
+      "source": "FAO EcoCrop (Chenopodium quinoa)",
+      "temp_opt_c": [10, 22],
+      "temp_abs_c": [-2, 30],
+      "rain_season_mm": [150, 550],
+      "gdd_base_c": 3,
+      "gdd_maturity": 1240,
+      "flood_tolerant": false,
+      "root_depth_cm": 85,
+      "price_per_kg_usd": 1.30,
+      "base_yield_kg_per_ha": 2400,
+      "seed_cost_per_ha_usd": 95,
+      "drought_sensitivity_by_week": [0.2, 0.2, 0.3, 0.4, 0.6, 0.7, 0.7, 0.5, 0.3, 0.2, 0.1, 0.1],
+      "nitrogen_need": "low",
+      "needs_pollination": false,
+      "notes": { "en": "Frost-tolerant Andean super-grain ideal for cold continental & high-altitude plots.", "vi": "Hạt dinh dưỡng chịu sương giá & khô hạn, rất hợp vùng núi cao & lục địa lạnh." }
+    },
+    {
+      "id": "dragon_fruit",
+      "name": { "en": "Tropical Dragon Fruit", "vi": "Thanh long nhiệt đới" },
+      "icon": "🐉",
+      "source": "FAO EcoCrop (Selenicereus undatus)",
+      "temp_opt_c": [22, 33],
+      "temp_abs_c": [12, 40],
+      "rain_season_mm": [240, 850],
+      "gdd_base_c": 12,
+      "gdd_maturity": 1320,
+      "flood_tolerant": false,
+      "root_depth_cm": 45,
+      "price_per_kg_usd": 0.90,
+      "base_yield_kg_per_ha": 9500,
+      "seed_cost_per_ha_usd": 130,
+      "drought_sensitivity_by_week": [0.2, 0.2, 0.3, 0.4, 0.5, 0.7, 0.7, 0.5, 0.3, 0.2, 0.1, 0.1],
+      "nitrogen_need": "low",
+      "needs_pollination": true,
+      "notes": { "en": "Sun-loving tropical cactus fruit; thrives in warm coastal & savanna climates.", "vi": "Cây ăn quả nhiệt đới ưa nắng, chịu hạn khá, hợp vùng ven biển & Xavan ấm." }
+    },
+    {
+      "id": "cotton",
+      "name": { "en": "Dryland Cotton", "vi": "Bông vải bán khô hạn" },
+      "icon": "☁️",
+      "source": "FAO EcoCrop (Gossypium hirsutum)",
+      "temp_opt_c": [21, 33],
+      "temp_abs_c": [12, 40],
+      "rain_season_mm": [220, 680],
+      "gdd_base_c": 11,
+      "gdd_maturity": 1460,
+      "flood_tolerant": false,
+      "root_depth_cm": 120,
+      "price_per_kg_usd": 1.35,
+      "base_yield_kg_per_ha": 2100,
+      "seed_cost_per_ha_usd": 105,
+      "drought_sensitivity_by_week": [0.2, 0.3, 0.4, 0.5, 0.7, 0.8, 0.8, 0.6, 0.4, 0.2, 0.1, 0.1],
+      "nitrogen_need": "medium",
+      "needs_pollination": true,
+      "notes": { "en": "Warm semi-arid fiber crop with deep taproot; sensitive to heavy harvest rain.", "vi": "Cây lấy sợi vùng nóng bán khô hạn, rễ cọc sâu; tránh mưa lớn lúc thu hoạch." }
     }
   ],
   "flowers": [
     {
       "id": "marigold",
-      "name": { "en": "Border Marigold", "vi": "Cuc van tho vien bo" },
+      "name": { "en": "Border Marigold", "vi": "Cúc vạn thọ viền bờ" },
       "icon": "🌼",
       "cost_coins": 45,
       "pest_reduction_pct": 55,
       "som_bonus": 2,
       "env_bonus": 6,
       "pollination_bonus_pct": 4,
-      "notes": { "en": "Natural nematode & root-pest deterrent along field borders.", "vi": "Xua duoi sau hai re tu nhien quanh bo ruong, giam thiet hai sau benh 55%." }
+      "notes": { "en": "Natural nematode & root-pest deterrent along field borders.", "vi": "Xua đuổi sâu hại rễ tự nhiên quanh bờ ruộng, giảm thiệt hại sâu bệnh 55%." }
     },
     {
       "id": "sunflower",
-      "name": { "en": "Soil-Restoring Sunflower", "vi": "Huong duong cai tao dat" },
+      "name": { "en": "Soil-Restoring Sunflower", "vi": "Hướng dương cải tạo đất" },
       "icon": "🌻",
       "cost_coins": 55,
       "pest_reduction_pct": 25,
       "som_bonus": 8,
       "env_bonus": 6,
       "pollination_bonus_pct": 8,
-      "notes": { "en": "Deep taproot breaks compacted soil and rebuilds Soil Organic Matter (+8 SOM).", "vi": "Re coc xuyen tang dat chai cung, phuc hoi Chat huu co dat (+8 SOM)." }
+      "notes": { "en": "Deep taproot breaks compacted soil and rebuilds Soil Organic Matter (+8 SOM).", "vi": "Rễ cọc xuyên tầng đất chai cứng, phục hồi Chất hữu cơ đất (+8 SOM)." }
     },
     {
       "id": "pollinator_belt",
-      "name": { "en": "Native Pollinator Strip", "vi": "Vanh dai Hoa ban dia" },
+      "name": { "en": "Native Pollinator Strip", "vi": "Vành đai Hoa bản địa" },
       "icon": "🌺",
       "cost_coins": 60,
       "pest_reduction_pct": 35,
       "som_bonus": 4,
       "env_bonus": 12,
       "pollination_bonus_pct": 14,
-      "notes": { "en": "Attracts bees (+14% yield on pollinated crops) & acts as a bio-buffer stopping nitrogen runoff.", "vi": "Thu hut ong thu phan (+14% nang suat) va tao vung dem sinh hoc chan rua troi dam." }
+      "notes": { "en": "Attracts bees (+14% yield on pollinated crops) & acts as a bio-buffer stopping nitrogen runoff.", "vi": "Thu hút ong thụ phấn (+14% năng suất) và tạo vùng đệm sinh học chặn rửa trôi đạm." }
     }
   ],
   "livestock": [
     {
       "id": "duck",
-      "name": { "en": "Paddy Ducks (Integrated)", "vi": "Vit chay dong (Tuan hoan)" },
+      "name": { "en": "Paddy Ducks (Integrated)", "vi": "Vịt chạy đồng (Tuần hoàn)" },
       "icon": "🦆",
       "source": "Tropical integrated rice-duck extension data",
       "thi_comfort_max": 78,
@@ -213,11 +373,12 @@
       "daily_income_coins": 18,
       "base_output_usd_per_ha": 520,
       "organic_manure_bonus": 5,
-      "cooling_water_mm": 4
+      "cooling_water_mm": 4,
+      "notes": { "en": "Best for Nhóm 1 Nhiệt đới ẩm & đồng bằng sông nước.", "vi": "Phù hợp nhất vùng Nhiệt đới ẩm (Nhóm 1), đồng bằng nhiều ao hồ & kênh rạch." }
     },
     {
       "id": "zebu",
-      "name": { "en": "Heat-Tolerant Zebu Cattle", "vi": "Bo Zebu chiu nong" },
+      "name": { "en": "Heat-Tolerant Zebu Cattle", "vi": "Bò Zebu chịu nóng" },
       "icon": "🐂",
       "source": "Livestock THI literature (Bos indicus)",
       "thi_comfort_max": 79,
@@ -226,11 +387,12 @@
       "daily_income_coins": 26,
       "base_output_usd_per_ha": 680,
       "organic_manure_bonus": 6,
-      "cooling_water_mm": 6
+      "cooling_water_mm": 6,
+      "notes": { "en": "Heat-tolerant breed ideal for Nhóm 2 Xavan & tropical pastures.", "vi": "Chịu nhiệt tốt (THI ≤ 79), rất hợp vùng Xavan & Nhiệt đới nóng (Nhóm 1–2)." }
     },
     {
       "id": "goat",
-      "name": { "en": "Dryland Goats", "vi": "De chiu han" },
+      "name": { "en": "Dryland Goats", "vi": "Dê chịu hạn" },
       "icon": "🐐",
       "source": "Arid livestock extension data",
       "thi_comfort_max": 78,
@@ -239,11 +401,12 @@
       "daily_income_coins": 20,
       "base_output_usd_per_ha": 540,
       "organic_manure_bonus": 5,
-      "cooling_water_mm": 4
+      "cooling_water_mm": 4,
+      "notes": { "en": "Thrives on dryland shrubs & sloped hills (Nhóm 2–3).", "vi": "Ưa sườn đồi & cây bụi chịu hạn, lý tưởng cho vùng Khô hạn & Địa Trung Hải (Nhóm 2–3)." }
     },
     {
       "id": "sheep",
-      "name": { "en": "Pasture Sheep", "vi": "Cuu chan tha" },
+      "name": { "en": "Pasture Sheep", "vi": "Cừu chăn thả" },
       "icon": "🐑",
       "source": "Temperate/Mediterranean pasture data",
       "thi_comfort_max": 75,
@@ -252,11 +415,12 @@
       "daily_income_coins": 22,
       "base_output_usd_per_ha": 610,
       "organic_manure_bonus": 5,
-      "cooling_water_mm": 5
+      "cooling_water_mm": 5,
+      "notes": { "en": "Best in cool/mild Mediterranean & temperate pastures (Nhóm 3–4).", "vi": "Hợp đồng cỏ mát và sườn đồi ôn hòa vùng Ôn đới & Địa Trung Hải (Nhóm 3–4)." }
     },
     {
       "id": "dairy_cow",
-      "name": { "en": "Temperate Dairy Cow", "vi": "Bo sua on doi" },
+      "name": { "en": "Temperate Dairy Cow", "vi": "Bò sữa ôn đới" },
       "icon": "🐄",
       "source": "Thom (1959) / NOAA THI dairy stress thresholds",
       "thi_comfort_max": 72,
@@ -265,11 +429,12 @@
       "daily_income_coins": 38,
       "base_output_usd_per_ha": 900,
       "organic_manure_bonus": 7,
-      "cooling_water_mm": 8
+      "cooling_water_mm": 8,
+      "notes": { "en": "High yield in cool climates (Nhóm 4–5); needs barn cooling if THI ≥ 72.", "vi": "Cho sản lượng cao nhất ở vùng mát (Nhóm 4–5); cần làm mát chuồng khi THI ≥ 72." }
     },
     {
       "id": "beef_cattle",
-      "name": { "en": "Plains Beef Cattle", "vi": "Bo thit dong bang" },
+      "name": { "en": "Plains Beef Cattle", "vi": "Bò thịt đồng bằng" },
       "icon": "🐄",
       "source": "Beef cattle THI thresholds",
       "thi_comfort_max": 74,
@@ -278,7 +443,8 @@
       "daily_income_coins": 30,
       "base_output_usd_per_ha": 780,
       "organic_manure_bonus": 6,
-      "cooling_water_mm": 7
+      "cooling_water_mm": 7,
+      "notes": { "en": "Suited to wide temperate & continental grasslands (Nhóm 4–5).", "vi": "Phù hợp đồng cỏ thảo nguyên rộng vùng Ôn đới & Lục địa mát (Nhóm 4–5)." }
     }
   ]
 }

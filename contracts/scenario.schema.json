@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "TerraPulse Regional NASA POWER Dataset",
+  "title": "Farm with NASA Regional NASA POWER Dataset",
   "type": "object",
   "required": ["metadata", "regions"],
   "properties": {

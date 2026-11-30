@@ -1,4 +1,4 @@
-name: Deploy TerraPulse Frontend to GitHub Pages
+name: Deploy Farm with NASA Frontend to GitHub Pages
 
 on:
   push:
