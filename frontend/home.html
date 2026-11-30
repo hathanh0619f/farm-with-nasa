@@ -197,7 +197,7 @@
       document.getElementById('theme-toggle-btn').title = t.themeToggleTitle;
 
       document.getElementById('nav-how-btn').textContent = t.navHow;
-      document.getElementById('nav-data-btn').textContent = t.navData;
+      document.getElementById('nav-data-btn').textContent = `${t.navData} ↗`;
       document.getElementById('nav-devs-btn').textContent = t.navDevs;
       document.getElementById('nav-api-btn').textContent = `${t.navApi} ↗`;
 
@@ -291,7 +291,7 @@
       let h = (sf.height = window.innerHeight);
       const mouse = { x: w * 0.5, y: h * 0.4, vx: 0, vy: 0, active: false };
 
-      const N = 85;
+      const N = 135;
       const nodes = Array.from({ length: N }, () => {
         const bx = Math.random() * w;
         const by = Math.random() * h;
@@ -401,9 +401,9 @@
       texCanvas.height = 512;
       const ctx = texCanvas.getContext('2d');
       const oceanGrad = ctx.createLinearGradient(0, 0, 0, 512);
-      oceanGrad.addColorStop(0, '#0284c7');
-      oceanGrad.addColorStop(0.5, '#0ea5e9');
-      oceanGrad.addColorStop(1, '#0284c7');
+      oceanGrad.addColorStop(0, '#38bdf8');
+      oceanGrad.addColorStop(0.5, '#7dd3fc');
+      oceanGrad.addColorStop(1, '#38bdf8');
       ctx.fillStyle = oceanGrad;
       ctx.fillRect(0, 0, 1024, 512);
 

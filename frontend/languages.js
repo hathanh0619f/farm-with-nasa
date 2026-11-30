@@ -95,15 +95,12 @@ const EN_BASE = {
     ['⚠️ Active Data Traps & Anti-Softlock', 'Interactive traps test SMAP 5 cm depth, 2 m T2M vs barn THI, observation latency, and noisy forecasts. If sustainability drops below 0.80 with zero Coins, free cover crops restore your soil.'],
   ],
 
-  dataTitle: 'Selected NASA Datasets & References',
-  dataDesc: 'Key NASA datasets and agronomic references featured in this web game (open the Data tab above for the full challenge catalog):',
+  dataTitle: 'Selected NASA Resources Used',
+  dataDesc: '3 core NASA datasets powering the web game (open Data ↗ above for the full catalog):',
   dataLinks: [
-    ['NASA POWER Project (Agroclimatology)', 'https://power.larc.nasa.gov/', 'Daily 2006–2025 weather and climatology (T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT).'],
-    ['NASA Worldview / GIBS', 'https://worldview.earthdata.nasa.gov/', 'Global satellite imagery layers displayed inside the in-game NASA Satellite Tablet.'],
-    ['NASADEM / SRTM Terrain', 'https://www.earthdata.nasa.gov/learn/backgrounders', '~30 m elevation and slope data revealed when clearing Fog of War across the 5×5 farm grid.'],
-    ['GPM IMERG & SMAP L3', 'https://nassgeo.csiss.gmu.edu/CropCASMA/', 'Observed rainfall latency (~4h) and top ~5 cm surface soil moisture in the 5 Climate Academy sites.'],
-    ['Global ESI / MODIS ET (MOD16)', 'https://www.earthdata.nasa.gov/topics/human-dimensions/heat', 'Global evaporative stress and early drought detection across dryland and Mediterranean zones.'],
-    ['FAO EcoCrop & Leaflet / OSM', 'https://gaez.fao.org/', 'Crop temperature/rainfall suitability ranges, planting windows, and open web mapping.'],
+    ['NASA POWER (2006–2025)', 'https://power.larc.nasa.gov/', 'Daily weather & climatology (temperature, rainfall, humidity, soil moisture).'],
+    ['NASA GIBS & NASADEM', 'https://worldview.earthdata.nasa.gov/', 'Global NDVI satellite imagery and ~30 m terrain elevation/slope.'],
+    ['GPM IMERG & SMAP L3', 'https://nassgeo.csiss.gmu.edu/CropCASMA/', 'Satellite rainfall & top ~5 cm surface soil moisture.'],
   ],
 
   apiTitle: 'API & Technical Architecture',
@@ -193,15 +190,12 @@ const VI_TEXT = {
     ['⚠️ Bẫy Dữ liệu & Chống bế tắc', 'Cảnh báo chủ động bẫy SMAP 5 cm, T2M 2 m, độ trễ và dự báo nhiễu. Nếu cạn Xu & đất bạc màu (<0.80×), game cấp gói đậu tương/hướng dương cải tạo đất miễn phí.'],
   ],
 
-  dataTitle: 'Một số Tài liệu & Dữ liệu NASA Tiêu biểu',
-  dataDesc: 'Một số nguồn dữ liệu và tài liệu NASA tiêu biểu được sử dụng trực tiếp trong web game (xem danh sách đầy đủ ở mục Dữ liệu trên thanh công cụ):',
+  dataTitle: 'Tài liệu NASA Tiêu biểu Đã dùng',
+  dataDesc: '3 nguồn dữ liệu NASA tiêu biểu dùng trong web game (bấm Dữ liệu ↗ ở trên để xem toàn bộ):',
   dataLinks: [
-    ['NASA POWER Project (Nông nghiệp)', 'https://power.larc.nasa.gov/', 'Dữ liệu ngày 2006–2025 và khí hậu nhiều năm (T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT).'],
-    ['NASA Worldview / GIBS', 'https://worldview.earthdata.nasa.gov/', 'Lớp ảnh vệ tinh toàn cầu tích hợp trong Thiết bị Cầm tay Vệ tinh NASA.'],
-    ['Địa hình NASADEM / SRTM', 'https://www.earthdata.nasa.gov/learn/backgrounders', 'Độ cao & độ dốc (~30 m) mở ra khi giải sương mù trên lưới nông trại 5×5.'],
-    ['GPM IMERG & SMAP L3', 'https://nassgeo.csiss.gmu.edu/CropCASMA/', 'Mưa quan trắc (trễ ~4h) và độ ẩm lớp đất mặt ~5 cm tại 5 trạm Học viện Khí hậu.'],
-    ['Global ESI / MODIS ET (MOD16)', 'https://www.earthdata.nasa.gov/topics/human-dimensions/heat', 'Chỉ số căng thẳng bay hơi toàn cầu giúp phát hiện sớm hạn hán ngầm.'],
-    ['FAO EcoCrop & Leaflet / OSM', 'https://gaez.fao.org/', 'Ngưỡng nhiệt – mưa sinh thái theo từng loài cây và bản đồ tương tác mở.'],
+    ['NASA POWER (2006–2025)', 'https://power.larc.nasa.gov/', 'Dữ liệu khí tượng ngày & nhiều năm (nhiệt độ, mưa, ẩm không khí, ẩm đất).'],
+    ['NASA GIBS & NASADEM', 'https://worldview.earthdata.nasa.gov/', 'Lớp ảnh vệ tinh NDVI toàn cầu và độ cao/độ dốc địa hình ~30 m.'],
+    ['GPM IMERG & SMAP L3', 'https://nassgeo.csiss.gmu.edu/CropCASMA/', 'Lượng mưa vệ tinh và độ ẩm lớp đất mặt ~5 cm.'],
   ],
 
   apiTitle: 'API & Kiến trúc Kỹ thuật',

@@ -1098,8 +1098,6 @@ function renderCropsDrawer(body, f, L, sel, cropsMap, flowersMap, fc) {
 }
 
 function renderLivestockDrawer(body, f, L, obs, sel, liveMap) {
-  const irrigNames = L === 'vi' ? ['Thủ công', 'Mương dẫn', 'Nhỏ giọt'] : ['Manual', 'Canal', 'Drip'];
-  const upgCost = f.irrigLevel === 1 ? 180 : 350;
   const barns = f.barns || [];
   const anyHotUncooled = barns.some((b) => !b.hasCooler);
 
@@ -1109,14 +1107,11 @@ function renderLivestockDrawer(body, f, L, obs, sel, liveMap) {
         ? (L === 'vi' ? `🔥 THI ${obs.thi} · Stress nhiệt (${obs.t2m}°C) — Bật làm mát chuồng!` : `🔥 THI ${obs.thi} · Heat stress — Cool your barns!`)
         : (L === 'vi' ? `✅ THI ${obs.thi} · Khu chuồng trại an toàn (${obs.t2m}°C)` : `✅ THI ${obs.thi} · Livestock barns comfortable (${obs.t2m}°C)`)}
     </div>
-    <div class="cozy-sec-head"><span>💧 ${L === 'vi' ? 'Hệ thống Thủy lợi' : 'Water & Irrigation'}</span><span>${irrigNames[f.irrigLevel - 1]} (${f.waterTankPct}%)</span></div>
-    <div class="cozy-btn-row">
-      <button type="button" class="cozy-mini-btn" id="drw-irrigate">💧 ${L === 'vi' ? 'Tưới Ô #' + sel.tileNum : 'Irrigate #' + sel.tileNum}</button>
-      <button type="button" class="cozy-mini-btn" id="drw-river-water">🌊 ${L === 'vi' ? 'Ra sông lấy nước' : 'Fetch River'}</button>
-      ${f.irrigLevel < 3 ? `<button type="button" class="cozy-mini-btn" id="drw-upg-irrig">⬆️ Lv.${f.irrigLevel + 1} (-${upgCost})</button>` : ''}
+    <div class="cozy-sec-head">
+      <span>🏠 ${L === 'vi' ? `Hệ thống Chuồng (${barns.length}/6)` : `Barn System (${barns.length}/6)`}</span>
+      <button type="button" class="cozy-chip-btn" id="drw-open-barn-mgr">⚙️ ${L === 'vi' ? 'Quản lý' : 'Manage'}</button>
     </div>
-    <div class="cozy-sec-head"><span>🏠 ${L === 'vi' ? `Chuồng chăn nuôi đã xây (${barns.length}/6)` : `Built Livestock Barns (${barns.length}/6)`}</span></div>
-    <div class="dict-list" style="max-height:110px">
+    <div class="dict-list" style="max-height:125px">
       ${barns.length
         ? barns.map((b, idx) => {
             const lv = liveMap[b.livestockId];
@@ -1135,18 +1130,8 @@ function renderLivestockDrawer(body, f, L, obs, sel, liveMap) {
         </button>`).join('')}
     </div>
   `;
-  body.querySelector('#drw-irrigate').onclick = irrigateSelectedTile;
-  body.querySelector('#drw-river-water').onclick = () => {
-    state.farmCanvas?.moveFarmerTo(-3.0, 6.45, () => openRiverWaterModal());
-  };
-  const upgBtn = body.querySelector('#drw-upg-irrig');
-  if (upgBtn) upgBtn.onclick = () => {
-    if (f.coins < upgCost) return;
-    f.coins -= upgCost;
-    f.irrigLevel++;
-    state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `💧 Lv.${f.irrigLevel}`, '#0284c7');
-    renderFarmScreen();
-  };
+  const mgrBtn = body.querySelector('#drw-open-barn-mgr');
+  if (mgrBtn) mgrBtn.onclick = openBarnControlModal;
   body.querySelectorAll('.drw-barn-cool').forEach((b) => {
     b.onclick = () => {
       const idx = Number(b.dataset.bidx);
@@ -1176,28 +1161,53 @@ function renderLivestockDrawer(body, f, L, obs, sel, liveMap) {
 }
 
 function renderDefenseDrawer(body, f, L, sel) {
-  const items = [
+  const irrigNames = L === 'vi' ? ['Thủ công', 'Mương dẫn', 'Nhỏ giọt'] : ['Manual', 'Canal', 'Drip'];
+  const upgCost = f.irrigLevel === 1 ? 180 : 350;
+  const defenseItems = [
     { key: 'hasMulch', cost: 60, built: Boolean(sel.hasMulch), name: L === 'vi' ? '🌾 Phủ rơm giữ ẩm' : '🌾 Mulching Cover', desc: L === 'vi' ? 'Giảm 22% bốc hơi & chống xói mòn đất.' : 'Cuts evaporation 22% & stops soil erosion.' },
     { key: 'hasLevee', cost: 220, built: Boolean(sel.hasLevee), name: L === 'vi' ? '🛡️ Bờ bao sinh thái' : '🛡️ Ecological Levee', desc: L === 'vi' ? 'Giảm ngập úng & chặn 40% rửa trôi đạm.' : 'Cuts flood damage & 40% N runoff.' },
-    { key: 'hasDrip', cost: 350, built: Boolean(sel.hasDrip), name: L === 'vi' ? '💧 Tưới nhỏ giọt tự động' : '💧 Auto Precision Drip', desc: L === 'vi' ? 'Tự động tưới tiết kiệm đúng ngưỡng ẩm.' : 'Auto-irrigates efficiently from tank.' },
     { key: 'satStation', cost: 1200, built: Boolean(f.hasSatStation), name: L === 'vi' ? '🛰️ Trạm Phân tích Vệ tinh' : '🛰️ Satellite Analysis Station', desc: L === 'vi' ? 'Quét NASADEM & giảm sai số toàn trang trại.' : 'Scans NASADEM & lowers farm-wide uncertainty.' },
   ];
+  const irrigItems = [
+    { key: 'hasDrip', cost: 350, built: Boolean(sel.hasDrip), name: L === 'vi' ? `💧 Tưới nhỏ giọt tự động (Ô #${sel.tileNum})` : `💧 Auto Precision Drip (Plot #${sel.tileNum})`, desc: L === 'vi' ? 'Tự động tưới tiết kiệm đúng ngưỡng ẩm.' : 'Auto-irrigates efficiently from tank.' },
+  ];
+  const renderList = (arr) => arr.map((it) => `
+    <div class="crop-shop-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <strong>${it.name}</strong>
+        ${it.built
+          ? `<span class="suit-badge suit-best">${L === 'vi' ? '✅ Đã xây' : '✅ Built'}</span>`
+          : `<button type="button" class="cozy-mini-btn drw-build-def" data-key="${it.key}" data-cost="${it.cost}">${it.cost} Xu</button>`}
+      </div>
+      <div class="muted">${it.desc}</div>
+    </div>
+  `).join('');
+
   body.innerHTML = `
-    <div class="cozy-sec-head"><span>🛡️ ${L === 'vi' ? `Công trình Thửa #${sel.tileNum}` : `Plot #${sel.tileNum} Defenses`}</span><span class="muted">🪙 ${f.coins}</span></div>
+    <div class="cozy-sec-head"><span>🛡️ ${L === 'vi' ? `Công trình Phòng thủ (Ô #${sel.tileNum})` : `Defense Structures (Plot #${sel.tileNum})`}</span><span class="muted">🪙 ${f.coins}</span></div>
+    <div class="dict-list">${renderList(defenseItems)}</div>
+    <div class="cozy-sec-head"><span>💧 ${L === 'vi' ? 'Công trình Thủy lợi' : 'Irrigation Structures'}</span><span class="muted">${irrigNames[f.irrigLevel - 1]}</span></div>
     <div class="dict-list">
-      ${items.map((it) => `
-        <div class="crop-shop-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-            <strong>${it.name}</strong>
-            ${it.built
-              ? `<span class="suit-badge suit-best">${L === 'vi' ? '✅ Đã xây' : '✅ Built'}</span>`
-              : `<button type="button" class="cozy-mini-btn drw-build-def" data-key="${it.key}" data-cost="${it.cost}">${it.cost} Xu</button>`}
-          </div>
-          <div class="muted">${it.desc}</div>
+      ${renderList(irrigItems)}
+      <div class="crop-shop-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <strong>💧 ${L === 'vi' ? 'Nâng cấp Hệ thống Thủy lợi' : 'Upgrade Irrigation System'}</strong>
+          ${f.irrigLevel < 3
+            ? `<button type="button" class="cozy-mini-btn" id="drw-upg-irrig">⬆️ ${L === 'vi' ? 'Nâng cấp' : 'Upgrade'} (-${upgCost})</button>`
+            : `<span class="suit-badge suit-best">${L === 'vi' ? '✅ Tối đa' : '✅ Max'}</span>`}
         </div>
-      `).join('')}
+        <div class="muted">${L === 'vi' ? `Hiện tại: ${irrigNames[f.irrigLevel - 1]}. Nâng cấp giúp giảm thất thoát nước tưới.` : `Current: ${irrigNames[f.irrigLevel - 1]}. Reduces irrigation water loss.`}</div>
+      </div>
     </div>
   `;
+  const upgBtn = body.querySelector('#drw-upg-irrig');
+  if (upgBtn) upgBtn.onclick = () => {
+    if (f.coins < upgCost) { alert(L === 'vi' ? 'Không đủ Xu!' : 'Not enough Coins!'); return; }
+    f.coins -= upgCost;
+    f.irrigLevel++;
+    state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, L === 'vi' ? '💧 Đã nâng cấp!' : '💧 Upgraded!', '#0284c7');
+    renderFarmScreen();
+  };
   body.querySelectorAll('.drw-build-def').forEach((b) => {
     b.onclick = () => {
       const cost = Number(b.dataset.cost);
@@ -1212,7 +1222,7 @@ function renderDefenseDrawer(body, f, L, sel) {
       } else {
         sel[b.dataset.key] = true;
       }
-      state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, '🛡️ Built!', '#38bdf8');
+      state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, L === 'vi' ? '🛡️ Đã xây!' : '🛡️ Built!', '#38bdf8');
       renderFarmScreen();
     };
   });
@@ -1315,8 +1325,8 @@ function renderFarmScreen() {
 
   // Sync left iconic rail labels & active state
   const railMap = L === 'vi'
-    ? { 'rail-lbl-sat': 'Vệ tinh', 'rail-lbl-crops': 'Cây trồng', 'rail-lbl-live': 'Vật nuôi', 'rail-lbl-def': 'Phòng thủ', 'rail-lbl-story': 'Cốt truyện', 'rail-lbl-site': 'Vị trí', 'rail-lbl-map': 'Bản đồ' }
-    : { 'rail-lbl-sat': 'Satellite', 'rail-lbl-crops': 'Crops', 'rail-lbl-live': 'Animals', 'rail-lbl-def': 'Defense', 'rail-lbl-story': 'Story', 'rail-lbl-site': 'Site', 'rail-lbl-map': 'Map' };
+    ? { 'rail-lbl-sat': 'Vệ tinh', 'rail-lbl-crops': 'Cây trồng', 'rail-lbl-live': 'Vật nuôi', 'rail-lbl-def': 'Công trình', 'rail-lbl-story': 'Cốt truyện', 'rail-lbl-site': 'Vị trí', 'rail-lbl-map': 'Bản đồ' }
+    : { 'rail-lbl-sat': 'Satellite', 'rail-lbl-crops': 'Crops', 'rail-lbl-live': 'Animals', 'rail-lbl-def': 'Structures', 'rail-lbl-story': 'Story', 'rail-lbl-site': 'Site', 'rail-lbl-map': 'Map' };
   Object.entries(railMap).forEach(([id, txt]) => {
     const el = document.getElementById(id);
     if (el) el.textContent = txt;
@@ -1340,8 +1350,8 @@ function renderFarmScreen() {
   } else {
     drawerEl.classList.remove('hidden');
     const titles = L === 'vi'
-      ? { sat: '🛰️ Chỉ số Vệ tinh NASA', crops: '🌱 Chọn Giống Cây & Đất', livestock: '🐾 Vật nuôi & Thủy lợi', defense: '🛡️ Công trình Phòng thủ', story: '📖 Tiến độ & Cốt truyện', terrain: '📍 Vị trí & Địa hình' }
-      : { sat: '🛰️ NASA Metrics & Maps', crops: '🌱 Seeds & Soil', livestock: '🐾 Animals & Water', defense: '🛡️ Farm Defenses', story: '📖 Story & Progress', terrain: '📍 Site & Terrain' };
+      ? { sat: '🛰️ Chỉ số Vệ tinh NASA', crops: '🌱 Chọn Giống Cây & Đất', livestock: '🐾 Vật nuôi & Hệ thống Chuồng', defense: '🏗️ Công trình Nông trại', story: '📖 Tiến độ & Cốt truyện', terrain: '📍 Vị trí & Địa hình' }
+      : { sat: '🛰️ NASA Metrics & Maps', crops: '🌱 Seeds & Soil', livestock: '🐾 Livestock & Barns', defense: '🏗️ Farm Structures', story: '📖 Story & Progress', terrain: '📍 Site & Terrain' };
     document.getElementById('drawer-title').textContent = titles[state.activeDrawerTab] || 'Farm';
     if (state.activeDrawerTab === 'sat') renderSatDrawer(bodyEl, f, L, obs, sel, unc, fc);
     else if (state.activeDrawerTab === 'crops') renderCropsDrawer(bodyEl, f, L, sel, cropsMap, flowersMap, fc);
@@ -1517,19 +1527,40 @@ function openWaterTankModal() {
   const f = state.farm;
   const L = state.lang;
   if (!f) return;
+  const sel = f.grid[state.selectedTileIdx];
   const irrigNames = L === 'vi' ? ['Thủ công', 'Mương dẫn', 'Nhỏ giọt'] : ['Manual', 'Canal', 'Drip'];
-  showModal(L === 'vi' ? '💧 Thông tin Bình nước Trang trại' : '💧 Farm Water Tank Info', `
+  const upgCost = f.irrigLevel === 1 ? 180 : 350;
+  showModal(L === 'vi' ? '💧 Hệ thống Thủy lợi & Bình nước' : '💧 Water Tank & Irrigation System', `
     <div class="dict-item">
       <strong>${L === 'vi' ? 'Mực nước hiện tại:' : 'Current Water Level:'}</strong> ${f.waterTankPct}%<br/>
-      <strong>${L === 'vi' ? 'Hệ thống tưới:' : 'Irrigation System:'}</strong> ${irrigNames[f.irrigLevel - 1]} (Lv.${f.irrigLevel})<br/>
-      <span class="muted">${L === 'vi' ? 'Bình nước tự nạp thêm khi trời mưa. Khi mực nước thấp, hãy nhấn vào dòng sông để lấy thêm nước!' : 'Tank refills automatically with rain. Click the river when low to fetch more water!'}</span>
+      <strong>${L === 'vi' ? 'Hệ thống tưới:' : 'Irrigation System:'}</strong> ${irrigNames[f.irrigLevel - 1]}<br/>
+      <span class="muted">${L === 'vi' ? 'Bình nước tự nạp thêm khi trời mưa. Khi mực nước thấp, hãy ra sông lấy thêm nước!' : 'Tank refills automatically with rain. Fetch river water when low!'}</span>
     </div>
-    <button type="button" class="cozy-primary-btn" id="modal-go-river" style="margin-top:8px">🌊 ${L === 'vi' ? 'Cho nông dân ra sông lấy nước' : 'Send Farmer to River'}</button>
+    <div class="cozy-btn-row" style="margin-top:10px">
+      <button type="button" class="btn-primary-sm" id="tank-irrigate">💧 ${L === 'vi' ? 'Tưới Ô #' + sel.tileNum : 'Irrigate #' + sel.tileNum}</button>
+      <button type="button" class="btn-outline" id="modal-go-river">🌊 ${L === 'vi' ? 'Ra sông lấy nước' : 'Fetch River Water'}</button>
+      ${f.irrigLevel < 3 ? `<button type="button" class="btn-outline" id="tank-upg-irrig">⬆️ ${L === 'vi' ? 'Nâng cấp' : 'Upgrade'} (-${upgCost} Xu)</button>` : ''}
+    </div>
   `);
+  document.getElementById('tank-irrigate').onclick = () => {
+    irrigateSelectedTile();
+    openWaterTankModal();
+  };
   document.getElementById('modal-go-river').onclick = () => {
     document.getElementById('action-modal').classList.add('hidden');
-    state.farmCanvas?.moveFarmerTo(-3.4, 7.15, () => openRiverWaterModal());
+    openRiverWaterModal();
   };
+  const upgBtn = document.getElementById('tank-upg-irrig');
+  if (upgBtn) {
+    upgBtn.onclick = () => {
+      if (f.coins < upgCost) { alert(L === 'vi' ? 'Không đủ Xu!' : 'Not enough Coins!'); return; }
+      f.coins -= upgCost;
+      f.irrigLevel++;
+      state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, L === 'vi' ? '💧 Đã nâng cấp!' : '💧 Upgraded!', '#0284c7');
+      renderFarmScreen();
+      openWaterTankModal();
+    };
+  }
 }
 
 function harvestSelectedTile() {

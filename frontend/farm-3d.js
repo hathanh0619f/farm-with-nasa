@@ -1111,7 +1111,13 @@ export class Farm3DScene {
       const tileHeight = 0.24 + hOffset;
 
       let baseCol = 0xdbeafe;
-      if (this.viewOverlay === 'smap') {
+      if (this.viewOverlay === 'ndvi') {
+        if (!tile.cropId) baseCol = 0xd6b88d;
+        else if (tile.moisture < 30) baseCol = 0xeab308;
+        else if (tile.stage === 'sprouting') baseCol = 0xa3e635;
+        else if (tile.stage === 'vegetative') baseCol = 0x4ade80;
+        else baseCol = 0x16a34a;
+      } else if (this.viewOverlay === 'smap') {
         baseCol = tile.moisture < 35 ? 0xfbbf24 : tile.moisture > 78 ? 0x38bdf8 : 0x86efac;
       } else if (this.viewOverlay === 'gpm') {
         baseCol = this.farm.lastObs.rainMm > 15 ? 0x60a5fa : 0xbae6fd;
