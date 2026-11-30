@@ -54,6 +54,7 @@
       <span class="shooting-star s3"></span>
     </div>
   </div>
+  <canvas id="home-starfield-canvas" class="home-starfield-canvas" aria-hidden="true"></canvas>
 
   <!-- 1. Floating Rounded Frosted-Glass Top Toolbar -->
   <header class="topbar topbar-glass">
@@ -62,8 +63,8 @@
     </div>
     <nav class="topbar-actions" aria-label="Top Toolbar">
       <a href="#how-to-play" id="nav-how-btn" class="btn-outline nav-link">How to Play</a>
-      <a href="#data-sources" id="nav-data-btn" class="btn-outline nav-link">Data</a>
       <a href="#developers" id="nav-devs-btn" class="btn-outline nav-link">Developers</a>
+      <a href="./data.html" target="_blank" rel="noopener noreferrer" id="nav-data-btn" class="btn-outline nav-link">Data</a>
       <a href="./api.html" target="_blank" rel="noopener noreferrer" id="nav-api-btn" class="btn-outline nav-link">API ↗</a>
 
       <div class="lang-picker" id="lang-picker">
@@ -134,18 +135,18 @@
       <div class="two-grid" id="mech-cards"></div>
     </section>
 
-    <!-- 6. Data Sources & Reference Links -->
-    <section id="data-sources" class="home-section ref-section">
-      <h2 id="sec-data-title" class="sec-title"></h2>
-      <p id="sec-data-desc" class="muted ref-section-desc"></p>
-      <div class="three-grid" id="data-cards"></div>
-    </section>
-
-    <!-- 7. Developers (8 Team Members) -->
+    <!-- 6. Developers (8 Team Members) -->
     <section id="developers" class="home-section">
       <h2 id="sec-dev-title" class="sec-title"></h2>
       <p id="sec-dev-desc" class="muted"></p>
       <div class="four-grid" id="dev-cards"></div>
+    </section>
+
+    <!-- 7. Selected NASA Datasets & Reference Links -->
+    <section id="data-sources" class="home-section ref-section">
+      <h2 id="sec-data-title" class="sec-title"></h2>
+      <p id="sec-data-desc" class="muted ref-section-desc"></p>
+      <div class="three-grid" id="data-cards"></div>
     </section>
 
     <!-- 8. Bottom CTA Banner -->
@@ -281,6 +282,99 @@
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
+    // 1. 3D-Force-Graph Inspired Interactive Starfield Background (Mouse Reactive)
+    (function initInteractiveStarfield() {
+      const sf = document.getElementById('home-starfield-canvas');
+      if (!sf) return;
+      const ctx = sf.getContext('2d');
+      let w = (sf.width = window.innerWidth);
+      let h = (sf.height = window.innerHeight);
+      const mouse = { x: w * 0.5, y: h * 0.4, vx: 0, vy: 0, active: false };
+
+      const N = 85;
+      const nodes = Array.from({ length: N }, () => {
+        const bx = Math.random() * w;
+        const by = Math.random() * h;
+        return {
+          x: bx, y: by, bx, by,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: (Math.random() - 0.5) * 0.25,
+          r: 1.1 + Math.random() * 1.9,
+          phase: Math.random() * Math.PI * 2,
+        };
+      });
+
+      window.addEventListener('resize', () => {
+        w = sf.width = window.innerWidth;
+        h = sf.height = window.innerHeight;
+      });
+      window.addEventListener('mousemove', (e) => {
+        mouse.vx = e.clientX - mouse.x;
+        mouse.vy = e.clientY - mouse.y;
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      });
+
+      let tick = 0;
+      function drawStars() {
+        tick += 0.02;
+        ctx.clearRect(0, 0, w, h);
+        const isNight = document.documentElement.getAttribute('data-theme') !== 'day';
+
+        for (let i = 0; i < N; i++) {
+          const n = nodes[i];
+          // Spring back to base + gentle drift
+          n.vx += (n.bx - n.x) * 0.004;
+          n.vy += (n.by - n.y) * 0.004;
+          if (mouse.active) {
+            const dx = n.x - mouse.x;
+            const dy = n.y - mouse.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 155 && dist > 1) {
+              const force = (1 - dist / 155) * 1.35;
+              n.vx += (dx / dist) * force + mouse.vx * 0.015;
+              n.vy += (dy / dist) * force + mouse.vy * 0.015;
+            }
+          }
+          n.vx *= 0.92;
+          n.vy *= 0.92;
+          n.x += n.vx;
+          n.y += n.vy;
+
+          const twinkle = 0.55 + 0.45 * Math.sin(tick * 1.8 + n.phase);
+          ctx.fillStyle = isNight
+            ? `rgba(255, 255, 255, ${(0.85 * twinkle).toFixed(2)})`
+            : `rgba(255, 255, 255, ${(0.72 * twinkle).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle force-graph links between nearby nodes & mouse
+          for (let j = i + 1; j < N; j++) {
+            const m = nodes[j];
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < 92) {
+              const alpha = (1 - d / 92) * (isNight ? 0.24 : 0.18);
+              ctx.strokeStyle = isNight
+                ? `rgba(186, 230, 253, ${alpha.toFixed(2)})`
+                : `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.stroke();
+            }
+          }
+        }
+        mouse.vx *= 0.8;
+        mouse.vy *= 0.8;
+        requestAnimationFrame(drawStars);
+      }
+      drawStars();
+    })();
+
+    // 2. Cute 3D Stylized Earth (with 3D trees, snow peak, puffy clouds) + 3D Stylized Satellite
     (function initHeroGlobe() {
       const canvas = document.getElementById('hero-globe-canvas');
       if (!canvas) return;
@@ -289,31 +383,30 @@
       renderer.setSize(440, 340, false);
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(36, 440 / 340, 0.1, 100);
-      camera.position.set(0, 1.1, 6.2);
+      const camera = new THREE.PerspectiveCamera(35, 440 / 340, 0.1, 100);
+      camera.position.set(0, 0.9, 6.4);
       camera.lookAt(0, 0, 0);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.95));
-      const sun = new THREE.DirectionalLight(0xfffbeb, 1.35);
-      sun.position.set(5, 4, 5);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.05));
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.4);
+      sun.position.set(5, 5, 6);
       scene.add(sun);
-      const rim = new THREE.DirectionalLight(0x7dd3fc, 0.55);
-      rim.position.set(-5, -2, -4);
+      const rim = new THREE.DirectionalLight(0x38bdf8, 0.7);
+      rim.position.set(-5, -2, -3);
       scene.add(rim);
 
-      // Smooth high-resolution procedural Earth texture
+      // Bright clay/eco-sim Earth texture
       const texCanvas = document.createElement('canvas');
       texCanvas.width = 1024;
       texCanvas.height = 512;
       const ctx = texCanvas.getContext('2d');
       const oceanGrad = ctx.createLinearGradient(0, 0, 0, 512);
-      oceanGrad.addColorStop(0, '#1e5f8a');
-      oceanGrad.addColorStop(0.5, '#0b74b8');
-      oceanGrad.addColorStop(1, '#1e5f8a');
+      oceanGrad.addColorStop(0, '#0284c7');
+      oceanGrad.addColorStop(0.5, '#0ea5e9');
+      oceanGrad.addColorStop(1, '#0284c7');
       ctx.fillStyle = oceanGrad;
       ctx.fillRect(0, 0, 1024, 512);
 
-      // Smooth organic continents (Americas, Eurasia, Africa, Australia)
       const drawLand = (pts, fill) => {
         ctx.fillStyle = fill;
         ctx.beginPath();
@@ -326,65 +419,100 @@
         ctx.closePath();
         ctx.fill();
       };
-      // North America
-      drawLand([[130,85],[255,75],[300,135],[260,195],[215,235],[180,210],[140,145]], '#2e9e54');
-      // South America
-      drawLand([[235,250],[310,265],[340,325],[295,415],[255,435],[240,340]], '#228b46');
-      // Europe & Asia
-      drawLand([[460,90],[620,75],[810,95],[885,155],[830,235],[740,260],[645,235],[555,215],[475,180],[445,130]], '#2b9348');
-      // Savanna / arid belts
-      drawLand([[500,195],[615,185],[640,225],[535,245]], '#c4933f');
-      // Africa
-      drawLand([[465,205],[565,205],[610,270],[575,375],[520,395],[480,315],[445,255]], '#38a169');
-      drawLand([[465,215],[555,212],[570,255],[475,260]], '#d69e2e');
-      // Australia
-      drawLand([[765,320],[865,315],[885,375],[820,400],[760,370]], '#d97706');
-      // Polar ice caps
-      ctx.fillStyle = '#f1f5f9';
-      ctx.fillRect(0, 0, 1024, 34);
-      ctx.fillRect(0, 478, 1024, 34);
+      drawLand([[135,90],[260,80],[305,140],[260,200],[210,235],[175,205],[140,145]], '#84cc16');
+      drawLand([[235,250],[315,268],[345,328],[295,418],[255,435],[240,340]], '#a3e635');
+      drawLand([[460,92],[630,78],[820,98],[885,155],[830,235],[740,260],[645,235],[555,215],[475,180],[445,130]], '#84cc16');
+      drawLand([[465,205],[565,205],[610,270],[575,375],[520,395],[480,315],[445,255]], '#65a30d');
+      drawLand([[465,210],[560,208],[575,255],[472,262]], '#facc15'); // Sahara gold
+      drawLand([[765,320],[865,315],[885,375],[820,400],[760,370]], '#84cc16');
 
       const earthTex = new THREE.CanvasTexture(texCanvas);
       earthTex.colorSpace = THREE.SRGBColorSpace;
+
+      const earthGroup = new THREE.Group();
+      scene.add(earthGroup);
+
+      const R = 1.62;
       const earth = new THREE.Mesh(
-        new THREE.SphereGeometry(1.75, 64, 48),
-        new THREE.MeshStandardMaterial({ map: earthTex, roughness: 0.72, metalness: 0.05 })
+        new THREE.SphereGeometry(R, 64, 48),
+        new THREE.MeshStandardMaterial({ map: earthTex, roughness: 0.58, metalness: 0.04 })
       );
-      scene.add(earth);
+      earthGroup.add(earth);
 
-      // Soft cloud veil
-      const cloudCanvas = document.createElement('canvas');
-      cloudCanvas.width = 512;
-      cloudCanvas.height = 256;
-      const cctx = cloudCanvas.getContext('2d');
-      cctx.fillStyle = 'rgba(255,255,255,0.52)';
-      for (let i = 0; i < 42; i++) {
-        const cx = (i * 113) % 512;
-        const cy = 28 + ((i * 67) % 200);
-        cctx.beginPath();
-        cctx.ellipse(cx, cy, 26 + (i % 4) * 10, 8 + (i % 3) * 4, 0.2, 0, Math.PI * 2);
-        cctx.fill();
-      }
-      const clouds = new THREE.Mesh(
-        new THREE.SphereGeometry(1.785, 48, 36),
-        new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(cloudCanvas), transparent: true, opacity: 0.55, depthWrite: false })
+      // Helper to place 3D miniature props radially on the Earth sphere
+      const placeOnSphere = (obj, latDeg, lonDeg, offset = 0) => {
+        const phi = (90 - latDeg) * (Math.PI / 180);
+        const theta = (lonDeg + 180) * (Math.PI / 180);
+        const dir = new THREE.Vector3(
+          -Math.sin(phi) * Math.cos(theta),
+          Math.cos(phi),
+          Math.sin(phi) * Math.sin(theta)
+        ).normalize();
+        obj.position.copy(dir).multiplyScalar(R + offset);
+        obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        earthGroup.add(obj);
+      };
+
+      // Cute 3D Trees on continents
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+      const crownMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.72 });
+      const addMiniTree = (lat, lon, s = 1) => {
+        const tree = new THREE.Group();
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * s, 0.045 * s, 0.14 * s, 8), trunkMat);
+        tr.position.y = 0.07 * s;
+        const cr = new THREE.Mesh(new THREE.SphereGeometry(0.11 * s, 12, 10), crownMat);
+        cr.position.y = 0.18 * s;
+        tree.add(tr, cr);
+        placeOnSphere(tree, lat, lon, -0.02);
+      };
+      [[42, -100, 1.0], [36, -92, 0.85], [-12, -58, 1.05], [-18, -52, 0.9], [48, 18, 0.95], [12, 105, 1.0], [-25, 134, 0.9]].forEach(
+        ([la, lo, s]) => addMiniTree(la, lo, s)
       );
-      scene.add(clouds);
 
-      // Soft atmospheric halo
+      // Cute 3D Snow-Capped Mountain
+      const mtn = new THREE.Group();
+      const mBase = new THREE.Mesh(
+        new THREE.ConeGeometry(0.24, 0.34, 8),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 })
+      );
+      mBase.position.y = 0.15;
+      const mCap = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.14, 8),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 })
+      );
+      mCap.position.y = 0.27;
+      mtn.add(mBase, mCap);
+      placeOnSphere(mtn, 56, -112, -0.04);
+
+      // Puffy 3D White Clouds
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+      const addPuffyCloud = (lat, lon) => {
+        const cl = new THREE.Group();
+        [[0, 0, 0, 0.12], [-0.11, -0.02, 0, 0.09], [0.11, -0.02, 0, 0.09]].forEach(([x, y, z, r]) => {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), cloudMat);
+          puff.position.set(x, y, z);
+          cl.add(puff);
+        });
+        placeOnSphere(cl, lat, lon, 0.18);
+      };
+      addPuffyCloud(32, -35);
+      addPuffyCloud(-22, 12);
+      addPuffyCloud(18, 135);
+
+      // Soft glowing sky halo
       const halo = new THREE.Mesh(
-        new THREE.SphereGeometry(1.92, 48, 36),
-        new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.18, side: THREE.BackSide })
+        new THREE.SphereGeometry(1.78, 48, 36),
+        new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.22, side: THREE.BackSide })
       );
       scene.add(halo);
 
-      // Fixed tilted orbit ring + NASA Satellite
+      // Orbit Ring + Cute 3D Stylized NASA Satellite (matching reference image)
       const orbitGroup = new THREE.Group();
-      orbitGroup.rotation.z = 0.34;
-      orbitGroup.rotation.x = 0.28;
+      orbitGroup.rotation.z = 0.32;
+      orbitGroup.rotation.x = 0.26;
       scene.add(orbitGroup);
 
-      const orbitRadius = 2.48;
+      const orbitRadius = 2.42;
       const ringPts = [];
       for (let i = 0; i <= 96; i++) {
         const a = (i / 96) * Math.PI * 2;
@@ -392,38 +520,56 @@
       }
       const orbitLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(ringPts),
-        new THREE.LineDashedMaterial({ color: 0x15803d, dashSize: 0.14, gapSize: 0.1, transparent: true, opacity: 0.55 })
+        new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.14, gapSize: 0.1, transparent: true, opacity: 0.55 })
       );
       orbitLine.computeLineDistances();
       orbitGroup.add(orbitLine);
 
       const sat = new THREE.Group();
-      const satBody = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.14, 0.24),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.55, roughness: 0.3 })
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+      const blueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.2 });
+      const yellowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.25 });
+
+      const bodyCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.26, 18), whiteMat);
+      const topCap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), blueMat);
+      topCap.position.y = 0.13;
+      const goldRing = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 18), yellowMat);
+      goldRing.position.y = 0.1;
+      const botRing = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 18), yellowMat);
+      botRing.position.y = -0.14;
+      const lens = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), blueMat);
+      lens.position.z = 0.13;
+
+      // Top Parabolic Dish + Antenna Tip
+      const dish = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.04, 0.08, 18, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, side: THREE.DoubleSide, roughness: 0.35 })
       );
-      const panelMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.4, roughness: 0.35 });
-      const panelL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.16), panelMat);
-      panelL.position.x = -0.32;
-      const panelR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.16), panelMat);
-      panelR.position.x = 0.32;
-      const beam = new THREE.Mesh(
-        new THREE.ConeGeometry(0.24, 0.72, 18, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false })
-      );
-      beam.rotation.z = Math.PI / 2;
-      beam.position.x = -0.45;
-      sat.add(satBody, panelL, panelR, beam);
+      dish.position.y = 0.28;
+      const dishTip = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), yellowMat);
+      dishTip.position.y = 0.36;
+
+      // Twin Solar Panels
+      const panelL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.025), blueMat);
+      panelL.position.x = -0.34;
+      const panelR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.025), blueMat);
+      panelR.position.x = 0.34;
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 8), yellowMat);
+      armL.rotation.z = Math.PI / 2;
+      armL.position.x = -0.16;
+      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 8), yellowMat);
+      armR.rotation.z = Math.PI / 2;
+      armR.position.x = 0.16;
+
+      sat.add(bodyCyl, topCap, goldRing, botRing, lens, dish, dishTip, panelL, panelR, armL, armR);
       orbitGroup.add(sat);
 
       let t = 0;
       function animate() {
-        t += 0.012;
-        earth.rotation.y += 0.0045;
-        clouds.rotation.y += 0.006;
+        t += 0.011;
+        earthGroup.rotation.y += 0.0045;
         sat.position.set(Math.cos(t) * orbitRadius, 0, Math.sin(t) * orbitRadius);
         sat.lookAt(0, 0, 0);
-        sat.rotateY(Math.PI / 2);
         renderer.render(scene, camera);
         requestAnimationFrame(animate);
       }

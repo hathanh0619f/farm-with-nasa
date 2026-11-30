@@ -1,8 +1,8 @@
 :root,
 [data-theme="night"] {
   --bg: #070d1f;
-  --surface: rgba(15, 23, 42, 0.72);
-  --surface-2: rgba(15, 23, 42, 0.45);
+  --surface: rgba(15, 23, 42, 0.52);
+  --surface-2: rgba(15, 23, 42, 0.36);
   --border: rgba(148, 163, 184, 0.28);
   --text: #f8fafc;
   --muted: #cbd5e1;
@@ -12,25 +12,25 @@
   --success: #22c55e;
   --warning: #f59e0b;
   --danger: #ef4444;
-  --glass-bg: rgba(15, 23, 42, 0.56);
-  --glass-bg-hover: rgba(15, 23, 42, 0.76);
+  --glass-bg: rgba(15, 23, 42, 0.46);
+  --glass-bg-hover: rgba(15, 23, 42, 0.68);
 }
 
 [data-theme="day"] {
   --bg: #effaf1;
-  --surface: rgba(255, 255, 255, 0.94);
-  --surface-2: #ebf7ee;
-  --border: #ccebd6;
+  --surface: rgba(255, 255, 255, 0.56);
+  --surface-2: rgba(235, 247, 238, 0.52);
+  --border: rgba(140, 205, 162, 0.65);
   --text: #0e4920;
-  --muted: #4b5e55;
+  --muted: #3e5449;
   --primary: #0d6e2e;
   --primary-lip: #084a1e;
   --primary-fg: #ffffff;
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
-  --glass-bg: rgba(255, 255, 255, 0.88);
-  --glass-bg-hover: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.48);
+  --glass-bg-hover: rgba(255, 255, 255, 0.72);
 }
 
 * { box-sizing: border-box; }
@@ -123,6 +123,8 @@ body {
   border-radius: 12px;
   padding: 14px;
   min-width: 0;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 .flex-col-between { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -2478,6 +2480,24 @@ button:active {
   aspect-ratio: 440 / 340;
   height: auto;
   display: block;
+}
+
+/* Interactive Starfield & Force-Graph Background + Frosted Glass Cards */
+.home-starfield-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+}
+.home-main, .topbar-glass {
+  position: relative;
+  z-index: 10;
+}
+.stat-box, .ref-card, .cta-banner, .site-footer, .btn-outline {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 .hero-visual-frame {
   position: relative;

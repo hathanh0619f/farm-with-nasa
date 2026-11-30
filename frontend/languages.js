@@ -95,8 +95,8 @@ const EN_BASE = {
     ['⚠️ Active Data Traps & Anti-Softlock', 'Interactive traps test SMAP 5 cm depth, 2 m T2M vs barn THI, observation latency, and noisy forecasts. If sustainability drops below 0.80 with zero Coins, free cover crops restore your soil.'],
   ],
 
-  dataTitle: 'Data Sources & Reference Links',
-  dataDesc: 'All datasets and agronomic baselines used to power the simulation and educational content:',
+  dataTitle: 'Selected NASA Datasets & References',
+  dataDesc: 'Key NASA datasets and agronomic references featured in this web game (open the Data tab above for the full challenge catalog):',
   dataLinks: [
     ['NASA POWER Project (Agroclimatology)', 'https://power.larc.nasa.gov/', 'Daily 2006–2025 weather and climatology (T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT).'],
     ['NASA Worldview / GIBS', 'https://worldview.earthdata.nasa.gov/', 'Global satellite imagery layers displayed inside the in-game NASA Satellite Tablet.'],
@@ -193,8 +193,8 @@ const VI_TEXT = {
     ['⚠️ Bẫy Dữ liệu & Chống bế tắc', 'Cảnh báo chủ động bẫy SMAP 5 cm, T2M 2 m, độ trễ và dự báo nhiễu. Nếu cạn Xu & đất bạc màu (<0.80×), game cấp gói đậu tương/hướng dương cải tạo đất miễn phí.'],
   ],
 
-  dataTitle: 'Nguồn Dữ liệu & Đường dẫn Tham khảo',
-  dataDesc: 'Toàn bộ bộ dữ liệu mở thật của NASA và tài liệu nông học chuẩn hóa phục vụ mô phỏng:',
+  dataTitle: 'Một số Tài liệu & Dữ liệu NASA Tiêu biểu',
+  dataDesc: 'Một số nguồn dữ liệu và tài liệu NASA tiêu biểu được sử dụng trực tiếp trong web game (xem danh sách đầy đủ ở mục Dữ liệu trên thanh công cụ):',
   dataLinks: [
     ['NASA POWER Project (Nông nghiệp)', 'https://power.larc.nasa.gov/', 'Dữ liệu ngày 2006–2025 và khí hậu nhiều năm (T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT).'],
     ['NASA Worldview / GIBS', 'https://worldview.earthdata.nasa.gov/', 'Lớp ảnh vệ tinh toàn cầu tích hợp trong Thiết bị Cầm tay Vệ tinh NASA.'],

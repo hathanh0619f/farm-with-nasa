@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dữ liệu NASA — Farm with NASA</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('farm_with_nasa_theme');
+        if (t === 'day' || t === 'night') {
+          document.documentElement.setAttribute('data-theme', t);
+        } else {
+          var h = new Date().getHours();
+          document.documentElement.setAttribute('data-theme', h >= 6 && h < 18 ? 'day' : 'night');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=20261130s" />
+</head>
+<body class="home-body">
+  <div id="sky-backdrop" class="sky-backdrop" aria-hidden="true">
+    <div class="sky-gradient sky-day"></div>
+    <div class="sky-gradient sky-night"></div>
+    <div class="celestial-stage">
+      <div class="sun-orb"></div>
+      <div class="moon-orb"><span class="crater c1"></span><span class="crater c2"></span><span class="crater c3"></span></div>
+    </div>
+    <div class="clouds-layer"><div class="cloud cl-1"></div><div class="cloud cl-2"></div><div class="cloud cl-3"></div></div>
+    <div class="stars-layer" id="data-stars"></div>
+    <div class="shooting-stars"><span class="shooting-star s1"></span><span class="shooting-star s2"></span></div>
+  </div>
+
+  <header class="topbar topbar-glass">
+    <div class="brand">
+      <a href="./index.html" class="badge nav-link">NASA SPACE APPS</a>
+      <a href="./home.html" id="data-home-btn" class="btn-outline nav-link">🏠 Trang chủ</a>
+    </div>
+    <nav class="topbar-actions">
+      <a href="./api.html" id="data-api-btn" class="btn-outline nav-link">API ↗</a>
+      <a href="./game.html" id="data-play-btn" class="btn-primary-sm nav-link">🚀 Chơi Web Game</a>
+      <div class="lang-picker" id="lang-picker">
+        <button id="home-lang-btn" class="btn-outline" type="button" aria-haspopup="listbox" aria-expanded="false">
+          🌐 <span id="current-lang-label">EN</span> ▾
+        </button>
+        <div id="lang-dropdown" class="lang-dropdown hidden" role="listbox">
+          <input id="lang-search" class="lang-search" type="search" placeholder="Search country or language..." autocomplete="off" />
+          <div id="lang-list" class="lang-list"></div>
+        </div>
+      </div>
+      <button id="theme-toggle-btn" class="btn-outline theme-toggle-btn" type="button" aria-label="Toggle Day/Night">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container home-main">
+    <section class="hero-card">
+      <div class="hero-content">
+        <div class="eyebrow" id="data-eyebrow">NASA Space Apps Challenge · Farm Navigators</div>
+        <h1 id="data-h1" class="hero-project-title" style="font-size:clamp(1.7rem,3.2vw,2.3rem);margin:6px 0">Danh mục Toàn bộ Dữ liệu NASA &amp; Nguồn Mở</h1>
+        <p id="data-lead" class="muted" style="max-width:780px"></p>
+      </div>
+    </section>
+
+    <section class="home-section">
+      <h2 id="data-sec-nasa" class="sec-title"></h2>
+      <div class="three-grid" id="full-nasa-cards"></div>
+    </section>
+
+    <section class="home-section">
+      <h2 id="data-sec-agro" class="sec-title"></h2>
+      <div class="three-grid" id="full-agro-cards"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261130o';
+
+    bindThemeToggle();
+    populateStars('data-stars', 65);
+
+    const DATA_I18N = {
+      en: {
+        title: 'NASA Datasets — Farm with NASA',
+        homeBtn: '🏠 Home',
+        playBtn: '🚀 Play Web Game',
+        h1: 'Complete NASA & Challenge Dataset Catalog',
+        lead: 'Full inventory of NASA Earth-observation datasets, spatial layers, and agronomic models provided by the NASA Space Apps Farm Navigators challenge and integrated into Farm with NASA.',
+        secNasa: '1. NASA Earth Observation Datasets & Portals',
+        secAgro: '2. Agronomic Baselines, Livestock & Interactive Mapping',
+        nasaItems: [
+          ['NASA POWER Project (Agroclimatology)', 'https://power.larc.nasa.gov/', '0.5° × 0.5° (~50 km) daily & climatology time series (2006–2025): T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT.'],
+          ['NASA Worldview / GIBS WMTS', 'https://worldview.earthdata.nasa.gov/', 'Global Imagery Browse Services delivering MODIS Terra/Aqua true-color reflectance, NDVI vegetation, and near-real-time layers.'],
+          ['GPM IMERG Precipitation', 'https://gpm.nasa.gov/data/imerg', 'Global Precipitation Measurement (~4 h observation latency) used for heavy-rain alerts & Urea leaching prevention.'],
+          ['SMAP L3 / Root-Zone Moisture', 'https://smap.jpl.nasa.gov/', 'Soil Moisture Active Passive sensing top 5 cm surface moisture (GWETTOP) vs deeper root-zone moisture (GWETROOT).'],
+          ['NASA Crop-CASMA Portal', 'https://nassgeo.csiss.gmu.edu/CropCASMA/', 'Crop Condition and Soil Moisture Analytics combining SMAP & MODIS NDVI for agricultural drought & wetness monitoring.'],
+          ['NASADEM / SRTM Elevation (30 m)', 'https://www.earthdata.nasa.gov/learn/backgrounders', '30 m digital elevation & slope dataset revealed as Fog of War clears, driving runoff and flood risk.'],
+          ['HLS 30 m (Landsat + Sentinel-2)', 'https://hls.gsfc.nasa.gov/', 'Harmonized Landsat Sentinel-2 30 m surface reflectance & NDVI benchmark for plot-level reality checks.'],
+          ['Global ESI / MODIS ET (MOD16)', 'https://www.earthdata.nasa.gov/topics/human-dimensions/heat', 'Evaporative Stress Index and evapotranspiration anomalies for early detection of flash drought.'],
+          ['VIIRS 375 m Vegetation & Thermal', 'https://www.earthdata.nasa.gov/', 'Intermediate 375 m resolution lens inside the Satellite Tablet bridging 50 km POWER and 30 m HLS.'],
+        ],
+        agroItems: [
+          ['FAO EcoCrop & GAEZ', 'https://gaez.fao.org/', 'Optimal temperature, rainfall, GDD maturity, and root-depth baselines for all 16 global crops in Farm with NASA.'],
+          ['Thom / NOAA THI Livestock Index', 'https://www.weather.gov/', 'Temperature-Humidity Index (72–89 scale) governing cattle, goat, sheep, and poultry heat-stress management in barns.'],
+          ['OpenStreetMap & Leaflet', 'https://leafletjs.com/', 'Interactive world map tiles with 5°/0.5° climate-colored land grid cells and 50 km / 375 m / 30 m zoom overlays.'],
+        ],
+      },
+      vi: {
+        title: 'Dữ liệu NASA — Farm with NASA',
+        homeBtn: '🏠 Trang chủ',
+        playBtn: '🚀 Chơi Web Game',
+        h1: 'Danh mục Đầy đủ Dữ liệu NASA & Nguồn Thử thách',
+        lead: 'Tổng hợp toàn bộ các bộ dữ liệu quan sát Trái Đất của NASA, lớp ảnh vệ tinh và mô hình nông học từ thử thách NASA Space Apps Farm Navigators được tích hợp trong Farm with NASA.',
+        secNasa: '1. Bộ dữ liệu & Cổng Quan sát Trái Đất của NASA',
+        secAgro: '2. Chuẩn Nông học, Vật nuôi & Bản đồ Tương tác',
+        nasaItems: [
+          ['NASA POWER Project (Khí tượng Nông nghiệp)', 'https://power.larc.nasa.gov/', 'Chuỗi dữ liệu ngày & khí hậu nhiều năm 2006–2025 lưới 0.5° × 0.5° (~50 km): T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT.'],
+          ['NASA Worldview / GIBS WMTS', 'https://worldview.earthdata.nasa.gov/', 'Dịch vụ ảnh vệ tinh toàn cầu cung cấp ảnh MODIS, chỉ số thực vật NDVI và lớp phủ khí tượng theo ngày.'],
+          ['GPM IMERG (Lượng mưa Toàn cầu)', 'https://gpm.nasa.gov/data/imerg', 'Dữ liệu mưa vệ tinh (độ trễ quan trắc ~4 giờ) phục vụ cảnh báo mưa lớn và chống rửa trôi phân đạm Urea.'],
+          ['SMAP L3 / Độ ẩm Đất (5 cm & Vùng rễ)', 'https://smap.jpl.nasa.gov/', 'Vệ tinh SMAP đo độ ẩm lớp đất mặt 0–5 cm (GWETTOP) và độ ẩm tầng rễ (GWETROOT).'],
+          ['NASA Crop-CASMA Portal', 'https://nassgeo.csiss.gmu.edu/CropCASMA/', 'Cổng phân tích độ ẩm đất và sức khỏe cây trồng kết hợp SMAP & MODIS NDVI.'],
+          ['NASADEM / SRTM (Địa hình 30 m)', 'https://www.earthdata.nasa.gov/learn/backgrounders', 'Mô hình số độ cao & độ dốc (~30 m) mở khóa qua sương mù để tính nguy cơ ngập trũng và rửa trôi.'],
+          ['HLS 30 m (Landsat + Sentinel-2)', 'https://hls.gsfc.nasa.gov/', 'Ảnh vệ tinh hòa hợp độ phân giải 30 m dùng để đối chiếu NDVI mô phỏng với thực tế từng thửa ruộng.'],
+          ['Global ESI / MODIS ET (MOD16)', 'https://www.earthdata.nasa.gov/topics/human-dimensions/heat', 'Chỉ số căng thẳng bay hơi toàn cầu giúp phát hiện sớm hạn hán ngầm trước khi cây héo.'],
+          ['VIIRS 375 m (Độ phân giải Trung gian)', 'https://www.earthdata.nasa.gov/', 'Mức kính lọc 375 m trên Thiết bị Cầm tay Vệ tinh, cầu nối giữa lưới 50 km POWER và 30 m HLS.'],
+        ],
+        agroItems: [
+          ['FAO EcoCrop & GAEZ', 'https://gaez.fao.org/', 'Ngưỡng nhiệt độ, lượng mưa, tích ôn GDD và độ sâu rễ chuẩn hóa cho toàn bộ 16 loài cây trồng trong game.'],
+          ['Chỉ số Nhiệt–Ẩm Thom / NOAA THI', 'https://www.weather.gov/', 'Thang đo THI (72–89) điều khiển cảnh báo stress nhiệt và làm mát chuồng trại vật nuôi.'],
+          ['OpenStreetMap & Leaflet', 'https://leafletjs.com/', 'Bản đồ tương tác toàn cầu chia lưới 5° / 0.5° theo 5 nhóm khí hậu và loại trừ vùng biển/đại dương.'],
+        ],
+      },
+    };
+
+    function renderDataPage(code) {
+      const t = code === 'vi' ? DATA_I18N.vi : DATA_I18N.en;
+      document.title = t.title;
+      document.getElementById('data-home-btn').textContent = t.homeBtn;
+      document.getElementById('data-play-btn').textContent = t.playBtn;
+      document.getElementById('data-h1').textContent = t.h1;
+      document.getElementById('data-lead').textContent = t.lead;
+      document.getElementById('data-sec-nasa').textContent = t.secNasa;
+      document.getElementById('data-sec-agro').textContent = t.secAgro;
+      const renderCards = (items) => items.map(([name, url, desc]) => `
+        <a href="${url}" target="_blank" rel="noopener noreferrer" class="ref-card">
+          <div class="ref-title">${name} ↗</div>
+          <p class="ref-desc">${desc}</p>
+        </a>
+      `).join('');
+      document.getElementById('full-nasa-cards').innerHTML = renderCards(t.nasaItems);
+      document.getElementById('full-agro-cards').innerHTML = renderCards(t.agroItems);
+    }
+
+    initLangPicker({ onSelect: (code) => renderDataPage(code) });
+    renderDataPage(getSavedLangCode());
+  </script>
+</body>
+</html>
