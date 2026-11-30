@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261130s" />
+  <link rel="stylesheet" href="./styles.css?v=20261201a" />
 </head>
 <body class="home-body">
   <!-- Animated Real-Time Day/Night Sky Backdrop with Morph Transitions -->
@@ -350,12 +350,12 @@
           ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
           ctx.fill();
 
-          // Subtle force-graph links between nearby nodes & mouse
+          // Subtle force-graph links between nearby nodes
           for (let j = i + 1; j < N; j++) {
             const m = nodes[j];
             const d = Math.hypot(n.x - m.x, n.y - m.y);
-            if (d < 92) {
-              const alpha = (1 - d / 92) * (isNight ? 0.24 : 0.18);
+            if (d < 72) {
+              const alpha = (1 - d / 72) * (isNight ? 0.16 : 0.14);
               ctx.strokeStyle = isNight
                 ? `rgba(186, 230, 253, ${alpha.toFixed(2)})`
                 : `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
@@ -387,11 +387,11 @@
       camera.position.set(0, 0.9, 6.4);
       camera.lookAt(0, 0, 0);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.05));
-      const sun = new THREE.DirectionalLight(0xfffbeb, 1.4);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.45);
       sun.position.set(5, 5, 6);
       scene.add(sun);
-      const rim = new THREE.DirectionalLight(0x38bdf8, 0.7);
+      const rim = new THREE.DirectionalLight(0x7dd3fc, 0.85);
       rim.position.set(-5, -2, -3);
       scene.add(rim);
 
@@ -435,7 +435,7 @@
       const R = 1.62;
       const earth = new THREE.Mesh(
         new THREE.SphereGeometry(R, 64, 48),
-        new THREE.MeshStandardMaterial({ map: earthTex, roughness: 0.58, metalness: 0.04 })
+        new THREE.MeshStandardMaterial({ map: earthTex, roughness: 0.45, metalness: 0.04 })
       );
       earthGroup.add(earth);
 
