@@ -76,7 +76,7 @@ export function createInitialGrid(station) {
       areaHa: areas[i],
       unlockCost: 0,
       unlocked: true,
-      scanned: true,
+      scanned: isCenter,
       elevationM: Number((baseElev + elevOffset).toFixed(1)),
       slopeDeg: slope,
       cropId: null,
@@ -111,8 +111,8 @@ export function isAdjacentToUnlocked(grid, targetIdx) {
   return dirs.some(([dr, dc]) => {
     const nr = t.row + dr;
     const nc = t.col + dc;
-    if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5) return false;
-    return grid[nr * 5 + nc].unlocked;
+    if (nr < 0 || nr >= 3 || nc < 0 || nc >= 3) return false;
+    return grid[nr * 3 + nc].unlocked;
   });
 }
 

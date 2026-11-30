@@ -833,8 +833,24 @@ function smartSkipDays() {
     const nextTuple = state.farm.dailyRows[state.farm.dayIdx + 1];
     state.farm = stepOneDay(state.farm, dayTuple, nextTuple, state.profiles, state.farm.dailyRows, state.farm.dayIdx);
     steps++;
-    if (state.farm.alerts.length > 0) break;
+    const obs = state.farm.lastObs;
+    const fc = simulatedForecast(state.farm.dailyRows, state.farm.dayIdx);
+    const sel = state.farm.grid[state.selectedTileIdx];
+    const smapDiv = Math.abs(obs.gwettop * 100 - sel.moisture) >= 22 && sel.groundTruthDaysLeft <= 0;
+    const hasStageMilestone = state.farm.grid.some((t) => t.cropId && (t.stage === 'flowering' || t.stage === 'ripe'));
+    if (state.farm.alerts.length > 0 || (fc[1] && fc[1].rainMm >= 35) || obs.thi >= 80 || smapDiv || hasStageMilestone) {
+      if (smapDiv && state.farm.alerts.length === 0) {
+        state.farm.alerts.unshift({
+          type: 'smap_trap',
+          text: state.lang === 'vi'
+            ? `🛰️ Bẫy SMAP 5 cm: lớp mặt ${Math.round(obs.gwettop * 100)}% khác ẩm rễ Ô #${sel.tileNum} (${Math.round(sel.moisture)}%)! Hãy Thăm đồng (±3%).`
+            : `🛰️ SMAP 5 cm Trap: surface ${Math.round(obs.gwettop * 100)}% differs from Plot #${sel.tileNum} root (${Math.round(sel.moisture)}%)! Ground-Truth now.`,
+        });
+      }
+      break;
+    }
   }
+  saveUserProgress();
   renderFarmScreen();
 }
 
@@ -985,11 +1001,22 @@ function renderCropsDrawer(body, f, L, sel, cropsMap, flowersMap, fc) {
   const suitableCount = ranked.filter((r) => r.score >= 55).length;
 
   const mainCrop = sel.cropId ? cropsMap[sel.cropId] : null;
+  const smapPct = Math.round(f.lastObs.gwettop * 100);
+  const unc = sel.groundTruthDaysLeft > 0 ? 3 : computeUncertaintyBand(sel.areaHa, state.isFreeCoord ? 50000 : resolutionMetersForLevel(state.resLevel));
+  const isScanned = sel.scanned || f.hasSatStation;
+  const smapGap = Math.abs(smapPct - sel.moisture) >= 20 && sel.groundTruthDaysLeft <= 0;
+  const terrainTxt = isScanned
+    ? `⛰️ ${sel.elevationM}m · ${L === 'vi' ? 'Dốc' : 'Slope'} ${sel.slopeDeg}°`
+    : `⛰️ NASADEM: 🌫️ ${L === 'vi' ? 'Chưa thăm đồng' : 'Unscanned'}`;
   const statusHtml = `
     <div class="crop-shop-card" style="background:#f0fdf4;border-color:#86efac">
-      <div><strong>${L === 'vi' ? 'Thửa' : 'Plot'} #${sel.tileNum} (${sel.areaHa} ha)</strong> · ⛰️ ${sel.elevationM}m · ${L === 'vi' ? 'Dốc' : 'Slope'} ${sel.slopeDeg}°</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span><strong>${L === 'vi' ? 'Thửa' : 'Plot'} #${sel.tileNum} (${sel.areaHa} ha)</strong> · ${terrainTxt}</span>
+        ${sel.groundTruthDaysLeft <= 0 ? `<button type="button" class="cozy-chip-btn" id="drw-inline-gt">🔍 ±3%</button>` : `<span class="suit-badge suit-best">±3% (${sel.groundTruthDaysLeft}d)</span>`}
+      </div>
       <div>${mainCrop ? `${mainCrop.icon} <strong>${mainCrop.name[L]}</strong> (${Math.round(sel.gdd)}/${mainCrop.gdd_maturity} GDD)` : `🟫 ${L === 'vi' ? 'Chưa gieo cây — chọn 1 giống bên dưới!' : 'Empty plot — pick 1 crop below!'}`}</div>
-      <div>💧 ${L === 'vi' ? 'Ẩm rễ' : 'Moisture'}: <strong>${Math.round(sel.moisture)}%</strong> · SOM: <strong>${sel.som.toFixed(0)}</strong>${sel.flowerId ? ` · ${flowersMap[sel.flowerId].icon}` : ''}</div>
+      <div>🛰️ SMAP 5cm: <strong>${smapPct}%</strong> · 💧 ${L === 'vi' ? 'Ẩm rễ' : 'Root'}: <strong>${Math.round(sel.moisture)}%</strong> (±${unc}%) · SOM: <strong>${sel.som.toFixed(0)}</strong>${sel.flowerId ? ` · ${flowersMap[sel.flowerId].icon}` : ''}</div>
+      ${smapGap ? `<div class="warn-txt" style="font-size:0.72rem;margin-top:2px">⚠️ ${L === 'vi' ? 'Bẫy SMAP 5cm: Lớp mặt lệch tầng rễ — bấm Thăm đồng (±3%)!' : 'SMAP 5cm Trap: Surface differs from root — Ground-Truth (±3%)!'}</div>` : ''}
     </div>
   `;
 
@@ -1057,6 +1084,8 @@ function renderCropsDrawer(body, f, L, sel, cropsMap, flowersMap, fc) {
 
   const subCrops = body.querySelector('#tab-sub-crops');
   const subFlowers = body.querySelector('#tab-sub-flowers');
+  const inlineGt = body.querySelector('#drw-inline-gt');
+  if (inlineGt) inlineGt.onclick = performGroundTruthing;
   if (subCrops) subCrops.onclick = () => { state.cropDrawerSubTab = 'crops'; renderFarmScreen(); };
   if (subFlowers) subFlowers.onclick = () => { state.cropDrawerSubTab = 'flowers'; renderFarmScreen(); };
 
@@ -1634,11 +1663,15 @@ function performGroundTruthing() {
   if (f.coins < cost) return;
   f.coins -= cost;
   tile.groundTruthDaysLeft = 4;
+  tile.scanned = true;
+  if (Math.abs(f.lastObs.gwettop * 100 - tile.moisture) >= 20) {
+    f.trapsAvoided++;
+  }
   f.alerts.unshift({
     type: 'groundtruth',
     text: state.lang === 'vi'
-      ? `🔍 Đã Thăm đồng Ô #${tile.tileNum}: ẩm rễ thật ${tile.moisture}% (giảm sai số còn ±3% trong 4 ngày).`
-      : `🔍 Ground-Truthed Tile #${tile.tileNum}: true root moisture ${tile.moisture}% (±3% for 4 days).`,
+      ? `🔍 Đã Thăm đồng Ô #${tile.tileNum}: lộ NASADEM (${tile.elevationM}m/${tile.slopeDeg}°), ẩm rễ thật ${Math.round(tile.moisture)}% (±3% trong 4 ngày).`
+      : `🔍 Ground-Truthed Plot #${tile.tileNum}: NASADEM (${tile.elevationM}m/${tile.slopeDeg}°), true root moisture ${Math.round(tile.moisture)}% (±3% for 4 days).`,
   });
   state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `🔍 ${Math.round(tile.moisture)}% (±3%)`, '#4ade80');
   renderFarmScreen();
