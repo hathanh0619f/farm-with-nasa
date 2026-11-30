@@ -2508,6 +2508,45 @@ button:active {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
+
+/* Quick 3-Step Mission Bar inside 3D Farm Stage */
+.quick-mission-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1.5px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 0.74rem;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+}
+.qm-step {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+.qm-step.done {
+  background: #dcfce7;
+  color: #15803d;
+}
+.qm-step.current {
+  background: var(--primary);
+  color: #ffffff;
+}
+.qm-step.clickable {
+  cursor: pointer;
+}
 .hero-visual-frame {
   position: relative;
   width: 100%;

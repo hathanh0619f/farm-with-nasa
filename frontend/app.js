@@ -172,13 +172,15 @@ function syncAuthTexts() {
   const lu = document.getElementById('auth-lbl-user');
   const lp = document.getElementById('auth-lbl-pass');
   const sb = document.getElementById('auth-submit-btn');
-  if (t) t.textContent = L === 'vi' ? '👤 Đăng nhập / Tạo tài khoản Nông trại' : '👤 Player Login / Save Progress';
+  const db = document.getElementById('auth-demo-btn');
+  if (t) t.textContent = L === 'vi' ? '👨‍🌾 Đăng nhập / Tạo tài khoản Nông trại' : '👨‍🌾 Player Login / Save Progress';
   if (d) d.textContent = L === 'vi'
     ? 'Nhập tên người dùng và mật khẩu để lưu lại toàn bộ tiến độ canh tác, Xu và các ô đã mở khóa khi thoát ra và quay lại.'
     : 'Enter a username and password to save your farm progress, coins, and unlocked cells across sessions.';
   if (lu) lu.textContent = L === 'vi' ? 'Tên người dùng' : 'Username';
   if (lp) lp.textContent = L === 'vi' ? 'Mật khẩu' : 'Password';
   if (sb) sb.textContent = L === 'vi' ? '🚀 Vào chơi & Lưu tiến độ' : '🚀 Enter & Save Progress';
+  if (db) db.textContent = L === 'vi' ? '⚡ Chơi thử nhanh 1 phút (Không cần mật khẩu)' : '⚡ Quick 1-Min Demo (No Password)';
 }
 
 function initAuthGate() {
@@ -210,6 +212,36 @@ function initAuthGate() {
       pill.classList.add('hidden');
       syncAuthTexts();
       modal.classList.remove('hidden');
+    };
+  }
+
+  const demoBtn = document.getElementById('auth-demo-btn');
+  if (demoBtn) {
+    demoBtn.onclick = () => {
+      state.currentUser = 'demo';
+      if (nameLbl) nameLbl.textContent = 'Demo';
+      if (pill) pill.classList.remove('hidden');
+      modal.classList.add('hidden');
+      state.selectedStation = state.regions[0];
+      state.startYear = '2018';
+      startFarmGame({ resumeSaved: false });
+      // Pre-seed 2 plots so players/judges immediately experience SMAP trap -> Ground-Truth -> Harvest -> Report
+      const p5 = state.farm.grid[4];
+      p5.cropId = 'rice';
+      p5.gdd = 1220;
+      p5.stage = 'flowering';
+      p5.moisture = 36;
+      const p6 = state.farm.grid[5];
+      p6.cropId = 'maize';
+      p6.gdd = 720;
+      p6.stage = 'vegetative';
+      state.farm.alerts.unshift({
+        type: 'demo',
+        text: state.lang === 'vi'
+          ? '⚡ Chế độ Chơi thử nhanh: Thửa #5 sắp trổ bông! Bấm 🔍 Thăm đồng (±3%) rồi ⏩ +1 Tuần >> để thu hoạch.'
+          : '⚡ Quick Demo: Plot #5 is flowering! Click 🔍 ±3% Ground-Truth then ⏩ +1 Week >> to harvest.',
+      });
+      renderFarmScreen();
     };
   }
 
@@ -827,7 +859,8 @@ function advanceDays(count = 1) {
 
 function smartSkipDays() {
   let steps = 0;
-  while (steps < 30 && state.farm.dayIdx < state.farm.dailyRows.length - 6) {
+  // Fast 1-week jump (7 days per click) that pauses automatically on NASA traps or harvest-ready events
+  while (steps < 7 && state.farm.dayIdx < state.farm.dailyRows.length - 6) {
     const dayTuple = state.farm.dailyRows[state.farm.dayIdx];
     const nextTuple = state.farm.dailyRows[state.farm.dayIdx + 1];
     state.farm = stepOneDay(state.farm, dayTuple, nextTuple, state.profiles, state.farm.dailyRows, state.farm.dayIdx);
@@ -836,8 +869,8 @@ function smartSkipDays() {
     const fc = simulatedForecast(state.farm.dailyRows, state.farm.dayIdx);
     const sel = state.farm.grid[state.selectedTileIdx];
     const smapDiv = Math.abs(obs.gwettop * 100 - sel.moisture) >= 22 && sel.groundTruthDaysLeft <= 0;
-    const hasStageMilestone = state.farm.grid.some((t) => t.cropId && (t.stage === 'flowering' || t.stage === 'ripe'));
-    if (state.farm.alerts.length > 0 || (fc[1] && fc[1].rainMm >= 35) || obs.thi >= 80 || smapDiv || hasStageMilestone) {
+    const hasRipe = state.farm.grid.some((t) => t.cropId && t.stage === 'ripe');
+    if (state.farm.alerts.length > 0 || (fc[1] && fc[1].rainMm >= 35) || obs.thi >= 80 || smapDiv || hasRipe) {
       if (smapDiv && state.farm.alerts.length === 0) {
         state.farm.alerts.unshift({
           type: 'smap_trap',
@@ -1453,7 +1486,24 @@ function renderFarmScreen() {
   qAct.querySelector('#btm-irr').onclick = irrigateSelectedTile;
   qAct.querySelector('#btm-gt').onclick = performGroundTruthing;
 
-  document.getElementById('btn-smart-skip').textContent = L === 'vi' ? '⏩ Tua >>' : '⏩ Skip >>';
+  document.getElementById('btn-smart-skip').textContent = L === 'vi' ? '⏩ +1 Tuần >>' : '⏩ +1 Week >>';
+
+  // Quick 3-Step Mission Progress Pill
+  const qmEl = document.getElementById('quick-mission-bar');
+  if (qmEl) {
+    const s1 = f.grid.some((t) => Boolean(t.cropId)) || f.harvestedCount > 0;
+    const s2 = f.trapsAvoided > 0 || f.grid.some((t, i) => i !== 4 && t.scanned);
+    const s3 = f.harvestedCount > 0;
+    qmEl.innerHTML = `
+      <span class="qm-step ${s1 ? 'done' : 'current'}">${s1 ? '✓' : '1.'} 🌱 ${L === 'vi' ? 'Gieo giống' : 'Plant'}</span>
+      <span>→</span>
+      <span class="qm-step ${s2 ? 'done' : s1 ? 'current' : ''}">${s2 ? '✓' : '2.'} 🔍 ${L === 'vi' ? 'Thăm đồng (±3%)' : 'Ground-Truth'}</span>
+      <span>→</span>
+      <span class="qm-step clickable ${s3 ? 'done' : s2 ? 'current' : ''}" id="qm-report-link">${s3 ? '✓' : '3.'} 📊 ${L === 'vi' ? 'Thu hoạch & Báo cáo' : 'Harvest & Report'}</span>
+    `;
+    const rLink = qmEl.querySelector('#qm-report-link');
+    if (rLink) rLink.onclick = openReportScreen;
+  }
 
   // Update AI Farmer Assistant bubble
   const aiBubble = document.getElementById('ai-farmer-bubble');

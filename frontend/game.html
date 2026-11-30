@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20261130r" />
+  <link rel="stylesheet" href="./styles.css?v=20261201b" />
 </head>
 <body class="home-body game-body">
   <!-- Animated Sky Backdrop shared with Homepage -->
@@ -103,6 +103,7 @@
 
       <div class="cozy-stage" id="canvas-stage">
         <canvas id="farm-canvas" aria-label="Interactive 3D Cozy Farm"></canvas>
+        <div id="quick-mission-bar" class="quick-mission-bar"></div>
 
         <!-- Left Corner Iconic Toolbar + 3-Bar Collapse Toggle -->
         <button id="btn-toggle-rail" class="rail-toggle-btn" type="button" title="Thu gọn / Mở bộ công cụ" aria-label="Toggle tools">
@@ -293,10 +294,11 @@
         <div id="auth-error" class="err-txt hidden" style="font-size:0.8rem"></div>
         <button id="auth-submit-btn" type="submit" class="btn-primary">🚀 Vào chơi &amp; Lưu tiến độ</button>
       </form>
+      <button id="auth-demo-btn" type="button" class="btn-outline" style="width:100%;margin-top:10px">⚡ Chơi thử nhanh 1 phút (Không cần mật khẩu)</button>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="./app.js?v=20261130r"></script>
+  <script type="module" src="./app.js?v=20261201b"></script>
 </body>
 </html>
