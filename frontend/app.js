@@ -556,7 +556,6 @@ function bindEvents() {
   };
   document.getElementById('start-year-select').onchange = (e) => { state.startYear = e.target.value; };
   document.getElementById('btn-start-game').onclick = () => startFarmGame();
-  document.getElementById('btn-next-day').onclick = () => advanceDays(1);
   document.getElementById('btn-smart-skip').onclick = smartSkipDays;
   document.getElementById('btn-open-tablet').onclick = openTablet;
   const tabletModalEl = document.getElementById('tablet-modal');
@@ -630,7 +629,7 @@ function bindEvents() {
     if (e.code === 'Space' && !document.getElementById('screen-farm').classList.contains('hidden')) {
       if (actionModalEl.classList.contains('hidden') && tabletModalEl.classList.contains('hidden')) {
         e.preventDefault();
-        advanceDays(1);
+        smartSkipDays();
       }
     }
   });
@@ -1454,7 +1453,6 @@ function renderFarmScreen() {
   qAct.querySelector('#btm-irr').onclick = irrigateSelectedTile;
   qAct.querySelector('#btm-gt').onclick = performGroundTruthing;
 
-  document.getElementById('btn-next-day').textContent = L === 'vi' ? '▶ +1 Ngày' : '▶ +1 Day';
   document.getElementById('btn-smart-skip').textContent = L === 'vi' ? '⏩ Tua >>' : '⏩ Skip >>';
 
   // Update AI Farmer Assistant bubble
