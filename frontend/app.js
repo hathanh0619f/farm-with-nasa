@@ -653,7 +653,7 @@ function renderSetup() {
   document.getElementById('btn-home-link').title = L === 'vi' ? 'Trang chủ' : 'Home';
   document.getElementById('btn-dict').textContent = L === 'vi' ? '📖 Từ điển' : '📖 Dictionary';
   document.getElementById('btn-limits').textContent = L === 'vi' ? '🛰️ Giới hạn Dữ liệu' : '🛰️ Data Limits';
-  document.getElementById('setup-map-title').textContent = L === 'vi' ? '📍 Bước 1: Bạn đang canh tác ở đâu? (Vị trí & Địa hình)' : '📍 Step 1: Locate Your Farm & Inspect Terrain';
+  document.getElementById('setup-map-title').textContent = L === 'vi' ? '📍 Bạn đang canh tác ở đâu? (Vị trí & Địa hình)' : '📍 Locate Your Farm & Inspect Terrain';
   document.getElementById('btn-geolocate').textContent = L === 'vi' ? '📍 GPS của tôi' : '📍 My GPS';
   document.getElementById('passport-title').textContent = L === 'vi' ? '⛰️ Địa hình & Giống phù hợp (kèm Giá)' : '⛰️ Terrain & Matching Crop Prices';
   document.getElementById('lbl-monthly-rain').textContent = L === 'vi' ? 'Lượng mưa TB tháng (mm/ngày)' : 'Mean Monthly Rainfall (mm/day)';

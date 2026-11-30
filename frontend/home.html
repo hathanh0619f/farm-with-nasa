@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261130q" />
+  <link rel="stylesheet" href="./styles.css?v=20261130r" />
 </head>
 <body class="home-body">
   <!-- Animated Real-Time Day/Night Sky Backdrop with Morph Transitions -->
@@ -83,15 +83,22 @@
   </header>
 
   <main class="container home-main">
-    <!-- 2. Centered Hero Title + Short Overview + Launch Game Button -->
-    <section class="hero-card hero-centered">
-      <div class="hero-content hero-content-centered">
+    <!-- 2. Frameless Left Hero + Right Game Visual Showcase -->
+    <section class="hero-split">
+      <div class="hero-left">
         <h1 id="project-h1" class="hero-project-title">Farm with NASA</h1>
-        <p id="hero-overview" class="hero-overview"></p>
-        <div class="hero-actions hero-actions-centered">
+        <p id="hero-overview" class="hero-overview hero-overview-compact"></p>
+        <div class="hero-actions">
           <a href="./game.html" id="hero-play-btn" class="btn-hero-play nav-link"></a>
         </div>
         <p id="hero-note" class="muted small-note"></p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-visual-frame">
+          <img src="./assets/guide_step2_farm3d.png" alt="Farm with NASA 3D Preview" class="hero-visual-img" />
+          <div class="hero-float-badge b1">🛰️ SMAP · NASADEM · POWER</div>
+          <div class="hero-float-badge b2">🌾 3D Eco-Sim · 16 Crops</div>
+        </div>
       </div>
     </section>
 
@@ -212,7 +219,7 @@
         .join('');
 
       const howImages = [
-        `<img class="how-game-shot" src="./assets/guide_step1_map.png" alt="Step 1: World Map" loading="lazy" />`,
+        `<img class="how-game-shot" src="./assets/guide_step1_map.jpg" alt="Step 1: World Map" loading="lazy" />`,
         `<img class="how-game-shot" src="./assets/guide_step2_farm3d.png" alt="Step 2: 3D Farm" loading="lazy" />`,
         `<img class="how-game-shot" src="./assets/guide_step3_satellite.jpg" alt="Step 3: NASA Satellite Tablet" loading="lazy" />`,
         `<img class="how-game-shot" src="./assets/guide_step4_report.jpg" alt="Step 4: Season Report" loading="lazy" />`,

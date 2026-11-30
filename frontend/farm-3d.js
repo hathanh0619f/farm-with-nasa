@@ -1064,16 +1064,16 @@ export class Farm3DScene {
     crown.castShadow = true;
     this.farmer.add(brim, crown);
 
+    this.farmer.visible = false;
     this.scene.add(this.farmer);
   }
 
   moveFarmerTo(x, z, onArrive = null) {
     const clampedX = Math.max(-16, Math.min(16, x));
     const clampedZ = Math.max(-12, Math.min(7.2, z));
-    this.farmerTarget = new THREE.Vector3(clampedX, 0, clampedZ);
-    this.farmerCallback = onArrive;
     this.targetRing.position.set(clampedX, 0.08, clampedZ);
     this.targetRingMat.opacity = 0.85;
+    if (onArrive) onArrive();
   }
 
   _rebuildGrid() {
