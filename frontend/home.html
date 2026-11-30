@@ -89,8 +89,9 @@
       <div class="hero-left">
         <h1 id="project-h1" class="hero-project-title">Farm with NASA</h1>
         <p id="hero-overview" class="hero-overview hero-overview-compact"></p>
-        <div class="hero-actions">
+        <div class="hero-actions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <a href="./game.html" id="hero-play-btn" class="btn-hero-play nav-link"></a>
+          <a href="./game.html?demo=1" id="hero-demo-btn" class="btn-outline nav-link" style="padding:13px 20px;font-size:0.95rem">⚡ Chơi thử</a>
         </div>
         <p id="hero-note" class="muted small-note"></p>
       </div>
@@ -204,6 +205,7 @@
       document.getElementById('project-h1').textContent = t.projectName;
       document.getElementById('hero-overview').textContent = t.heroOverview;
       document.getElementById('hero-play-btn').textContent = t.heroPlay;
+      document.getElementById('hero-demo-btn').textContent = code === 'vi' ? '⚡ Chơi thử' : '⚡ Try Demo';
       document.getElementById('hero-note').textContent = t.heroNote;
       document.getElementById('stat-1').textContent = t.stat1;
       document.getElementById('stat-2').textContent = t.stat2;

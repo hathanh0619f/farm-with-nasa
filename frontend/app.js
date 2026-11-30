@@ -266,7 +266,10 @@ function initAuthGate() {
 
   let active = null;
   try { active = localStorage.getItem('farm_with_nasa_active_user'); } catch (_) {}
-  if (active) {
+  const isQuickDemo = new URLSearchParams(window.location.search).get('demo') === '1';
+  if (isQuickDemo && demoBtn) {
+    demoBtn.click();
+  } else if (active) {
     activateUser(active);
   } else {
     syncAuthTexts();
