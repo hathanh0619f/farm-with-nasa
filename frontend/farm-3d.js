@@ -36,7 +36,7 @@ function getTerrainProfile(station) {
 }
 
 export class Farm3DScene {
-  constructor(canvasEl, { onSelectTile, onHoverTile, onClickRiver, onClickPasture, onClickTank, onClickBarn }) {
+  constructor(canvasEl, { onSelectTile, onHoverTile, onClickRiver, onClickPasture, onClickTank, onClickBarn, onClickMeadow }) {
     this.canvas = canvasEl;
     this.onSelectTile = onSelectTile;
     this.onHoverTile = onHoverTile;
@@ -44,6 +44,7 @@ export class Farm3DScene {
     this.onClickPasture = onClickPasture;
     this.onClickTank = onClickTank;
     this.onClickBarn = onClickBarn;
+    this.onClickMeadow = onClickMeadow;
 
     this.farm = null;
     this.profiles = null;
@@ -276,6 +277,9 @@ export class Farm3DScene {
 
     this.gridGroup = new THREE.Group();
     this.scene.add(this.gridGroup);
+
+    this.meadowFlowersGroup = new THREE.Group();
+    this.scene.add(this.meadowFlowersGroup);
 
     // Click target ring
     const ringGeo = new THREE.RingGeometry(0.32, 0.48, 24);
@@ -1250,6 +1254,39 @@ export class Farm3DScene {
       this.barnAnimalsGroup.add(animal);
       this.animalEntries.push({ mesh: animal, homePos, pasturePos });
     });
+
+    // Rebuild 3D meadow flower patches planted on open grass outside the 9-plot field
+    if (this.meadowFlowersGroup) {
+      while (this.meadowFlowersGroup.children.length) {
+        this.meadowFlowersGroup.remove(this.meadowFlowersGroup.children[0]);
+      }
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 });
+      const centerMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+      (this.farm.meadowFlowers || []).forEach((mf) => {
+        const patch = new THREE.Group();
+        patch.position.set(mf.x, 0, mf.z);
+        const petalCol = mf.flowerId === 'marigold' ? 0xf97316 : mf.flowerId === 'sunflower' ? 0xfacc15 : 0xec4899;
+        const petalMat = new THREE.MeshStandardMaterial({ color: petalCol, roughness: 0.65 });
+        const offsets = [[0, 0], [-0.45, 0.3], [0.42, 0.28], [-0.3, -0.38], [0.35, -0.32]];
+        offsets.forEach(([ox, oz], k) => {
+          const h = mf.flowerId === 'sunflower' ? 0.68 : 0.38 + (k % 2) * 0.08;
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, h, 6), stemMat);
+          stem.position.set(ox, h / 2, oz);
+          patch.add(stem);
+          const bloom = new THREE.Mesh(new THREE.SphereGeometry(mf.flowerId === 'sunflower' ? 0.19 : 0.14, 8, 8), petalMat);
+          bloom.scale.set(1.15, 0.75, 1.15);
+          bloom.position.set(ox, h + 0.04, oz);
+          bloom.castShadow = true;
+          patch.add(bloom);
+          if (mf.flowerId === 'sunflower') {
+            const core = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), centerMat);
+            core.position.set(ox, h + 0.08, oz);
+            patch.add(core);
+          }
+        });
+        this.meadowFlowersGroup.add(patch);
+      });
+    }
   }
 
   resize() {
@@ -1282,6 +1319,7 @@ export class Farm3DScene {
         selectedTileIdx,
         this.viewOverlay,
         this.resLevel,
+        (farm.meadowFlowers || []).length,
         (farm.barns || []).map((b) => `${b.livestockId}:${b.hasCooler ? 1 : 0}`).join(','),
         farm.grid.map((t) => `${t.cropId || ''}${t.stage}${Math.round(t.moisture)}${t.groundTruthDaysLeft > 0 ? 1 : 0}${t.pestWarning ? 1 : 0}${t.flowerId || ''}${t.hasDrip ? 1 : 0}${t.hasLevee ? 1 : 0}`).join('|'),
       ].join('::');
@@ -1394,6 +1432,14 @@ export class Farm3DScene {
         });
       } else {
         this.moveFarmerTo(hit.point.x, hit.point.z);
+        const gx = hit.point.x;
+        const gz = hit.point.z;
+        const outsideField = Math.abs(gx) > 6.0 || Math.abs(gz) > 6.0;
+        const inRiver = gz > 7.2 && gz < 11.8;
+        const inBounds = Math.abs(gx) <= 15.5 && gz >= -11.5 && gz <= 14.5;
+        if (data.kind === 'ground' && outsideField && !inRiver && inBounds && this.onClickMeadow) {
+          this.onClickMeadow(Number(gx.toFixed(1)), Number(gz.toFixed(1)), e.clientX, e.clientY);
+        }
       }
     });
 

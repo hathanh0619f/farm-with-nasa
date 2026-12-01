@@ -1375,6 +1375,27 @@ body {
 }
 .suit-crop-row.best { background: rgba(22, 163, 74, 0.16); border-color: rgba(74, 222, 128, 0.55); }
 [data-theme="day"] .suit-crop-row.best { background: #f0fdf4; border-color: #86efac; }
+.setup-crop-pick {
+  width: 100%;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.setup-crop-pick:hover {
+  border-color: var(--primary);
+}
+.setup-crop-pick.picked {
+  border: 2px solid var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+}
+.week-review-card {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
 .suit-badge {
   padding: 2px 7px;
   border-radius: 999px;
