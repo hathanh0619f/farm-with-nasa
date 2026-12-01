@@ -957,66 +957,6 @@ function smartSkipDays() {
   renderFarmScreen();
 }
 
-function advanceOneWeek() {
-  const f = state.farm;
-  if (!f) return;
-  const L = state.lang;
-
-  // Apply weekly irrigation from fixed seasonal water budget (no infinite river refill)
-  const waterNeedM3 = state.weekIrrigMm * 10; // e.g. 20mm -> 200 m3
-  if (waterNeedM3 > 0) {
-    const used = Math.min(f.waterBudgetM3 ?? 1200, waterNeedM3);
-    f.waterBudgetM3 = Math.max(0, (f.waterBudgetM3 ?? 1200) - used);
-    const boost = (used / 10) * 0.65;
-    f.grid.forEach((t) => {
-      if (t.unlocked) t.moisture = Math.min(95, t.moisture + boost);
-    });
-  }
-
-  // Apply weekly nitrogen fertilizer
-  if (state.weekFertKg > 0) {
-    const cost = state.weekFertKg === 30 ? 30 : 60;
-    if (f.coins >= cost) {
-      f.coins -= cost;
-      const sel = f.grid[state.selectedTileIdx];
-      sel.ureaDaysSince.push({ amount: state.weekFertKg, daysAgo: 0 });
-      sel.yieldHealth = Math.min(1.28, sel.yieldHealth + (state.weekFertKg === 60 ? 0.08 : 0.04));
-    }
-  }
-
-  // Advance 7 full days
-  for (let i = 0; i < 7; i++) {
-    if (f.dayIdx >= f.dailyRows.length - 6) break;
-    const dayTuple = f.dailyRows[f.dayIdx];
-    const nextTuple = f.dailyRows[f.dayIdx + 1];
-    state.farm = stepOneDay(state.farm, dayTuple, nextTuple, state.profiles, f.dailyRows, f.dayIdx);
-  }
-
-  // Compute real weekly NDVI from actual farm plots
-  const planted = state.farm.grid.filter((t) => t.cropId);
-  let meanNdvi = 0.22;
-  if (planted.length) {
-    const sum = planted.reduce((acc, t) => {
-      const stageBase = t.stage === 'ripe' ? 0.82 : t.stage === 'flowering' ? 0.78 : t.stage === 'vegetative' ? 0.56 : 0.32;
-      const stressPenalty = t.moisture < 30 ? 0.16 : 0;
-      return acc + Math.max(0.18, stageBase - stressPenalty);
-    }, 0);
-    meanNdvi = Number((sum / planted.length).toFixed(2));
-  }
-  state.farm.weeklyNdviHistory = state.farm.weeklyNdviHistory || [0.24];
-  state.farm.weeklyNdviHistory.push(meanNdvi);
-
-  state.farm.currentWeek = (state.farm.currentWeek || 1) + 1;
-  state.weekFertKg = 0;
-  saveUserProgress();
-
-  if (state.farm.currentWeek > (state.farm.totalWeeks || 12)) {
-    openReportScreen();
-    return;
-  }
-  renderFarmScreen();
-}
-
 function handleCanvasHover(idx, x, y) {
   const tip = document.getElementById('canvas-tooltip');
   if (!tip) return;
@@ -1705,30 +1645,27 @@ function renderFarmScreen() {
     b.classList.toggle('active', b.dataset.tab === state.activeDrawerTab);
   });
 
-  const cropsMap = Object.fromEntries(state.profiles.crops.map((c) => [c.id, c]));
-  const flowersMap = Object.fromEntries(state.profiles.flowers.map((fl) => [fl.id, fl]));
   const liveMap = Object.fromEntries(state.profiles.livestock.map((lv) => [lv.id, lv]));
-  const sel = f.grid[state.selectedTileIdx];
-  const unc = sel.groundTruthDaysLeft > 0 ? 3 : computeUncertaintyBand(sel.areaHa, state.isFreeCoord ? 50000 : resolutionMetersForLevel(state.resLevel));
-  const fc = simulatedForecast(f.dailyRows, f.dayIdx);
 
   // Render Collapsible Drawer if open
   const drawerEl = document.getElementById('cozy-drawer');
   const bodyEl = document.getElementById('drawer-body');
-  if (!state.activeDrawerTab) {
-    drawerEl.classList.add('hidden');
-  } else {
-    drawerEl.classList.remove('hidden');
-    const titles = L === 'vi'
-      ? { sat: '🛰️ Chỉ số Vệ tinh NASA', crops: '🌱 Chọn Giống Cây & Đất', livestock: '🐾 Vật nuôi & Hệ thống Chuồng', defense: '🏗️ Công trình Nông trại', story: '📖 Tiến độ & Cốt truyện', terrain: '📍 Vị trí & Địa hình' }
-      : { sat: '🛰️ NASA Metrics & Maps', crops: '🌱 Seeds & Soil', livestock: '🐾 Livestock & Barns', defense: '🏗️ Farm Structures', story: '📖 Story & Progress', terrain: '📍 Site & Terrain' };
-    document.getElementById('drawer-title').textContent = titles[state.activeDrawerTab] || 'Farm';
-    if (state.activeDrawerTab === 'sat') renderSatDrawer(bodyEl, f, L, obs, sel, unc, fc);
-    else if (state.activeDrawerTab === 'crops') renderCropsDrawer(bodyEl, f, L, sel, cropsMap, flowersMap, fc);
-    else if (state.activeDrawerTab === 'livestock') renderLivestockDrawer(bodyEl, f, L, obs, sel, liveMap);
-    else if (state.activeDrawerTab === 'defense') renderDefenseDrawer(bodyEl, f, L, sel);
-    else if (state.activeDrawerTab === 'story') renderStoryDrawer(bodyEl, f, L, sel, sust, cropsMap);
-    else if (state.activeDrawerTab === 'terrain') renderTerrainDrawer(bodyEl, f, L, sel);
+  if (drawerEl && bodyEl) {
+    if (!state.activeDrawerTab) {
+      drawerEl.classList.add('hidden');
+    } else {
+      drawerEl.classList.remove('hidden');
+      const titles = L === 'vi'
+        ? { sat: '🛰️ Chỉ số Vệ tinh NASA', crops: '🌱 Chọn Giống Cây & Đất', livestock: '🐾 Vật nuôi & Hệ thống Chuồng', defense: '🏗️ Công trình Nông trại', story: '📖 Tiến độ & Cốt truyện', terrain: '📍 Vị trí & Địa hình' }
+        : { sat: '🛰️ NASA Metrics & Maps', crops: '🌱 Seeds & Soil', livestock: '🐾 Livestock & Barns', defense: '🏗️ Farm Structures', story: '📖 Story & Progress', terrain: '📍 Site & Terrain' };
+      document.getElementById('drawer-title').textContent = titles[state.activeDrawerTab] || 'Farm';
+      if (state.activeDrawerTab === 'sat') renderSatDrawer(bodyEl, f, L, obs, sel, unc, fc);
+      else if (state.activeDrawerTab === 'crops') renderCropsDrawer(bodyEl, f, L, sel, cropsMap, flowersMap, fc);
+      else if (state.activeDrawerTab === 'livestock') renderLivestockDrawer(bodyEl, f, L, obs, sel, liveMap);
+      else if (state.activeDrawerTab === 'defense') renderDefenseDrawer(bodyEl, f, L, sel);
+      else if (state.activeDrawerTab === 'story') renderStoryDrawer(bodyEl, f, L, sel, sust, cropsMap);
+      else if (state.activeDrawerTab === 'terrain') renderTerrainDrawer(bodyEl, f, L, sel);
+    }
   }
 
   // Persistent AI Farmer Disaster Warning Bubble (stays until clicked)
@@ -1794,25 +1731,6 @@ function renderFarmScreen() {
   qAct.querySelector('#btm-crops').onclick = () => { state.activeDrawerTab = 'crops'; renderFarmScreen(); };
   qAct.querySelector('#btm-irr').onclick = irrigateSelectedTile;
   qAct.querySelector('#btm-gt').onclick = performGroundTruthing;
-
-  document.getElementById('btn-smart-skip').textContent = L === 'vi' ? '⏩ +1 Tuần >>' : '⏩ +1 Week >>';
-
-  // Quick 3-Step Mission Progress Pill
-  const qmEl = document.getElementById('quick-mission-bar');
-  if (qmEl) {
-    const s1 = f.grid.some((t) => Boolean(t.cropId)) || f.harvestedCount > 0;
-    const s2 = f.trapsAvoided > 0 || f.grid.some((t, i) => i !== 4 && t.scanned);
-    const s3 = f.harvestedCount > 0;
-    qmEl.innerHTML = `
-      <span class="qm-step ${s1 ? 'done' : 'current'}">${s1 ? '✓' : '1.'} 🌱 ${L === 'vi' ? 'Gieo giống' : 'Plant'}</span>
-      <span>→</span>
-      <span class="qm-step ${s2 ? 'done' : s1 ? 'current' : ''}">${s2 ? '✓' : '2.'} 🔍 ${L === 'vi' ? 'Thăm đồng (±3%)' : 'Ground-Truth'}</span>
-      <span>→</span>
-      <span class="qm-step clickable ${s3 ? 'done' : s2 ? 'current' : ''}" id="qm-report-link">${s3 ? '✓' : '3.'} 📊 ${L === 'vi' ? 'Thu hoạch & Báo cáo' : 'Harvest & Report'}</span>
-    `;
-    const rLink = qmEl.querySelector('#qm-report-link');
-    if (rLink) rLink.onclick = openReportScreen;
-  }
 
   // Update AI Farmer Assistant bubble
   const aiBubble = document.getElementById('ai-farmer-bubble');
