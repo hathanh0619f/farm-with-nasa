@@ -111,8 +111,8 @@ const EN_BASE = {
     ['Deterministic Parity Core (sim-core.js ↔ engine.py)', './game.html', 'Client-side ES Module simulation validated against Python unit tests (qa/verify_repo.py) and bundled with pre-fetched regions.json fallback.'],
   ],
 
-  devTitle: 'Developers',
-  devDesc: 'Development team members (photos, full names, and detailed bios will be updated later):',
+  devTitle: 'Team SIRIUS — Developers',
+  devDesc: 'Team SIRIUS development members (photos, full names, and detailed bios will be updated later):',
   devPlaceholderName: 'Member',
   devPlaceholderBio: 'Photo, full name, and detailed bio will be updated soon.',
   devRoles: [
@@ -136,13 +136,13 @@ const EN_BASE = {
     ['University of Engineering and Technology - VNU Hanoi (VNU-UET)', 'https://uet.vnu.edu.vn/'],
     ['School of Aerospace Engineering', 'https://sae.uet.vnu.edu.vn/'],
   ],
-  footerCol2Title: 'Contact Farm with NASA Team',
+  footerCol2Title: 'Contact Team SIRIUS',
   footerCol2Items: [
     ['Email: thnao0128@gmail.com', 'mailto:thnao0128@gmail.com'],
     ['Phone: 0973685240', 'tel:0973685240'],
   ],
-  footerSourcesLine: 'Data & maps: NASA POWER · NASA GIBS/Worldview · SMAP/Crop-CASMA · FAO EcoCrop · OpenStreetMap/Leaflet',
-  footerCredits: '© 2026 Farm with NASA · MIT License · Independent educational project; no NASA logos used and not endorsed by NASA.',
+  footerSourcesLine: 'Data & maps: NASA POWER · NASA GIBS/Worldview · SMAP/Crop-CASMA · FAO EcoCrop · Esri World Imagery / Leaflet',
+  footerCredits: '© 2026 Team SIRIUS · Farm with NASA · MIT License · Independent educational project; no NASA logos used and not endorsed by NASA.',
 };
 
 const VI_TEXT = {
@@ -206,8 +206,8 @@ const VI_TEXT = {
     ['Lõi Mô phỏng Đối chứng (sim-core.js ↔ engine.py)', './game.html', 'Module JS chạy phía trình duyệt, được kiểm tra khớp 100% với engine Python (qa/verify_repo.py) và dự phòng offline qua regions.json.'],
   ],
 
-  devTitle: 'Nhà phát triển',
-  devDesc: 'Danh sách thành viên phát triển dự án (ảnh chân dung, họ tên và nội dung giới thiệu chi tiết sẽ bổ sung sau):',
+  devTitle: 'Nhóm SIRIUS — Nhà phát triển',
+  devDesc: 'Danh sách thành viên Nhóm SIRIUS phát triển dự án (ảnh chân dung, họ tên và nội dung giới thiệu chi tiết sẽ bổ sung sau):',
   devPlaceholderName: 'Thành viên',
   devPlaceholderBio: 'Ảnh, họ tên và nội dung giới thiệu sẽ bổ sung sau.',
   devRoles: [
@@ -231,13 +231,13 @@ const VI_TEXT = {
     ['Trường Đại học Công Nghệ - Đại học Quốc gia Hà Nội (VNU-UET)', 'https://uet.vnu.edu.vn/'],
     ['Viện Công nghệ Hàng Không Vũ trụ', 'https://sae.uet.vnu.edu.vn/'],
   ],
-  footerCol2Title: 'Liên hệ nhóm Farm with NASA',
+  footerCol2Title: 'Liên hệ Nhóm SIRIUS',
   footerCol2Items: [
     ['Email: thnao0128@gmail.com', 'mailto:thnao0128@gmail.com'],
     ['SĐT: 0973685240', 'tel:0973685240'],
   ],
-  footerSourcesLine: 'Dữ liệu & bản đồ: NASA POWER · NASA GIBS/Worldview · SMAP/Crop-CASMA · FAO EcoCrop · OpenStreetMap/Leaflet',
-  footerCredits: '© 2026 Farm with NASA · Giấy phép MIT · Dự án giáo dục độc lập; không sử dụng logo NASA và không được NASA bảo chứng.',
+  footerSourcesLine: 'Dữ liệu & bản đồ: NASA POWER · NASA GIBS/Worldview · SMAP/Crop-CASMA · FAO EcoCrop · Esri World Imagery / Leaflet',
+  footerCredits: '© 2026 Nhóm SIRIUS · Farm with NASA · Giấy phép MIT · Dự án giáo dục độc lập; không sử dụng logo NASA và không được NASA bảo chứng.',
 };
 
 export const HOME_I18N = {

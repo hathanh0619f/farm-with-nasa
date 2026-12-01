@@ -1,6 +1,6 @@
-# SIRIUS — Farm with NASA
+# Farm with NASA — by Team SIRIUS
 
-**NASA Space Apps Challenge · "NASA Farm Navigators: Using NASA Data Exploration in Agriculture"**
+**Team SIRIUS · NASA Space Apps Challenge · "NASA Farm Navigators: Using NASA Data Exploration in Agriculture"**
 
 An interactive, kid-friendly, multi-language 3D educational farming simulation powered by **20 years of real NASA Earth observation data (2006–2025)**. Players explore a real satellite world map (`Esri World Imagery` color-coded into **5 global climate zones**), enter a stylized 3D cozy farm (`9 plots · 57 ha`), pair **NASA satellite feeds** with **Ground-Truthing (±3%)** every week, and stress-test **their own actual strategy** across **10 independent historical NASA POWER years (2006–2015)**.
 

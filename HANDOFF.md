@@ -1,4 +1,4 @@
-# HANDOFF — SIRIUS: Farm with NASA (v3.0 Final)
+# HANDOFF — Farm with NASA (Team SIRIUS · v3.0 Final)
 
 - **Status:** Complete, QA-verified (**8/8** `qa/verify_repo.py` pass, 0 JS syntax errors across all ES modules), and synced to GitHub (`https://github.com/hathanh0619f/farm-with-nasa.git`).
 - **Entry Points (`frontend/`):**
