@@ -264,7 +264,7 @@ export class Farm3DScene {
 
     this._buildRiver();
     this._buildFarmhouse();
-    this._buildWaterTank();
+    this.tankWaterMesh = null;
     this._buildBarn();
 
     this.pastureGroup = new THREE.Group();
@@ -340,19 +340,15 @@ export class Farm3DScene {
     this.riverWater = new THREE.Mesh(new THREE.BoxGeometry(240, 0.14, 3.2), this.riverWaterMat);
     this.riverWater.position.set(0, 0.03, 9.5);
     this.riverWater.receiveShadow = true;
-    this.riverWater.userData = { kind: 'river' };
     this.riverGroup.add(this.riverWater);
-    this.clickables.push(this.riverWater);
 
-    // Wooden Dock
+    // Wooden Dock (scenic only — irrigation uses fixed seasonal NASA water budget)
     const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
     const dock = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 2.0), woodMat);
     dock.position.set(-3.4, 0.15, 7.9);
     dock.castShadow = true;
     dock.receiveShadow = true;
-    dock.userData = { kind: 'river' };
     this.riverGroup.add(dock);
-    this.clickables.push(dock);
 
     [[-4.4, 8.7], [-2.4, 8.7], [-4.4, 7.1], [-2.4, 7.1]].forEach(([px, pz]) => {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.65, 8), woodMat);
@@ -1101,6 +1097,14 @@ export class Farm3DScene {
     earthBed.castShadow = true;
     this.gridGroup.add(earthBed);
 
+    // Compute farm-wide blurred NDVI for coarse MODIS 250m / POWER 50km mode
+    const plantedTiles = grid.filter((t) => Boolean(t.cropId));
+    const coarseAvgNdvi = plantedTiles.length
+      ? plantedTiles.reduce((s, t) => s + (t.moisture < 34 || t.pestWarning ? 0.3 : t.stage === 'sprouting' ? 0.45 : t.stage === 'vegetative' ? 0.65 : 0.82), 0) / grid.length + 0.22
+      : 0.28;
+    const coarseNdviCol = coarseAvgNdvi >= 0.62 ? 0x4ade80 : coarseAvgNdvi >= 0.42 ? 0x84cc16 : 0xcbd5a0;
+    const smapSurfPct = Math.round((this.farm.lastObs.gwettop || 0.5) * 100);
+
     grid.forEach((tile, idx) => {
       const r = Math.floor(idx / cols);
       const c = idx % cols;
@@ -1112,13 +1116,21 @@ export class Farm3DScene {
 
       let baseCol = 0xdbeafe;
       if (this.viewOverlay === 'ndvi') {
-        if (!tile.cropId) baseCol = 0xd6b88d;
-        else if (tile.moisture < 30) baseCol = 0xeab308;
-        else if (tile.stage === 'sprouting') baseCol = 0xa3e635;
-        else if (tile.stage === 'vegetative') baseCol = 0x4ade80;
-        else baseCol = 0x16a34a;
+        if (this.resLevel !== 3) {
+          // Coarse MODIS 250m / POWER 50km blurs all 9 plots into one pixel!
+          baseCol = coarseNdviCol;
+        } else {
+          // Sharp HLS 30m reveals individual plot stress, pest spots, or lush growth
+          if (!tile.cropId) baseCol = 0xd6b88d;
+          else if (tile.moisture < 35 || tile.pestWarning) baseCol = 0xeab308;
+          else if (tile.stage === 'sprouting') baseCol = 0xa3e635;
+          else if (tile.stage === 'vegetative') baseCol = 0x4ade80;
+          else baseCol = 0x16a34a;
+        }
       } else if (this.viewOverlay === 'smap') {
-        baseCol = tile.moisture < 35 ? 0xfbbf24 : tile.moisture > 78 ? 0x38bdf8 : 0x86efac;
+        // SMAP L3 only sees top 5cm unless Ground-Truthed to reveal true root moisture!
+        const shownMoist = tile.groundTruthDaysLeft > 0 ? tile.moisture : smapSurfPct;
+        baseCol = shownMoist < 38 ? 0xfbbf24 : shownMoist > 76 ? 0x38bdf8 : 0x86efac;
       } else if (this.viewOverlay === 'gpm') {
         baseCol = this.farm.lastObs.rainMm > 15 ? 0x60a5fa : 0xbae6fd;
       } else if (this.viewOverlay === 'thermal') {
@@ -1189,7 +1201,7 @@ export class Farm3DScene {
     this.animalEntries = [];
 
     const builtBarns = this.farm.barns || [];
-    const mainAnimals = builtBarns.length ? builtBarns.slice(0, 3).map((b) => b.livestockId) : ['dairy_cow', 'duck'];
+    const mainAnimals = builtBarns.slice(0, 3).map((b) => b.livestockId);
     mainAnimals.forEach((lid, i) => {
       const a = this._createMiniAnimal(lid);
       const homePos = new THREE.Vector3(9.2 + i * 0.9, 0, -1.6 + (i % 2) * 0.6);
@@ -1269,9 +1281,9 @@ export class Farm3DScene {
         farm.dateStr,
         selectedTileIdx,
         this.viewOverlay,
-        farm.waterTankPct,
+        this.resLevel,
         (farm.barns || []).map((b) => `${b.livestockId}:${b.hasCooler ? 1 : 0}`).join(','),
-        farm.grid.map((t) => `${t.cropId || ''}${t.stage}${t.flowerId || ''}${t.hasDrip ? 1 : 0}${t.hasLevee ? 1 : 0}`).join('|'),
+        farm.grid.map((t) => `${t.cropId || ''}${t.stage}${Math.round(t.moisture)}${t.groundTruthDaysLeft > 0 ? 1 : 0}${t.pestWarning ? 1 : 0}${t.flowerId || ''}${t.hasDrip ? 1 : 0}${t.hasLevee ? 1 : 0}`).join('|'),
       ].join('::');
       if (stateKey !== this._lastStateKey) {
         this._lastStateKey = stateKey;
@@ -1368,15 +1380,6 @@ export class Farm3DScene {
       if (data.kind === 'tile') {
         this.moveFarmerTo(data.tx, data.tz);
         if (this.onSelectTile) this.onSelectTile(data.idx);
-      } else if (data.kind === 'river') {
-        this.moveFarmerTo(-3.4, 7.15, () => {
-          this.farmerCarryWater = 3.5;
-          if (this.onClickRiver) this.onClickRiver();
-        });
-      } else if (data.kind === 'tank') {
-        this.moveFarmerTo(-8.0, 2.2, () => {
-          if (this.onClickTank) this.onClickTank();
-        });
       } else if (data.kind === 'barn') {
         this.moveFarmerTo(8.2, -1.6, () => {
           if (this.onClickBarn) {
@@ -1402,7 +1405,7 @@ export class Farm3DScene {
       const data = hit?.object?.userData || {};
       const nextIdx = data.kind === 'tile' ? data.idx : -1;
       this.hoverIdx = nextIdx;
-      const interactive = ['tile', 'river', 'pasture', 'tank', 'barn'].includes(data.kind);
+      const interactive = ['tile', 'pasture', 'barn'].includes(data.kind);
       this.canvas.style.cursor = interactive ? 'pointer' : 'grab';
       if (this.onHoverTile) {
         this.onHoverTile(nextIdx, e.clientX - rect.left, e.clientY - rect.top);
@@ -1539,12 +1542,13 @@ export class Farm3DScene {
     this._stepFarmer(dt);
 
     this.riverWater.position.y = 0.03 + Math.sin(this.time * 2.4) * 0.02;
-    const tankPct = this.farm ? this.farm.waterTankPct : 75;
-    const frac = Math.max(0.03, Math.min(1, tankPct / 100));
-    this.tankWaterMesh.scale.y = frac;
-    this.tankWaterMesh.position.y = 1.66 + (2.25 * frac) / 2;
-
-    this.riverAlertMat.opacity = tankPct < 15 ? 0.45 + 0.45 * Math.sin(this.time * 5) : 0;
+    if (this.tankWaterMesh) {
+      const tankPct = this.farm ? this.farm.waterTankPct : 75;
+      const frac = Math.max(0.03, Math.min(1, tankPct / 100));
+      this.tankWaterMesh.scale.y = frac;
+      this.tankWaterMesh.position.y = 1.66 + (2.25 * frac) / 2;
+    }
+    if (this.riverAlertMat) this.riverAlertMat.opacity = 0;
 
     const rainMm = this.farm?.lastObs?.rainMm ?? 0;
     const t2m = this.farm?.lastObs?.t2m ?? 25;

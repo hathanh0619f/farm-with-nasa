@@ -1,11 +1,11 @@
-import { Farm3DScene } from './farm-3d.js?v=20261130o';
+import { Farm3DScene } from './farm-3d.js?v=20261201c';
 import {
   attachAutoAnimate,
   bindThemeToggle,
   getSavedLangCode,
   initLangPicker,
   populateStars,
-} from './ui-shell.js?v=20261130o';
+} from './ui-shell.js?v=20261201c';
 import {
   classifyClimateGroup,
   computeFarmSustainability,
@@ -15,12 +15,13 @@ import {
   evaluateSuitability,
   evaluateTerrainCropSuitability,
   findClimateTwin,
+  getCropTargetWeeks,
   isAdjacentToUnlocked,
   resolutionMetersForLevel,
   runStressTestJS,
   simulatedForecast,
   stepOneDay,
-} from './sim-core.js?v=20261130m';
+} from './sim-core.js?v=20261201c';
 
 const savedLang = getSavedLangCode();
 let initialWorldCells = [];
@@ -49,8 +50,8 @@ const state = {
   lastFertAction: 'none',
   railCollapsed: false,
   isDemoMode: false,
-  weekIrrigMm: 20,
-  weekFertKg: 0,
+  weekIrrigMm: 0,
+  weekFertMode: 'none',
   currentUser: null,
   currentDisasterKey: '',
   disasterAckKey: '',
@@ -74,9 +75,9 @@ async function init() {
   populateStars('game-stars', 45);
 
   const [regRes, profRes, dailyRes] = await Promise.all([
-    fetch('./data/regions.json?v=20261130n', { cache: 'no-store' }).then((r) => r.json()),
-    fetch('./data/profiles.json?v=20261130n', { cache: 'no-store' }).then((r) => r.json()),
-    fetch('./data/daily_2006_2025.json?v=20261130n', { cache: 'no-store' }).then((r) => r.json()),
+    fetch('./data/regions.json?v=20261201c', { cache: 'no-store' }).then((r) => r.json()),
+    fetch('./data/profiles.json?v=20261201c', { cache: 'no-store' }).then((r) => r.json()),
+    fetch('./data/daily_2006_2025.json?v=20261201c', { cache: 'no-store' }).then((r) => r.json()),
   ]);
   state.regions = regRes.regions;
   state.profiles = profRes;
@@ -90,17 +91,68 @@ async function init() {
   renderSetup();
 
   state.autoAnimate = await attachAutoAnimate([
-    'drawer-body',
     'setup-rec-box',
     'station-buttons',
     'modal-body',
-    'bottom-quick-actions',
     'farm-hud',
   ]);
 }
 
+function buildFreshFarmState(station, dailyRows, startIdx = 0) {
+  const safeIdx = Math.max(0, Math.min(startIdx, dailyRows.length - 1));
+  const firstRow = dailyRows[safeIdx];
+  const grid = createInitialGrid(station);
+  return {
+    station,
+    dailyRows,
+    dayIdx: safeIdx,
+    dateStr: firstRow[0],
+    coins: 500,
+    waterTankPct: 75,
+    waterBudgetM3: 900,
+    currentWeek: 1,
+    totalWeeks: 12,
+    weeklyNdviHistory: [0.18],
+    irrigLevel: 1,
+    hasSatStation: false,
+    waterScore: 100,
+    envScore: 100,
+    totalUnlockedHa: 57,
+    harvestedCount: 0,
+    plantedCountTotal: 0,
+    totalHarvestedTonHa: 0,
+    totalIrrigMmUsed: 0,
+    totalNLeachedKg: 0,
+    trapsAvoided: 0,
+    antiSoftlockReady: false,
+    animalsOutside: false,
+    barns: [],
+    barnUpgrades: { hasCooler: false, hasAutoFeeder: false, hasStormRoof: false },
+    grid,
+    lastObs: {
+      dateStr: firstRow[0],
+      t2m: firstRow[1],
+      tmax: firstRow[2],
+      tmin: firstRow[3],
+      rainMm: firstRow[4],
+      rhPct: firstRow[5],
+      gwettop: firstRow[6],
+      gwetroot: firstRow[7],
+      thi: computeTHI(firstRow[1], firstRow[5]),
+    },
+    alerts: [
+      {
+        type: 'welcome',
+        text: state.lang === 'vi'
+          ? '🛰️ Hãy xem bảng Vệ tinh NASA bên phải (GPM mưa, SMAP ẩm đất, HLS 30m, THI nhiệt) trước khi ra quyết định tuần ở bên trái!'
+          : '🛰️ Check the right-hand NASA Satellite panel (GPM rain, SMAP moisture, HLS 30m, THI) before choosing your weekly actions on the left!',
+      },
+    ],
+  };
+}
+
 function saveUserProgress() {
-  if (!state.currentUser) return;
+  if (!state.currentUser || state.isDemoMode) return;
   try {
     const key = `farm_with_nasa_user_${state.currentUser}`;
     const existing = JSON.parse(localStorage.getItem(key) || '{}');
@@ -116,12 +168,22 @@ function saveUserProgress() {
             dayIdx: state.farm.dayIdx,
             dateStr: state.farm.dateStr,
             coins: state.farm.coins,
-            waterTankPct: state.farm.waterTankPct,
+            waterBudgetM3: state.farm.waterBudgetM3,
+            currentWeek: state.farm.currentWeek,
+            totalWeeks: state.farm.totalWeeks,
+            weeklyNdviHistory: state.farm.weeklyNdviHistory,
+            waterScore: state.farm.waterScore,
+            envScore: state.farm.envScore,
             irrigLevel: state.farm.irrigLevel,
             totalUnlockedHa: state.farm.totalUnlockedHa,
             harvestedCount: state.farm.harvestedCount,
+            plantedCountTotal: state.farm.plantedCountTotal,
+            totalHarvestedTonHa: state.farm.totalHarvestedTonHa,
+            totalIrrigMmUsed: state.farm.totalIrrigMmUsed,
+            totalNLeachedKg: state.farm.totalNLeachedKg,
             trapsAvoided: state.farm.trapsAvoided,
             hasSatStation: state.farm.hasSatStation,
+            animalsOutside: state.farm.animalsOutside,
             grid: state.farm.grid,
             barns: state.farm.barns,
             barnUpgrades: state.farm.barnUpgrades,
@@ -150,17 +212,32 @@ function loadUserProgress(username) {
       const st = state.regions.find((r) => r.id === data.farmSnapshot.stationId) || state.selectedStation;
       const rows = state.dailyStations[st.id];
       const snap = data.farmSnapshot;
-      const farm = createInitialFarmState(st, rows, snap.dayIdx || 0, state.profiles);
+      const farm = buildFreshFarmState(st, rows, snap.dayIdx || 0);
       farm.coins = snap.coins ?? farm.coins;
-      farm.waterTankPct = snap.waterTankPct ?? farm.waterTankPct;
+      farm.waterBudgetM3 = snap.waterBudgetM3 ?? farm.waterBudgetM3;
+      farm.currentWeek = snap.currentWeek ?? 1;
+      farm.totalWeeks = snap.totalWeeks ?? 12;
+      if (Array.isArray(snap.weeklyNdviHistory) && snap.weeklyNdviHistory.length) {
+        farm.weeklyNdviHistory = snap.weeklyNdviHistory;
+      }
+      farm.waterScore = snap.waterScore ?? 100;
+      farm.envScore = snap.envScore ?? 100;
       farm.irrigLevel = snap.irrigLevel ?? farm.irrigLevel;
       farm.totalUnlockedHa = snap.totalUnlockedHa ?? farm.totalUnlockedHa;
-      farm.harvestedCount = snap.harvestedCount ?? farm.harvestedCount;
-      farm.trapsAvoided = snap.trapsAvoided ?? farm.trapsAvoided;
+      farm.harvestedCount = snap.harvestedCount ?? 0;
+      farm.plantedCountTotal = snap.plantedCountTotal ?? 0;
+      farm.totalHarvestedTonHa = snap.totalHarvestedTonHa ?? 0;
+      farm.totalIrrigMmUsed = snap.totalIrrigMmUsed ?? 0;
+      farm.totalNLeachedKg = snap.totalNLeachedKg ?? 0;
+      farm.trapsAvoided = snap.trapsAvoided ?? 0;
       farm.hasSatStation = Boolean(snap.hasSatStation);
+      farm.animalsOutside = Boolean(snap.animalsOutside);
       if (Array.isArray(snap.grid) && snap.grid.length === farm.grid.length) farm.grid = snap.grid;
       if (Array.isArray(snap.barns)) farm.barns = snap.barns;
       if (snap.barnUpgrades) farm.barnUpgrades = snap.barnUpgrades;
+      if (farm.currentWeek > farm.totalWeeks) {
+        return false;
+      }
       state.farm = farm;
       return true;
     }
@@ -230,21 +307,27 @@ function initAuthGate() {
       state.selectedStation = state.regions[0];
       state.startYear = '2018';
       startFarmGame({ resumeSaved: false });
-      // Pre-seed 2 plots so players/judges immediately experience SMAP trap -> Ground-Truth -> Harvest -> Report
+      // Pre-seed 2 plots + 1 duck so Quick Demo immediately showcases HLS 30m, SMAP Ground-Truthing, and Harvest
+      state.farm.currentWeek = 6;
+      state.farm.plantedCountTotal = 2;
+      state.farm.weeklyNdviHistory = [0.18, 0.31, 0.44, 0.57, 0.66, 0.72];
+      state.farm.barns = [{ id: 'demo_duck', livestockId: 'duck', hasCooler: false, health: 1.0 }];
       const p5 = state.farm.grid[4];
       p5.cropId = 'rice';
-      p5.gdd = 1220;
+      p5.gdd = 1230;
       p5.stage = 'flowering';
-      p5.moisture = 36;
+      p5.moisture = 34;
+      p5.groundTruthDaysLeft = 0;
       const p6 = state.farm.grid[5];
-      p6.cropId = 'maize';
-      p6.gdd = 720;
-      p6.stage = 'vegetative';
+      p6.cropId = 'soybean';
+      p6.gdd = 860;
+      p6.stage = 'flowering';
+      p6.pestWarning = true;
       state.farm.alerts.unshift({
         type: 'demo',
         text: state.lang === 'vi'
-          ? '⚡ Chế độ Chơi thử nhanh: Thửa #5 sắp trổ bông! Bấm 🔍 Thăm đồng (±3%) rồi ⏩ +1 Tuần >> để thu hoạch.'
-          : '⚡ Quick Demo: Plot #5 is flowering! Click 🔍 ±3% Ground-Truth then ⏩ +1 Week >> to harvest.',
+          ? '⚡ Chơi thử nhanh: Bật 🌿 NDVI + HLS 30m bên phải để soi ô sâu bệnh, bấm 🔍 Thăm đồng rồi Kết thúc tuần để thu hoạch!'
+          : '⚡ Quick Demo: Toggle 🌿 NDVI + HLS 30m on the right to spot stressed plots, Ground-Truth, then End Week to harvest!',
       });
       renderFarmScreen();
     };
@@ -636,15 +719,15 @@ function bindEvents() {
   }
   const nextSeasonBtn = document.getElementById('btn-next-season');
   if (nextSeasonBtn) {
-    nextSeasonBtn.onclick = () => showScreen('setup');
+    nextSeasonBtn.onclick = () => {
+      state.farm = null;
+      showScreen('setup');
+    };
   }
-  document.getElementById('btn-tablet-groundtruth').onclick = performGroundTruthing;
-  document.getElementById('btn-toggle-rail').onclick = () => {
-    state.railCollapsed = !state.railCollapsed;
-    document.getElementById('left-icon-rail').classList.toggle('collapsed', state.railCollapsed);
-    document.getElementById('btn-toggle-rail').classList.toggle('collapsed', state.railCollapsed);
-  };
-  document.getElementById('ai-farmer-widget').onclick = openAiFarmerModal;
+  const gtTabBtn = document.getElementById('btn-tablet-groundtruth');
+  if (gtTabBtn) gtTabBtn.onclick = performGroundTruthing;
+  const aiWidget = document.getElementById('ai-farmer-widget');
+  if (aiWidget) aiWidget.onclick = openAiFarmerModal;
 
   document.querySelectorAll('#tablet-layers .layer-btn').forEach((b) => {
     b.onclick = () => {
@@ -759,7 +842,7 @@ function renderSetup() {
       const tierTxt = r.tier === 'best' ? (L === 'vi' ? 'Rất hợp' : 'Best') : r.tier === 'good' ? (L === 'vi' ? 'Phù hợp' : 'Fits') : (L === 'vi' ? 'Kém hợp' : 'Hard');
       return `
         <div class="suit-crop-row ${r.tier === 'best' ? 'best' : ''}">
-          <div><strong>${r.crop.icon} ${r.crop.name[L]}</strong><br/><span class="muted">${r.terrainNote[L]}</span></div>
+          <div><strong>${r.crop.icon} ${r.crop.name[L]}</strong> <span class="muted">· ⏱️ ${r.targetWeeks} ${L === 'vi' ? 'tuần' : 'wks'}</span><br/><span class="muted">${r.terrainNote[L]}</span></div>
           <div style="text-align:right">
             <span class="suit-badge ${badgeCls}">${r.score}% · ${tierTxt}</span><br/>
             <span>🪙 <strong>${r.seedCost}</strong> · <span class="muted">+~${r.estRevenue}</span></span>
@@ -770,60 +853,24 @@ function renderSetup() {
   `;
 }
 
+function estimate7dRainForecast(dailyRows, dayIdx) {
+  const fc = simulatedForecast(dailyRows, dayIdx);
+  const sum5 = fc.reduce((s, d) => s + (d.rainMm || 0), 0);
+  const r6 = dailyRows[Math.min(dayIdx + 6, dailyRows.length - 1)]?.[4] || 0;
+  const r7 = dailyRows[Math.min(dayIdx + 7, dailyRows.length - 1)]?.[4] || 0;
+  return Math.round(sum5 + (r6 + r7) * 0.9);
+}
+
 function startFarmGame(opts = {}) {
   if (!opts.resumeSaved || !state.farm) {
     const dailyRows = state.dailyStations[state.selectedStation.id];
-    const startPrefix = `${state.startYear}0101`;
+    const mmdd = state.selectedStation.season_start_mmdd || '0301';
+    const startPrefix = `${state.startYear}${mmdd}`;
     let startIdx = dailyRows.findIndex((r) => r[0] >= startPrefix);
     if (startIdx < 0) startIdx = 0;
-
-    const firstRow = dailyRows[startIdx];
-    const grid = createInitialGrid(state.selectedStation);
-
-    state.farm = {
-      station: state.selectedStation,
-      dailyRows,
-      dayIdx: startIdx,
-      dateStr: firstRow[0],
-      coins: 500,
-      waterTankPct: 75,
-      waterBudgetM3: 1200,
-      currentWeek: 1,
-      totalWeeks: 12,
-      weeklyNdviHistory: [0.24],
-      irrigLevel: 1, // 1=Manual, 2=Canal, 3=Precision Drip
-      hasSatStation: false,
-      waterScore: 100,
-      envScore: 100,
-      totalUnlockedHa: 57,
-      harvestedCount: 0,
-      trapsAvoided: 0,
-      antiSoftlockReady: false,
-      barns: [],
-      grid,
-      lastObs: {
-        dateStr: firstRow[0],
-        t2m: firstRow[1],
-        tmax: firstRow[2],
-        tmin: firstRow[3],
-        rainMm: firstRow[4],
-        rhPct: firstRow[5],
-        gwettop: firstRow[6],
-        gwetroot: firstRow[7],
-        thi: computeTHI(firstRow[1], firstRow[5]),
-      },
-      alerts: [
-        {
-          type: 'welcome',
-          text: state.lang === 'vi'
-            ? '📍 9 thửa ruộng lớn (57 ha) đã mở sẵn! Ấn vào ô để chọn giống cây; ấn chuồng để thả/thu vật nuôi.'
-            : '📍 9 wide crop plots (57 ha) ready! Click any plot to plant; click the barn to let animals graze.',
-        },
-      ],
-    };
+    state.farm = buildFreshFarmState(state.selectedStation, dailyRows, startIdx);
   }
 
-  // Register unlocked world map cell
   const cellKey = `${Math.floor(state.selectedStation.lat / 0.5) * 0.5}_${Math.floor(state.selectedStation.lon / 0.5) * 0.5}`;
   state.unlockedWorldCells.add(cellKey);
   try {
@@ -831,24 +878,22 @@ function startFarmGame(opts = {}) {
   } catch (_) {}
   saveUserProgress();
 
-  state.selectedTileIdx = 4; // Center tile of 3x3
-  state.lastFertAction = 'none';
-  state.activeDrawerTab = 'crops';
+  state.selectedTileIdx = 4;
+  state.weekIrrigMm = 0;
+  state.weekFertMode = 'none';
   showScreen('farm');
   if (!state.farmCanvas) {
     state.farmCanvas = new Farm3DScene(document.getElementById('farm-canvas'), {
       onSelectTile: (idx) => {
         state.selectedTileIdx = idx;
-        state.activeDrawerTab = 'crops';
         renderFarmScreen();
       },
       onHoverTile: handleCanvasHover,
-      onClickRiver: openRiverWaterModal,
       onClickPasture: handlePastureClick,
-      onClickTank: openWaterTankModal,
       onClickBarn: () => openBarnControlModal(),
     });
   }
+  state.farmCanvas.animalsOutside = Boolean(state.farm.animalsOutside);
   state.farmCanvas.resize();
   renderFarmScreen();
 }
@@ -873,52 +918,121 @@ function advanceOneWeek() {
   if (!f) return;
   const L = state.lang;
 
-  // Apply weekly irrigation from fixed seasonal water budget (no infinite river refill)
-  const waterNeedM3 = state.weekIrrigMm * 10; // e.g. 20mm -> 200 m3
+  const predRain7d = estimate7dRainForecast(f.dailyRows, f.dayIdx);
+  const plantedBefore = f.grid.filter((t) => Boolean(t.cropId));
+  const avgMoistBefore = plantedBefore.length
+    ? plantedBefore.reduce((s, t) => s + t.moisture, 0) / plantedBefore.length
+    : 55;
+  const preObs = f.lastObs;
+  const weekNotes = [];
+
+  // 1) Weekly Irrigation from fixed seasonal NASA Water Budget (900 m³)
+  const waterNeedM3 = state.weekIrrigMm * 6; // 20mm -> 120 m³, 40mm -> 240 m³
   if (waterNeedM3 > 0) {
-    const used = Math.min(f.waterBudgetM3 ?? 1200, waterNeedM3);
-    f.waterBudgetM3 = Math.max(0, (f.waterBudgetM3 ?? 1200) - used);
-    const boost = (used / 10) * 0.65;
+    const avail = f.waterBudgetM3 ?? 900;
+    const used = Math.min(avail, waterNeedM3);
+    const actualMm = Math.round(used / 6);
+    f.waterBudgetM3 = Math.max(0, avail - used);
+    f.totalIrrigMmUsed = (f.totalIrrigMmUsed || 0) + actualMm;
+    const boost = actualMm * 0.85;
     f.grid.forEach((t) => {
-      if (t.unlocked) t.moisture = Math.min(95, t.moisture + boost);
+      if (t.unlocked) t.moisture = Math.min(96, Number((t.moisture + boost).toFixed(1)));
     });
+    if (predRain7d >= 35 || avgMoistBefore > 76) {
+      f.waterScore = Math.max(10, f.waterScore - 8);
+      weekNotes.push(L === 'vi'
+        ? `⚠️ Vệ tinh GPM đã báo mưa ~${predRain7d} mm mà bạn vẫn tưới ${actualMm} mm → Lãng phí Quỹ nước & ngập rễ (-8 Điểm Nước)!`
+        : `⚠️ GPM predicted ~${predRain7d} mm rain yet you irrigated ${actualMm} mm → Wasted budget & waterlogging (-8 Water)!`);
+    } else if (predRain7d < 18 && avgMoistBefore < 46 && plantedBefore.length > 0) {
+      f.waterScore = Math.min(100, f.waterScore + 3);
+      f.trapsAvoided = (f.trapsAvoided || 0) + 1;
+      weekNotes.push(L === 'vi'
+        ? `💧 Quyết định chuẩn NASA! GPM báo tuần khô (~${predRain7d} mm), tưới ${actualMm} mm cứu cây đúng lúc (+3 Điểm Nước).`
+        : `💧 Smart NASA irrigation! GPM showed dry week (~${predRain7d} mm), ${actualMm} mm protected your crops.`);
+    }
+  } else if (predRain7d >= 35 && plantedBefore.length > 0) {
+    f.waterScore = Math.min(100, f.waterScore + 2);
+    f.trapsAvoided = (f.trapsAvoided || 0) + 1;
+    weekNotes.push(L === 'vi'
+      ? `🌧️ Tận dụng mưa GPM (~${predRain7d} mm), tiết kiệm nguyên Quỹ nước tuần này (+1 Né bẫy)!`
+      : `🌧️ Trusted GPM rain (~${predRain7d} mm) and saved your seasonal Water Budget (+1 Trap Avoided)!`);
   }
 
-  // Apply weekly nitrogen fertilizer
-  if (state.weekFertKg > 0) {
-    const cost = state.weekFertKg === 30 ? 30 : 60;
-    if (f.coins >= cost) {
-      f.coins -= cost;
-      const sel = f.grid[state.selectedTileIdx];
-      sel.ureaDaysSince.push({ amount: state.weekFertKg, daysAgo: 0 });
-      sel.yieldHealth = Math.min(1.28, sel.yieldHealth + (state.weekFertKg === 60 ? 0.08 : 0.04));
+  // 2) Weekly Soil Nutrition (Organic vs Synthetic Urea)
+  if (state.weekFertMode === 'organic') {
+    const hasAnimals = (f.barns || []).length > 0;
+    const orgCost = hasAnimals ? 0 : 15;
+    if (f.coins >= orgCost) {
+      f.coins -= orgCost;
+      f.grid.forEach((t) => {
+        if (t.unlocked && t.cropId) {
+          t.som = Math.min(100, Number((t.som + 5).toFixed(1)));
+          t.yieldHealth = Math.min(1.25, Number((t.yieldHealth + 0.05).toFixed(3)));
+        }
+      });
+      if (predRain7d >= 35) f.trapsAvoided = (f.trapsAvoided || 0) + 1;
+      weekNotes.push(L === 'vi'
+        ? `♻️ Bón phân hữu cơ (${orgCost} Xu): +5 SOM giữ ẩm đất, không lo mưa lớn rửa trôi!`
+        : `♻️ Applied Organic Manure (${orgCost} Coins): +5 SOM & zero storm runoff!`);
+    }
+  } else if (state.weekFertMode === 'urea') {
+    const ureaCost = 35;
+    if (f.coins >= ureaCost) {
+      f.coins -= ureaCost;
+      f.grid.forEach((t) => {
+        if (t.unlocked && t.cropId) {
+          t.ureaDaysSince.push({ amount: 45, daysAgo: 0 });
+          t.yieldHealth = Math.min(1.28, Number((t.yieldHealth + 0.09).toFixed(3)));
+        }
+      });
     }
   }
 
-  // Advance 7 full days
-  for (let i = 0; i < 7; i++) {
-    if (f.dayIdx >= f.dailyRows.length - 6) break;
-    const dayTuple = f.dailyRows[f.dayIdx];
-    const nextTuple = f.dailyRows[f.dayIdx + 1];
-    state.farm = stepOneDay(state.farm, dayTuple, nextTuple, state.profiles, f.dailyRows, f.dayIdx);
+  // 3) Sync Livestock Barn/Pasture shelter choice before running 7 NASA days
+  f.animalsOutside = Boolean(state.farmCanvas?.animalsOutside);
+  if ((f.barns || []).length > 0 && (preObs.thi >= 78 || predRain7d >= 45) && !f.animalsOutside) {
+    f.trapsAvoided = (f.trapsAvoided || 0) + 1;
   }
 
-  // Compute real weekly NDVI from actual farm plots
-  const planted = state.farm.grid.filter((t) => t.cropId);
-  let meanNdvi = 0.22;
-  if (planted.length) {
-    const sum = planted.reduce((acc, t) => {
-      const stageBase = t.stage === 'ripe' ? 0.82 : t.stage === 'flowering' ? 0.78 : t.stage === 'vegetative' ? 0.56 : 0.32;
-      const stressPenalty = t.moisture < 30 ? 0.16 : 0;
-      return acc + Math.max(0.18, stageBase - stressPenalty);
-    }, 0);
-    meanNdvi = Number((sum / planted.length).toFixed(2));
+  // Advance 7 full NASA daily records
+  for (let i = 0; i < 7; i++) {
+    if (state.farm.dayIdx >= state.farm.dailyRows.length - 6) break;
+    const dayTuple = state.farm.dailyRows[state.farm.dayIdx];
+    const nextTuple = state.farm.dailyRows[state.farm.dayIdx + 1];
+    state.farm = stepOneDay(state.farm, dayTuple, nextTuple, state.profiles, state.farm.dailyRows, state.farm.dayIdx);
   }
-  state.farm.weeklyNdviHistory = state.farm.weeklyNdviHistory || [0.24];
+
+  // 4) Localized Plot Micro-Stress (visible in HLS 30m NDVI, blurred in MODIS 250m!)
+  const activePlots = state.farm.grid.filter((t) => t.cropId && t.stage !== 'ripe');
+  if (activePlots.length >= 1 && (state.farm.currentWeek || 1) % 2 === 1 && !activePlots.some((t) => t.pestWarning)) {
+    const pick = activePlots[(state.farm.dayIdx + activePlots.length) % activePlots.length];
+    pick.pestWarning = true;
+    weekNotes.push(L === 'vi'
+      ? `🛰️ Có 1 thửa ruộng xuất hiện sâu/khô cục bộ! Hãy bật 🌿 NDVI + HLS 30 m bên phải để tìm đúng ô vàng lá và 🔍 Thăm đồng!`
+      : `🛰️ One plot developed localized stress! Switch right panel to 🌿 NDVI + HLS 30 m to spot the yellow plot & Ground-Truth it!`);
+  }
+
+  if (weekNotes.length) {
+    state.farm.alerts.unshift({ type: 'nasa_week', text: weekNotes[0] });
+  }
+
+  // 5) Record real weekly NDVI of planted plots (0.18 if bare fallow)
+  const plantedAfter = state.farm.grid.filter((t) => Boolean(t.cropId));
+  let meanNdvi = 0.18;
+  if (plantedAfter.length) {
+    const plotSum = plantedAfter.reduce((acc, t) => {
+      const stageBase = t.stage === 'ripe' ? 0.84 : t.stage === 'flowering' ? 0.76 : t.stage === 'vegetative' ? 0.56 : 0.36;
+      const stressPen = (t.moisture < 35 ? 0.18 : 0) + (t.pestWarning ? 0.14 : 0);
+      return acc + Math.max(0.18, stageBase - stressPen);
+    }, 0);
+    meanNdvi = Number((plotSum / plantedAfter.length).toFixed(2));
+  }
+  state.farm.weeklyNdviHistory = state.farm.weeklyNdviHistory || [0.18];
   state.farm.weeklyNdviHistory.push(meanNdvi);
 
   state.farm.currentWeek = (state.farm.currentWeek || 1) + 1;
-  state.weekFertKg = 0;
+  state.weekIrrigMm = 0;
+  state.weekFertMode = 'none';
   saveUserProgress();
 
   if (state.farm.currentWeek > (state.farm.totalWeeks || 12)) {
@@ -1068,6 +1182,7 @@ function sowCropOnSelectedTile(cropId, seedCost, asIntercrop = false) {
     return;
   }
   f.coins -= seedCost;
+  f.plantedCountTotal = (f.plantedCountTotal || 0) + 1;
   if (asIntercrop && tile.cropId && tile.cropId !== cropId) {
     tile.intercropId = crop.id;
     tile.gdd2 = 0;
@@ -1080,9 +1195,11 @@ function sowCropOnSelectedTile(cropId, seedCost, asIntercrop = false) {
     tile.gdd = 0;
     tile.stage = 'sprouting';
     tile.yieldHealth = 1.0;
+    tile.pestWarning = false;
     if (tile.intercropId === crop.id) tile.intercropId = null;
     state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `🌱 +${crop.icon}`, '#16a34a');
   }
+  saveUserProgress();
   renderFarmScreen();
 }
 
@@ -1421,14 +1538,15 @@ function renderTerrainDrawer(body, f, L, sel) {
 function renderFarmScreen() {
   const L = state.lang;
   const f = state.farm;
+  if (!f) return;
   const obs = f.lastObs;
   const sust = computeFarmSustainability(f);
-  const unlockedCount = f.grid.filter((t) => t.unlocked).length;
   const weatherIcon = obs.rainMm >= 20 ? '⛈️' : obs.rainMm > 1 ? '🌦️' : '☀️';
   const formattedDate = `${obs.dateStr.slice(0, 4)}-${obs.dateStr.slice(4, 6)}-${obs.dateStr.slice(6, 8)}`;
 
-  const healthyHa = f.grid.filter((t) => t.unlocked && t.som >= 50 && t.moisture >= 25).reduce((s, t) => s + t.areaHa, 0);
-  const worldCellCount = Math.max(1, state.unlockedWorldCells.size);
+  const plantedCount = f.grid.filter((t) => Boolean(t.cropId)).length;
+  const ripeTiles = f.grid.filter((t) => t.unlocked && t.cropId && t.stage === 'ripe');
+  const barns = f.barns || [];
 
   state.farmCanvas?.setState({
     farm: f,
@@ -1449,31 +1567,45 @@ function renderFarmScreen() {
     </div>
     <div class="cozy-hud-chips">
       <span class="cozy-stat-pill pill-cream">🪙 ${f.coins} ${L === 'vi' ? 'Xu' : 'Coins'}</span>
-      <span class="cozy-stat-pill pill-sky ${(f.waterBudgetM3 ?? 1200) < 250 ? 'pill-water-low' : ''}">💧 ${L === 'vi' ? 'Quỹ nước' : 'Water'}: ${f.waterBudgetM3 ?? 1200} m³</span>
-      <span class="cozy-stat-pill pill-slate">🌿 ${healthyHa} ha</span>
+      <span class="cozy-stat-pill pill-sky ${(f.waterBudgetM3 ?? 900) < 180 ? 'pill-water-low' : ''}">💧 ${L === 'vi' ? 'Quỹ nước' : 'Water'}: ${f.waterBudgetM3 ?? 900} m³</span>
+      <span class="cozy-stat-pill pill-slate">🌱 ${plantedCount}/9 ${L === 'vi' ? 'thửa' : 'plots'} · 🐾 ${barns.length}/6</span>
       <span class="cozy-stat-pill pill-mint">🍃 ${L === 'vi' ? 'Bền vững' : 'Sust.'} ×${sust.mult}</span>
+      <button type="button" class="cozy-chip-btn" id="hud-report-btn" title="${L === 'vi' ? 'Xem Báo cáo mùa vụ' : 'View Season Report'}">📊 ${L === 'vi' ? 'Báo cáo' : 'Report'}</button>
     </div>
   `;
+  const hudRepBtn = document.getElementById('hud-report-btn');
+  if (hudRepBtn) hudRepBtn.onclick = openReportScreen;
 
   const cropsMap = Object.fromEntries(state.profiles.crops.map((c) => [c.id, c]));
   const flowersMap = Object.fromEntries(state.profiles.flowers.map((fl) => [fl.id, fl]));
   const sel = f.grid[state.selectedTileIdx];
   const unc = sel.groundTruthDaysLeft > 0 ? 3 : computeUncertaintyBand(sel.areaHa, state.isFreeCoord ? 50000 : resolutionMetersForLevel(state.resLevel));
   const fc = simulatedForecast(f.dailyRows, f.dayIdx);
-  const rain7d = fc.reduce((s, d) => s + (d.rainMm || 0), 0).toFixed(0);
+  const rain7d = estimate7dRainForecast(f.dailyRows, f.dayIdx);
   const smapPct = Math.round(obs.gwettop * 100);
-  const smapGap = Math.abs(smapPct - sel.moisture) >= 20 && sel.groundTruthDaysLeft <= 0;
+  const smapGap = Math.abs(smapPct - sel.moisture) >= 18 && sel.groundTruthDaysLeft <= 0;
   const outside = Boolean(state.farmCanvas?.animalsOutside);
+  const hasAnimals = barns.length > 0;
+  const orgCost = hasAnimals ? 0 : 15;
 
-  // LEFT PANEL: Weekly Decisions
+  // Estimate noisy satellite moisture when plot is NOT ground-truthed
+  const estSatMoist = sel.groundTruthDaysLeft > 0
+    ? Math.round(sel.moisture)
+    : Math.max(12, Math.min(96, Math.round(0.65 * smapPct + 0.35 * sel.moisture)));
+
+  // LEFT PANEL: Kid-Friendly NASA-Guided Weekly Decisions
   const leftEl = document.getElementById('weekly-decision-panel');
   if (leftEl) {
     const selCrop = sel.cropId ? cropsMap[sel.cropId] : null;
     const isRipe = sel.stage === 'ripe';
+    const selWeeks = selCrop ? getCropTargetWeeks(selCrop) : 0;
+    const selPct = selCrop ? Math.min(100, Math.round((sel.gdd / selCrop.gdd_maturity) * 100)) : 0;
+    const estWkDone = selCrop ? Math.min(selWeeks, Math.max(0, Math.round((selPct / 100) * selWeeks))) : 0;
+
     leftEl.innerHTML = `
       <div class="cockpit-panel-head">
-        <span>📝 ${L === 'vi' ? `Quyết định Tuần ${f.currentWeek || 1}` : `Week ${f.currentWeek || 1} Decisions`}</span>
-        <span class="muted" style="font-size:0.72rem">#${sel.tileNum} (${sel.areaHa} ha)</span>
+        <span>📝 ${L === 'vi' ? `Quyết định Tuần ${f.currentWeek || 1}` : `Week ${f.currentWeek || 1} Actions`}</span>
+        <span class="muted" style="font-size:0.72rem">${L === 'vi' ? 'Thửa' : 'Plot'} #${sel.tileNum} (${sel.areaHa} ha)</span>
       </div>
       <div class="crop-shop-card" style="background:var(--surface-2)">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
@@ -1482,66 +1614,93 @@ function renderFarmScreen() {
             ? `<button type="button" class="cozy-chip-btn" id="dec-harvest-btn" style="background:#16a34a;color:#fff">🌾 ${L === 'vi' ? 'Thu hoạch!' : 'Harvest!'}</button>`
             : `<button type="button" class="cozy-chip-btn" id="dec-pick-crop">🌱 ${L === 'vi' ? 'Chọn giống' : 'Pick Crop'}</button>`}
         </div>
-        <div class="muted" style="font-size:0.72rem">💧 ${L === 'vi' ? 'Ẩm rễ' : 'Root'}: <strong>${Math.round(sel.moisture)}%</strong> (±${unc}%) · SOM: <strong>${sel.som.toFixed(0)}</strong></div>
+        ${selCrop ? `<div style="font-size:0.72rem;color:var(--primary);font-weight:700">⏱️ ${L === 'vi' ? `Tuần ${estWkDone}/${selWeeks} của cây (${selPct}%)` : `Crop Wk ${estWkDone}/${selWeeks} (${selPct}%)`}</div>` : ''}
+        <div class="muted" style="font-size:0.71rem">
+          ${sel.groundTruthDaysLeft > 0
+            ? `💧 ${L === 'vi' ? 'Ẩm rễ thật' : 'True Root'}: <strong>${Math.round(sel.moisture)}%</strong> (±3%)`
+            : `💧 ${L === 'vi' ? 'Ẩm ước tính' : 'Est. Moist'}: <strong>~${estSatMoist}%</strong> (±${unc}%)`}
+          · SOM <strong>${sel.som.toFixed(0)}</strong>${sel.flowerId && flowersMap[sel.flowerId] ? ` · ${flowersMap[sel.flowerId].icon}` : ''}
+        </div>
+        ${sel.pestWarning ? `<div class="err-txt" style="font-size:0.71rem">🐛 ${L === 'vi' ? 'Sâu/khô cục bộ! Bấm Thăm đồng ngay!' : 'Localized stress! Ground-Truth now!'}</div>` : ''}
       </div>
 
       <div>
-        <div class="cozy-sec-head" style="margin-bottom:4px"><span>💧 ${L === 'vi' ? 'Tưới nước (Quỹ nước)' : 'Irrigate (Budget)'}</span><strong>${state.weekIrrigMm} mm</strong></div>
+        <div class="cozy-sec-head" style="margin-bottom:4px">
+          <span>💧 ${L === 'vi' ? '1. Tưới từ Quỹ nước' : '1. Irrigate (Budget)'}</span>
+          <span class="muted" style="font-size:0.68rem">${L === 'vi' ? 'Cây cần ~25mm' : 'Need ~25mm'}</span>
+        </div>
         <div class="dec-seg-row">
-          ${[0, 20, 40].map((mm) => `<button type="button" class="dec-seg-btn dec-irr-btn ${state.weekIrrigMm === mm ? 'active' : ''}" data-mm="${mm}">${mm} mm</button>`).join('')}
+          ${[
+            { mm: 0, lbl: '0 mm' },
+            { mm: 20, lbl: '20 mm (-120m³)' },
+            { mm: 40, lbl: '40 mm (-240m³)' },
+          ].map((o) => `<button type="button" class="dec-seg-btn dec-irr-btn ${state.weekIrrigMm === o.mm ? 'active' : ''}" data-mm="${o.mm}">${o.lbl}</button>`).join('')}
         </div>
       </div>
 
       <div>
-        <div class="cozy-sec-head" style="margin-bottom:4px"><span>🧪 ${L === 'vi' ? 'Bón đạm (kg/ha)' : 'Fertilizer (kg/ha)'}</span><span class="muted">${fc[1]?.rainMm >= 35 ? (L === 'vi' ? '⚠️ Sắp mưa!' : '⚠️ Rain soon!') : (L === 'vi' ? 'An toàn' : 'Safe')}</span></div>
+        <div class="cozy-sec-head" style="margin-bottom:4px">
+          <span>🧪 ${L === 'vi' ? '2. Bón phân cho ruộng' : '2. Fertilize Crops'}</span>
+          <span class="${rain7d >= 35 ? 'warn-txt' : 'muted'}" style="font-size:0.68rem">${rain7d >= 35 ? (L === 'vi' ? '⚠️ GPM báo mưa!' : '⚠️ Rain risk!') : (L === 'vi' ? 'Ít rửa trôi' : 'Low runoff')}</span>
+        </div>
         <div class="dec-seg-row">
-          ${[0, 30, 60].map((kg) => `<button type="button" class="dec-seg-btn dec-fert-btn ${state.weekFertKg === kg ? 'active' : ''}" data-kg="${kg}">${kg === 0 ? (L === 'vi' ? 'Không' : '0') : `${kg} kg`}</button>`).join('')}
+          <button type="button" class="dec-seg-btn dec-fert-btn ${state.weekFertMode === 'none' ? 'active' : ''}" data-fmode="none">${L === 'vi' ? 'Giữ (0)' : 'Skip (0)'}</button>
+          <button type="button" class="dec-seg-btn dec-fert-btn ${state.weekFertMode === 'organic' ? 'active' : ''}" data-fmode="organic">♻️ ${L === 'vi' ? `Hữu cơ (${orgCost})` : `Org (${orgCost})`}</button>
+          <button type="button" class="dec-seg-btn dec-fert-btn ${state.weekFertMode === 'urea' ? 'active' : ''}" data-fmode="urea">🧪 Urea (35)</button>
         </div>
       </div>
 
       <div>
-        <div class="cozy-sec-head" style="margin-bottom:4px"><span>🐄 ${L === 'vi' ? 'Đàn vật nuôi' : 'Livestock'}</span><span class="${obs.thi >= 80 ? 'err-txt' : 'ok-txt'}">THI ${obs.thi}</span></div>
+        <div class="cozy-sec-head" style="margin-bottom:4px">
+          <span>🐄 ${L === 'vi' ? `3. Vật nuôi (${barns.length}/6)` : `3. Livestock (${barns.length}/6)`}</span>
+          <span class="${obs.thi >= 78 ? 'err-txt' : 'ok-txt'}">THI ${obs.thi}</span>
+        </div>
         <div class="res-toggle-row">
           <button type="button" class="dec-seg-btn ${outside ? 'active' : ''}" id="dec-barn-out">🌿 ${L === 'vi' ? 'Bãi cỏ' : 'Pasture'}</button>
           <button type="button" class="dec-seg-btn ${!outside ? 'active' : ''}" id="dec-barn-in">🏠 ${L === 'vi' ? 'Về chuồng' : 'In Barn'}</button>
         </div>
+        <div class="cockpit-sub-actions" style="margin-top:6px">
+          <button type="button" class="btn-outline" style="padding:5px 6px;font-size:0.72rem" id="dec-buy-animals">🐾 ${L === 'vi' ? 'Mua vật nuôi' : 'Buy Animals'}</button>
+          <button type="button" class="btn-outline" style="padding:5px 6px;font-size:0.72rem" id="dec-plot-enh">🌸 ${L === 'vi' ? 'Hoa & Bờ bao' : 'Eco & Levee'}</button>
+        </div>
       </div>
 
-      <button type="button" class="btn-outline" id="dec-gt-btn">🔍 ${L === 'vi' ? 'Thăm đồng Ô #' + sel.tileNum + ' (±3%)' : 'Ground-Truth #' + sel.tileNum + ' (±3%)'}</button>
-      <button type="button" class="cozy-primary-btn" id="btn-end-week" style="margin-top:auto">✅ ${L === 'vi' ? `Kết thúc tuần ${f.currentWeek || 1}` : `End Week ${f.currentWeek || 1}`}</button>
+      <button type="button" class="btn-outline" style="padding:6px 8px;font-size:0.74rem" id="dec-gt-btn">
+        🔍 ${L === 'vi' ? `Thăm đồng Ô #${sel.tileNum} (±3% · Trừ sâu)` : `Ground-Truth #${sel.tileNum} (±3%)`}
+      </button>
+
+      ${ripeTiles.length > 0
+        ? `<button type="button" class="cozy-harvest-btn" id="btn-harvest-all" style="margin:0;padding:8px 10px">🌾 ${L === 'vi' ? `Thu hoạch ngay (${ripeTiles.length} thửa chín!)` : `Harvest All Ripe (${ripeTiles.length})!`}</button>`
+        : ''}
+      <button type="button" class="cozy-primary-btn" id="btn-end-week" style="margin-top:auto">✅ ${L === 'vi' ? `Kết thúc tuần ${f.currentWeek || 1} →` : `End Week ${f.currentWeek || 1} →`}</button>
     `;
 
-    leftEl.querySelector('#dec-pick-crop').onclick = () => {
-      const ranked = state.profiles.crops
-        .map((c) => ({ crop: c, ...evaluateTerrainCropSuitability(f.station.climatology, sel.elevationM, sel.slopeDeg, c, sel.areaHa) }))
-        .sort((a, b) => b.score - a.score);
-      showModal(L === 'vi' ? `🌱 Chọn giống cho Thửa #${sel.tileNum}` : `🌱 Pick Seed for Plot #${sel.tileNum}`, `
-        <div class="dict-list" style="max-height:360px">
-          ${ranked.map((r) => `
-            <div class="crop-shop-card ${r.tier === 'best' ? 'best' : ''}" style="flex-direction:row;justify-content:space-between;align-items:center">
-              <div><strong>${r.crop.icon} ${r.crop.name[L]}</strong> (${r.score}%)<br/><span class="muted">${r.terrainNote[L]}</span></div>
-              <button type="button" class="btn-primary-sm modal-sow-btn" data-cid="${r.crop.id}" data-cost="${r.seedCost}">${r.seedCost} Xu</button>
-            </div>
-          `).join('')}
-        </div>
-      `);
-      document.querySelectorAll('.modal-sow-btn').forEach((b) => {
-        b.onclick = () => {
-          sowCropOnSelectedTile(b.dataset.cid, Number(b.dataset.cost), false);
-          document.getElementById('action-modal').classList.add('hidden');
-        };
-      });
-    };
+    const pickCropBtn = leftEl.querySelector('#dec-pick-crop');
+    if (pickCropBtn) {
+      pickCropBtn.onclick = () => openSeedPickerModal(sel);
+    }
     const hBtn = leftEl.querySelector('#dec-harvest-btn');
     if (hBtn) hBtn.onclick = harvestSelectedTile;
+    const hAllBtn = leftEl.querySelector('#btn-harvest-all');
+    if (hAllBtn) hAllBtn.onclick = harvestAllRipeTiles;
     leftEl.querySelectorAll('.dec-irr-btn').forEach((b) => {
       b.onclick = () => { state.weekIrrigMm = Number(b.dataset.mm); renderFarmScreen(); };
     });
     leftEl.querySelectorAll('.dec-fert-btn').forEach((b) => {
-      b.onclick = () => { state.weekFertKg = Number(b.dataset.kg); renderFarmScreen(); };
+      b.onclick = () => { state.weekFertMode = b.dataset.fmode; renderFarmScreen(); };
     });
-    leftEl.querySelector('#dec-barn-out').onclick = () => { state.farmCanvas?.setAnimalsOutside(true); renderFarmScreen(); };
-    leftEl.querySelector('#dec-barn-in').onclick = () => { state.farmCanvas?.setAnimalsOutside(false); renderFarmScreen(); };
+    leftEl.querySelector('#dec-barn-out').onclick = () => {
+      state.farmCanvas?.setAnimalsOutside(true);
+      f.animalsOutside = true;
+      renderFarmScreen();
+    };
+    leftEl.querySelector('#dec-barn-in').onclick = () => {
+      state.farmCanvas?.setAnimalsOutside(false);
+      f.animalsOutside = false;
+      renderFarmScreen();
+    };
+    leftEl.querySelector('#dec-buy-animals').onclick = openBarnControlModal;
+    leftEl.querySelector('#dec-plot-enh').onclick = openPlotEnhancementsModal;
     leftEl.querySelector('#dec-gt-btn').onclick = performGroundTruthing;
     leftEl.querySelector('#btn-end-week').onclick = advanceOneWeek;
   }
@@ -1549,66 +1708,172 @@ function renderFarmScreen() {
   // RIGHT PANEL: Fixed Read-Only NASA Satellite Data
   const rightEl = document.getElementById('nasa-sat-panel');
   if (rightEl) {
-    let hint = L === 'vi' ? '🛰️ Thời tiết ổn định. Quan sát NDVI & SMAP trước khi tưới!' : '🛰️ Weather stable. Check NDVI & SMAP before irrigating!';
-    if (fc[1]?.rainMm >= 35) hint = L === 'vi' ? `🌧️ Sắp mưa lớn (~${fc[1].rainMm} mm)! Không bón đạm kẻo rửa trôi.` : `🌧️ Heavy rain soon (~${fc[1].rainMm} mm)! Skip Urea to stop runoff.`;
-    else if (obs.thi >= 80) hint = L === 'vi' ? `🔥 Trời rất nóng (THI ${obs.thi})! Đưa vật nuôi về chuồng ngay.` : `🔥 High heat (THI ${obs.thi})! Move livestock inside barn.`;
-    else if (smapGap) hint = L === 'vi' ? `⚠️ SMAP 5cm (${smapPct}%) khác ẩm rễ (${Math.round(sel.moisture)}%)! Bấm Thăm đồng.` : `⚠️ SMAP 5cm (${smapPct}%) differs from root! Ground-Truth.`;
+    const stressedPlots = f.grid.filter((t) => t.cropId && (t.pestWarning || t.moisture < 35));
+    let hint = L === 'vi'
+      ? `🛰️ Gợi ý NASA: Mưa 7 ngày tới ~${rain7d} mm, SMAP mặt đất ${smapPct}%. Nếu đất đã ẩm hoặc sắp mưa lớn, hãy chọn Tưới 0 mm để giữ Quỹ nước!`
+      : `🛰️ NASA Cue: 7d rain ~${rain7d} mm, SMAP 5cm ${smapPct}%. Choose 0 mm irrigation when wet or rainy to save your Water Budget!`;
+
+    if (stressedPlots.length > 0 && state.viewOverlay === 'ndvi' && state.resLevel === 3) {
+      hint = L === 'vi'
+        ? `🎯 HLS 30 m phát hiện Thửa #${stressedPlots[0].tileNum} bị vàng lá (sâu/khô cục bộ)! Hãy bấm vào Thửa #${stressedPlots[0].tileNum} và chọn 🔍 Thăm đồng!`
+        : `🎯 HLS 30 m spotted localized stress on Plot #${stressedPlots[0].tileNum}! Select Plot #${stressedPlots[0].tileNum} and Ground-Truth it!`;
+    } else if (stressedPlots.length > 0 && state.resLevel !== 3) {
+      hint = L === 'vi'
+        ? `🌫️ Có thửa ruộng đang stress cục bộ nhưng MODIS 250 m bị nhòe màu! Hãy chuyển sang HLS 30 m + 🌿 NDVI để soi từng thửa!`
+        : `🌫️ A plot has localized stress, hidden by coarse MODIS 250 m! Switch to HLS 30 m + 🌿 NDVI to spot it!`;
+    } else if (rain7d >= 35) {
+      hint = L === 'vi'
+        ? `🌧️ GPM báo sắp mưa lớn (~${rain7d} mm)! Hãy chọn Tưới 0 mm và dùng ♻️ Hữu cơ (tránh Urea kẻo rửa trôi đạm).`
+        : `🌧️ GPM predicts heavy rain (~${rain7d} mm)! Set Irrigation to 0 mm and avoid synthetic Urea runoff.`;
+    } else if (obs.thi >= 78 && barns.length > 0 && outside) {
+      hint = L === 'vi'
+        ? `🔥 Trời nóng ẩm (THI ${obs.thi})! Đưa đàn vật nuôi 🏠 Về chuồng bên trái để không bị tụt sức khỏe & thu nhập.`
+        : `🔥 High heat index (THI ${obs.thi})! Move livestock 🏠 In Barn on the left to prevent heat stress.`;
+    } else if (smapGap) {
+      hint = L === 'vi'
+        ? `⚠️ Bẫy SMAP 5 cm: lớp mặt (${smapPct}%) đang lệch xa tầng rễ thật! Bấm 🔍 Thăm đồng Ô #${sel.tileNum} để đo chính xác (±3%).`
+        : `⚠️ SMAP 5cm (${smapPct}%) differs from deep root moisture! Click 🔍 Ground-Truth on Plot #${sel.tileNum}.`;
+    }
+
+    const layerMeta = {
+      natural: { title: L === 'vi' ? 'Chế độ Nhìn tự nhiên (3D)' : 'Natural 3D Farm View', range: L === 'vi' ? 'Chọn 1 lớp vệ tinh bên trên' : 'Pick a satellite layer above', grad: 'linear-gradient(90deg,#9a6b3b,#4ade80,#16a34a)' },
+      ndvi: { title: 'NDVI (HLS / MODIS)', range: '0.2 (Vàng yếu) → 0.8+ (Xanh tốt)', grad: 'linear-gradient(90deg,#eab308,#84cc16,#16a34a)' },
+      smap: { title: 'SMAP L3 (Ẩm đất)', range: L === 'vi' ? 'Cam khô (<38%) → Xanh ẩm' : 'Dry (<38%) → Wet', grad: 'linear-gradient(90deg,#f59e0b,#86efac,#38bdf8)' },
+      gpm: { title: 'GPM IMERG (Mưa)', range: '0 mm → >35 mm/tuần', grad: 'linear-gradient(90deg,#e0f2fe,#60a5fa,#1d4ed8)' },
+      thermal: { title: 'NASA T2M + NOAA THI', range: 'THI <72 (Mát) → ≥78 (Nóng)', grad: 'linear-gradient(90deg,#86efac,#fbbf24,#f87171)' },
+    };
+    const curLeg = layerMeta[state.viewOverlay] || layerMeta.ndvi;
 
     rightEl.innerHTML = `
       <div class="cockpit-panel-head">
-        <span>🛰️ ${L === 'vi' ? 'Dữ liệu Vệ tinh NASA' : 'NASA Satellite Data'}</span>
-        <span class="suit-badge suit-best">${L === 'vi' ? 'Cố định' : 'Read-Only'}</span>
+        <span>🛰️ ${L === 'vi' ? 'Trạm Vệ tinh NASA' : 'NASA Satellite Feed'}</span>
+        <button type="button" class="cozy-chip-btn" id="sat-open-worldmap" style="padding:2px 7px;font-size:0.68rem">🗺️ ${L === 'vi' ? 'Bản đồ' : 'Map'}</button>
       </div>
       <div class="nasa-layer-grid">
         <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'ndvi' ? 'active' : ''}" data-ov="ndvi">🌿 NDVI</button>
-        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'smap' ? 'active' : ''}" data-ov="smap">💧 ${L === 'vi' ? 'Độ ẩm đất' : 'SMAP'}</button>
-        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'gpm' ? 'active' : ''}" data-ov="gpm">🌧️ ${L === 'vi' ? 'Mưa 7 ngày' : 'GPM 7d'}</button>
-        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'thermal' ? 'active' : ''}" data-ov="thermal">🌡️ ${L === 'vi' ? 'Nhiệt THI' : 'Thermal'}</button>
+        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'smap' ? 'active' : ''}" data-ov="smap">💧 SMAP 5cm</button>
+        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'gpm' ? 'active' : ''}" data-ov="gpm">🌧️ GPM ${L === 'vi' ? 'Mưa' : 'Rain'}</button>
+        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'thermal' ? 'active' : ''}" data-ov="thermal">🌡️ ${L === 'vi' ? 'Nhiệt THI' : 'THI'}</button>
       </div>
       <div class="tablet-legend-box" style="margin:0">
-        <div style="display:flex;justify-content:space-between;font-weight:700"><span>NDVI</span><span class="muted">0.2 → 0.8+</span></div>
-        <div class="tablet-legend-bar" style="background:linear-gradient(90deg,#eab308,#84cc16,#16a34a)"></div>
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.71rem"><span>${curLeg.title}</span></div>
+        <div class="tablet-legend-bar" style="background:${curLeg.grad}"></div>
+        <div class="muted" style="font-size:0.68rem">${curLeg.range}</div>
       </div>
-      <div class="res-toggle-row">
-        <button type="button" class="dec-seg-btn ${state.resLevel === 3 ? 'active' : ''}" id="sat-res-30">HLS 30 m</button>
-        <button type="button" class="dec-seg-btn ${state.resLevel !== 3 ? 'active' : ''}" id="sat-res-250">MODIS 250 m</button>
+      <div>
+        <div class="cozy-sec-head" style="margin-bottom:4px">
+          <span>🔍 ${L === 'vi' ? 'Độ phân giải ảnh' : 'Spatial Resolution'}</span>
+          <span class="muted" style="font-size:0.68rem">${state.resLevel === 3 ? '30 m/ô' : '250 m gộp mờ'}</span>
+        </div>
+        <div class="res-toggle-row">
+          <button type="button" class="dec-seg-btn ${state.resLevel === 3 ? 'active' : ''}" id="sat-res-30">HLS 30 m</button>
+          <button type="button" class="dec-seg-btn ${state.resLevel !== 3 ? 'active' : ''}" id="sat-res-250">MODIS 250 m</button>
+        </div>
       </div>
-      <div class="cozy-specs" style="font-size:0.75rem">
-        <div class="cozy-spec-row"><span>SMAP (5 cm)</span><strong>${smapPct}%</strong></div>
-        <div class="cozy-spec-row"><span>GPM (${L === 'vi' ? 'Mưa 7 ngày' : '7d Rain'})</span><strong>~${rain7d} mm</strong></div>
-        <div class="cozy-spec-row"><span>NASA POWER (T2M)</span><strong>${obs.t2m}°C · THI ${obs.thi}</strong></div>
-        <div class="cozy-spec-row"><span>NASADEM (30 m)</span><strong>${sel.scanned ? `${sel.elevationM}m / ${sel.slopeDeg}°` : '🌫️ ±' + unc + '%'}</strong></div>
+      <div class="cozy-specs" style="font-size:0.74rem">
+        <div class="cozy-spec-row"><span>💧 SMAP (Mặt 5 cm)</span><strong>${smapPct}%</strong></div>
+        <div class="cozy-spec-row"><span>🌧️ GPM (${L === 'vi' ? 'Dự báo 7 ngày' : '7d Forecast'})</span><strong class="${rain7d >= 35 ? 'ok-txt' : rain7d < 12 ? 'warn-txt' : ''}">~${rain7d} mm</strong></div>
+        <div class="cozy-spec-row"><span>🌡️ POWER T2M · THI</span><strong class="${obs.thi >= 78 ? 'err-txt' : ''}">${obs.t2m}°C · ${obs.thi}</strong></div>
+        <div class="cozy-spec-row"><span>⛰️ NASADEM (#${sel.tileNum})</span><strong>${sel.scanned ? `${sel.elevationM}m · ${sel.slopeDeg}°` : `🌫️ ±${unc}%`}</strong></div>
       </div>
-      <div class="trap-banner" style="margin-top:auto;font-size:0.74rem">${hint}</div>
+      <div class="trap-banner" style="margin-top:auto;font-size:0.73rem;line-height:1.42">${hint}</div>
     `;
     rightEl.querySelectorAll('.nasa-layer-btn').forEach((b) => {
-      b.onclick = () => { state.viewOverlay = b.dataset.ov; renderFarmScreen(); };
+      b.onclick = () => {
+        state.viewOverlay = state.viewOverlay === b.dataset.ov ? 'natural' : b.dataset.ov;
+        if (b.dataset.ov !== 'thermal') state.activeLayer = b.dataset.ov;
+        renderFarmScreen();
+      };
     });
-    rightEl.querySelector('#sat-res-30').onclick = () => { state.resLevel = 3; renderFarmScreen(); };
-    rightEl.querySelector('#sat-res-250').onclick = () => { state.resLevel = 2; renderFarmScreen(); };
+    rightEl.querySelector('#sat-res-30').onclick = () => {
+      state.resLevel = 3;
+      if (state.viewOverlay === 'natural') state.viewOverlay = 'ndvi';
+      renderFarmScreen();
+    };
+    rightEl.querySelector('#sat-res-250').onclick = () => {
+      state.resLevel = 2;
+      if (state.viewOverlay === 'natural') state.viewOverlay = 'ndvi';
+      renderFarmScreen();
+    };
+    rightEl.querySelector('#sat-open-worldmap').onclick = openTablet;
   }
 
-  // BOTTOM: Weekly Timeline Bar
+  // BOTTOM: Harvest Progress Bar + 12-Week Season Timeline
   const tlEl = document.getElementById('weekly-timeline-bar');
   if (tlEl) {
     const curW = f.currentWeek || 1;
     const totW = f.totalWeeks || 12;
-    const stageNames = L === 'vi'
-      ? (curW <= 2 ? 'Gieo sạ' : curW <= 5 ? 'Đẻ nhánh' : curW <= 8 ? 'Làm đòng' : curW <= 10 ? 'Trổ bông' : 'Chín & Thu hoạch')
-      : (curW <= 2 ? 'Sprouting' : curW <= 5 ? 'Vegetative' : curW <= 8 ? 'Booting' : curW <= 10 ? 'Flowering' : 'Ripe');
+
+    // Show selected plot's crop progress, or fallback to furthest-along crop on farm
+    let focusTile = sel.cropId ? sel : null;
+    if (!focusTile) {
+      const allGrowing = f.grid.filter((t) => Boolean(t.cropId));
+      if (allGrowing.length) {
+        focusTile = allGrowing.reduce((best, cur) => {
+          const pBest = best.gdd / cropsMap[best.cropId].gdd_maturity;
+          const pCur = cur.gdd / cropsMap[cur.cropId].gdd_maturity;
+          return pCur > pBest ? cur : best;
+        }, allGrowing[0]);
+      }
+    }
+
+    let harvestHtml = '';
+    if (focusTile && focusTile.cropId) {
+      const fcCrop = cropsMap[focusTile.cropId];
+      const cWeeks = getCropTargetWeeks(fcCrop);
+      const pct = Math.min(100, Math.round((focusTile.gdd / fcCrop.gdd_maturity) * 100));
+      const remWeeks = pct >= 100 ? 0 : Math.max(1, Math.ceil(((100 - pct) / 100) * cWeeks));
+      const stageMapVi = { sprouting: 'Nảy mầm', vegetative: 'Đẻ nhánh / Lớn nhanh', flowering: 'Trổ bông / Kết hạt', ripe: 'Đã chín vàng 100%!' };
+      const stageMapEn = { sprouting: 'Sprouting', vegetative: 'Vegetative Growth', flowering: 'Flowering', ripe: '100% Ripe & Ready!' };
+      const stgTxt = L === 'vi' ? (stageMapVi[focusTile.stage] || 'Đang lớn') : (stageMapEn[focusTile.stage] || 'Growing');
+
+      harvestHtml = `
+        <div class="harvest-progress-wrap">
+          <div class="harvest-progress-head">
+            <span>
+              <strong>🌾 ${L === 'vi' ? 'Tiến trình thu hoạch' : 'Harvest Progress'} (${L === 'vi' ? 'Thửa' : 'Plot'} #${focusTile.tileNum} · ${fcCrop.icon} ${fcCrop.name[L]}):</strong>
+              <strong style="color:var(--primary);margin-left:4px">${pct}%</strong>
+              <span class="muted">· ${stgTxt} (${pct >= 100 ? (L === 'vi' ? 'Thu hoạch ngay!' : 'Harvest now!') : (L === 'vi' ? `Chu kỳ ${cWeeks} tuần · Còn ~${remWeeks} tuần` : `${cWeeks}w cycle · ~${remWeeks}w left`)})</span>
+            </span>
+            ${pct >= 100
+              ? `<button type="button" class="cozy-chip-btn" id="tl-harvest-now" style="background:#eab308;color:#0f172a;font-weight:800">🌾 ${L === 'vi' ? 'Thu hoạch ngay!' : 'Harvest Now!'}</button>`
+              : `<span class="muted">${L === 'vi' ? `Đang trồng ${plantedCount}/9 thửa` : `${plantedCount}/9 plots planted`}</span>`}
+          </div>
+          <div class="harvest-progress-track">
+            <div class="harvest-progress-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    } else {
+      harvestHtml = `
+        <div class="harvest-progress-wrap">
+          <div class="harvest-progress-head">
+            <span><strong>🌱 ${L === 'vi' ? 'Tiến trình thu hoạch:' : 'Harvest Progress:'}</strong> <span class="muted">${L === 'vi' ? '0% — Chưa gieo cây! Hãy chọn 1 thửa đất và bấm "🌱 Chọn giống" ở cột trái.' : '0% — No crops planted yet! Click "🌱 Pick Crop" on the left.'}</span></span>
+            <span class="muted">${L === 'vi' ? `Đã thu: ${f.harvestedCount} vụ` : `Harvested: ${f.harvestedCount}`}</span>
+          </div>
+          <div class="harvest-progress-track">
+            <div class="harvest-progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+      `;
+    }
+
     tlEl.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem">
-        <span><strong>${L === 'vi' ? 'Giai đoạn hiện tại:' : 'Current Stage:'}</strong> <span style="color:var(--primary);font-weight:800">${stageNames}</span></span>
-        <span class="muted">${L === 'vi' ? 'Mỗi tuần = 7 ngày dữ liệu NASA' : 'Each week = 7 days of NASA data'}</span>
+      ${harvestHtml}
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem">
+        <span><strong>📅 ${L === 'vi' ? `Lịch mùa vụ 12 tuần (Đang ở Tuần ${curW}/${totW})` : `12-Week Season Calendar (Week ${curW}/${totW})`}</strong></span>
+        <span class="muted">${L === 'vi' ? 'Mỗi lần Kết thúc tuần = 7 ngày dữ liệu NASA thật' : 'Each End Week = 7 days of real NASA data'}</span>
       </div>
       <div class="week-pills-row">
         ${Array.from({ length: totW }, (_, i) => {
           const w = i + 1;
           const cls = w < curW ? 'done' : w === curW ? 'current' : '';
-          return `<div class="week-pill ${cls}">${w}</div>`;
+          return `<div class="week-pill ${cls}">${L === 'vi' ? 'T' : 'W'}${w}</div>`;
         }).join('')}
       </div>
     `;
+    const tlHarvBtn = tlEl.querySelector('#tl-harvest-now');
+    if (tlHarvBtn) tlHarvBtn.onclick = harvestAllRipeTiles;
   }
 
   // Quick 3-Step Mission Progress Pill (ONLY shown in Quick Demo mode)
@@ -1633,66 +1898,26 @@ function renderFarmScreen() {
     }
   }
 
-  // Sync left iconic rail labels & active state
-  const railMap = L === 'vi'
-    ? { 'rail-lbl-sat': 'Vệ tinh', 'rail-lbl-crops': 'Cây trồng', 'rail-lbl-live': 'Vật nuôi', 'rail-lbl-def': 'Công trình', 'rail-lbl-story': 'Cốt truyện', 'rail-lbl-site': 'Vị trí', 'rail-lbl-map': 'Bản đồ' }
-    : { 'rail-lbl-sat': 'Satellite', 'rail-lbl-crops': 'Crops', 'rail-lbl-live': 'Animals', 'rail-lbl-def': 'Structures', 'rail-lbl-story': 'Story', 'rail-lbl-site': 'Site', 'rail-lbl-map': 'Map' };
-  Object.entries(railMap).forEach(([id, txt]) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = txt;
-  });
-  document.querySelectorAll('#left-icon-rail .rail-btn[data-tab]').forEach((b) => {
-    b.classList.toggle('active', b.dataset.tab === state.activeDrawerTab);
-  });
-
-  const liveMap = Object.fromEntries(state.profiles.livestock.map((lv) => [lv.id, lv]));
-
-  // Render Collapsible Drawer if open
-  const drawerEl = document.getElementById('cozy-drawer');
-  const bodyEl = document.getElementById('drawer-body');
-  if (drawerEl && bodyEl) {
-    if (!state.activeDrawerTab) {
-      drawerEl.classList.add('hidden');
-    } else {
-      drawerEl.classList.remove('hidden');
-      const titles = L === 'vi'
-        ? { sat: '🛰️ Chỉ số Vệ tinh NASA', crops: '🌱 Chọn Giống Cây & Đất', livestock: '🐾 Vật nuôi & Hệ thống Chuồng', defense: '🏗️ Công trình Nông trại', story: '📖 Tiến độ & Cốt truyện', terrain: '📍 Vị trí & Địa hình' }
-        : { sat: '🛰️ NASA Metrics & Maps', crops: '🌱 Seeds & Soil', livestock: '🐾 Livestock & Barns', defense: '🏗️ Farm Structures', story: '📖 Story & Progress', terrain: '📍 Site & Terrain' };
-      document.getElementById('drawer-title').textContent = titles[state.activeDrawerTab] || 'Farm';
-      if (state.activeDrawerTab === 'sat') renderSatDrawer(bodyEl, f, L, obs, sel, unc, fc);
-      else if (state.activeDrawerTab === 'crops') renderCropsDrawer(bodyEl, f, L, sel, cropsMap, flowersMap, fc);
-      else if (state.activeDrawerTab === 'livestock') renderLivestockDrawer(bodyEl, f, L, obs, sel, liveMap);
-      else if (state.activeDrawerTab === 'defense') renderDefenseDrawer(bodyEl, f, L, sel);
-      else if (state.activeDrawerTab === 'story') renderStoryDrawer(bodyEl, f, L, sel, sust, cropsMap);
-      else if (state.activeDrawerTab === 'terrain') renderTerrainDrawer(bodyEl, f, L, sel);
-    }
-  }
-
-  // Persistent AI Farmer Disaster Warning Bubble (stays until clicked)
+  // Persistent AI Farmer Disaster Warning Bubble
   const bubbleEl = document.getElementById('ai-hello-bubble');
   if (bubbleEl) {
     let disasterMsg = '';
     let disasterType = '';
-    if (fc[1] && fc[1].rainMm >= 35) {
+    if (rain7d >= 35) {
       disasterType = 'rain';
       disasterMsg = L === 'vi'
-        ? `⚠️ Sắp mưa lớn (~${fc[1].rainMm}mm)! Bấm xem hướng dẫn!`
-        : `⚠️ Heavy rain soon (~${fc[1].rainMm}mm)! Click for guide!`;
-    } else if (obs.thi >= 80) {
+        ? `⚠️ GPM báo mưa ~${rain7d}mm! Bấm xem mẹo!`
+        : `⚠️ GPM ~${rain7d}mm rain! Click for tip!`;
+    } else if (obs.thi >= 78 && barns.length > 0) {
       disasterType = 'heat';
       disasterMsg = L === 'vi'
-        ? `🔥 Nắng nóng THI ${obs.thi}! Bấm xem hướng dẫn!`
-        : `🔥 Heat stress THI ${obs.thi}! Click for guide!`;
-    } else if (obs.t2m <= 2) {
-      disasterType = 'frost';
-      disasterMsg = L === 'vi'
-        ? `❄️ Rét đậm ${obs.t2m}°C! Bấm xem hướng dẫn!`
-        : `❄️ Freezing ${obs.t2m}°C! Click for guide!`;
-    } else if (f.waterTankPct < 15) {
+        ? `🔥 Nắng nóng THI ${obs.thi}! Đưa vật nuôi về chuồng!`
+        : `🔥 Heat THI ${obs.thi}! Shelter animals!`;
+    } else if ((f.waterBudgetM3 ?? 900) < 180) {
       disasterType = 'drought';
       disasterMsg = L === 'vi'
-        ? `💧 Cạn nước (${f.waterTankPct}%)! Bấm xem hướng dẫn!`
-        : `💧 Water low (${f.waterTankPct}%)! Click for guide!`;
+        ? `💧 Quỹ nước còn ${f.waterBudgetM3} m³! Tưới tiết kiệm!`
+        : `💧 Water budget low (${f.waterBudgetM3} m³)!`;
     }
     const dKey = disasterType ? `${f.dateStr}_${disasterType}` : '';
     state.currentDisasterKey = dKey;
@@ -1700,112 +1925,122 @@ function renderFarmScreen() {
       bubbleEl.textContent = disasterMsg;
       bubbleEl.classList.add('alert-active');
     } else {
-      bubbleEl.textContent = L === 'vi' ? 'Xin chào! 👋' : 'Hello! 👋';
+      bubbleEl.textContent = L === 'vi' ? 'Hỏi Nông dân AI 👋' : 'Ask AI Farmer 👋';
       bubbleEl.classList.remove('alert-active');
     }
   }
 
-  // Notification toast inside stage
+  // Notification toast inside 3D stage
   const toastEl = document.getElementById('farm-alerts');
-  toastEl.textContent = f.alerts.length ? f.alerts[0].text : (L === 'vi' ? '🛰️ Đồng ruộng ổn định' : '🛰️ All fields stable');
-  document.getElementById('tablet-dot').classList.toggle('hidden', f.alerts.length === 0 && obs.thi < 72);
-
-  // Compact Bottom Bar inside #canvas-stage
-  const plotLabel = `<strong>${L === 'vi' ? 'Thửa' : 'Plot'} #${sel.tileNum}</strong> (${sel.areaHa} ha · ${sel.elevationM}m/${sel.slopeDeg}°) · ${
-    sel.cropId
-      ? `${cropsMap[sel.cropId].icon} ${cropsMap[sel.cropId].name[L]}`
-      : (L === 'vi' ? 'Đất trống — chọn giống!' : 'Empty — pick seeds!')
-  } · 💧${Math.round(sel.moisture)}%`;
-  document.getElementById('bottom-plot-summary').innerHTML = plotLabel;
-
-  const qAct = document.getElementById('bottom-quick-actions');
-  const isRipe = sel.unlocked && sel.stage === 'ripe';
-  qAct.innerHTML = `
-    ${isRipe ? `<button type="button" class="cozy-harvest-btn" style="width:auto;padding:5px 10px;font-size:0.74rem" id="btm-harv">${L === 'vi' ? '🌾 THU HOẠCH!' : '🌾 HARVEST!'}</button>` : ''}
-    <button type="button" class="cozy-chip-btn" id="btm-crops">🌱 ${L === 'vi' ? 'Chọn giống' : 'Seeds'}</button>
-    <button type="button" class="cozy-chip-btn" id="btm-irr">💧 ${L === 'vi' ? 'Tưới' : 'Water'}</button>
-    <button type="button" class="cozy-chip-btn" id="btm-gt">🔍 ±3%</button>
-  `;
-  const bh = qAct.querySelector('#btm-harv');
-  if (bh) bh.onclick = harvestSelectedTile;
-  qAct.querySelector('#btm-crops').onclick = () => { state.activeDrawerTab = 'crops'; renderFarmScreen(); };
-  qAct.querySelector('#btm-irr').onclick = irrigateSelectedTile;
-  qAct.querySelector('#btm-gt').onclick = performGroundTruthing;
-
-  // Update AI Farmer Assistant bubble
-  const aiBubble = document.getElementById('ai-farmer-bubble');
-  if (aiBubble) {
-    let advice = L === 'vi'
-      ? `T2M ${obs.t2m}°C · SMAP 5cm ${Math.round(obs.gwettop * 100)}%. Bấm tôi để xem Từ điển & Cảnh báo!`
-      : `T2M ${obs.t2m}°C · SMAP 5cm ${Math.round(obs.gwettop * 100)}%. Click for AI Guide & Encyclopedia!`;
-    if (f.waterTankPct < 15) {
-      advice = L === 'vi' ? '⚠️ Bình nước sắp cạn! Ấn dòng sông để lấy nước ngay.' : '⚠️ Water tank low! Click the river to fetch water.';
-    } else if (fc[1] && fc[1].rainMm >= 40) {
-      advice = L === 'vi' ? `🌧️ Cảnh báo mưa lớn ~${fc[1].rainMm}mm! Hoãn bón Urea, dựng bờ bao.` : `🌧️ Heavy rain ~${fc[1].rainMm}mm forecast! Avoid Urea, build levees.`;
-    } else if (obs.thi >= 80) {
-      advice = L === 'vi' ? `🔥 THI=${obs.thi} nắng nóng! Bật làm mát chuồng ngay.` : `🔥 Heat THI=${obs.thi}! Cool livestock barns now.`;
-    }
-    aiBubble.textContent = advice;
+  if (toastEl) {
+    toastEl.textContent = f.alerts.length ? f.alerts[0].text : (L === 'vi' ? '🛰️ Đồng ruộng ổn định' : '🛰️ All fields stable');
   }
 }
 
-function irrigateSelectedTile() {
-  const f = state.farm;
-  const tile = f.grid[state.selectedTileIdx];
-  if (!tile.unlocked) return;
-  if (f.waterTankPct < 10) {
-    const msg = state.lang === 'vi'
-      ? 'Bình nước đã cạn! Hãy nhấn chuột vào dòng sông 3D phía trước để người nông dân ra lấy nước.'
-      : 'Water tank empty! Click the 3D river in front of the farm to send your farmer for water.';
-    f.alerts.unshift({ type: 'water', text: `🌊 ${msg}` });
-    renderFarmScreen();
-    openRiverWaterModal();
-    return;
-  }
-  const used = f.irrigLevel === 3 ? 6 : 10;
-  f.waterTankPct = Math.max(0, Number((f.waterTankPct - used).toFixed(1)));
-  if (tile.moisture > 70) {
-    f.waterScore = Math.max(10, f.waterScore - 2);
-  } else {
-    f.waterScore = Math.min(100, f.waterScore + 3);
-  }
-  tile.moisture = Math.min(82, Number((tile.moisture + 18).toFixed(1)));
-  state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, '+18% 💧', '#38bdf8');
-  renderFarmScreen();
-}
-
-function openRiverWaterModal() {
+function openSeedPickerModal(sel) {
   const f = state.farm;
   const L = state.lang;
-  if (!f) return;
-  const options = [
-    { id: 'bucket', gain: 25, cost: 0, title: L === 'vi' ? '🪣 Múc Xô Tay (+25% · Miễn phí)' : '🪣 Hand Bucket (+25% · Free)', desc: L === 'vi' ? 'Nông dân tự múc nước sông bằng xô.' : 'Farmer scoops river water by hand.' },
-    { id: 'cart', gain: 55, cost: 15, title: L === 'vi' ? '🛒 Xe Kéo Nước (+55% · 15 Xu)' : '🛒 Water Cart (+55% · 15 Coins)', desc: L === 'vi' ? 'Chở thùng nước lớn đổ đầy bình chứa.' : 'Haul a full barrel to the water tank.' },
-    { id: 'pump', gain: 100, cost: 30, title: L === 'vi' ? '⛽ Bơm Nước Sông (+100% · 30 Xu)' : '⛽ River Pump (+100% · 30 Coins)', desc: L === 'vi' ? 'Bơm đầy ngay 100% bình nước trang trại.' : 'Refills farm water tank to 100%.' },
+  const ranked = state.profiles.crops
+    .map((c) => ({ crop: c, ...evaluateTerrainCropSuitability(f.station.climatology, sel.elevationM, sel.slopeDeg, c, sel.areaHa) }))
+    .sort((a, b) => b.score - a.score);
+
+  showModal(L === 'vi' ? `🌱 Chọn giống cho Thửa #${sel.tileNum} (Hiện có ${f.coins} Xu)` : `🌱 Pick Seed for Plot #${sel.tileNum} (${f.coins} Coins)`, `
+    <div class="muted" style="font-size:0.78rem;margin-bottom:6px">
+      ${L === 'vi'
+        ? 'Mỗi loài cây có số tuần thu hoạch cố định riêng và độ hợp khí hậu NASA + địa hình NASADEM khác nhau:'
+        : 'Each crop has its own fixed maturity weeks and NASA climate + NASADEM terrain suitability:'}
+    </div>
+    <div class="dict-list" style="max-height:380px">
+      ${ranked.map((r) => {
+        const cost = f.antiSoftlockReady && r.crop.id === 'soybean' ? 0 : r.seedCost;
+        const badgeCls = r.tier === 'best' ? 'suit-best' : r.tier === 'good' ? 'suit-good' : 'suit-poor';
+        return `
+          <div class="crop-shop-card ${r.tier === 'best' ? 'best' : ''}" style="flex-direction:row;justify-content:space-between;align-items:center;gap:10px">
+            <div>
+              <strong>${r.crop.icon} ${r.crop.name[L]}</strong>
+              <span class="suit-badge ${badgeCls}" style="margin-left:4px">${r.score}%</span><br/>
+              <span class="muted">⏱️ <strong>${r.targetWeeks} ${L === 'vi' ? 'tuần' : 'wks'}</strong> · ${r.terrainNote[L]} · ${L === 'vi' ? 'Thu dự kiến' : 'Est. harvest'} <strong>+~${r.estRevenue} Xu</strong></span>
+            </div>
+            <button type="button" class="btn-primary-sm modal-sow-btn" data-cid="${r.crop.id}" data-cost="${cost}">
+              ${cost === 0 ? (L === 'vi' ? 'Miễn phí' : 'Free') : `${cost} Xu`}
+            </button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `);
+  document.querySelectorAll('.modal-sow-btn').forEach((b) => {
+    b.onclick = () => {
+      sowCropOnSelectedTile(b.dataset.cid, Number(b.dataset.cost), false);
+      document.getElementById('action-modal').classList.add('hidden');
+    };
+  });
+}
+
+function openPlotEnhancementsModal() {
+  const f = state.farm;
+  const L = state.lang;
+  const sel = f.grid[state.selectedTileIdx];
+  const flowerHtml = state.profiles.flowers.map((fl) => {
+    const active = sel.flowerId === fl.id;
+    return `
+      <div class="crop-shop-card ${active ? 'best' : ''}" style="flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <strong>${fl.icon} ${fl.name[L]}</strong> (+${fl.env_bonus} Env)<br/>
+          <span class="muted">${fl.notes[L]}</span>
+        </div>
+        ${active
+          ? `<span class="suit-badge suit-best">${L === 'vi' ? 'Đã trồng' : 'Planted'}</span>`
+          : `<button type="button" class="btn-primary-sm enh-flower-btn" data-fid="${fl.id}" data-cost="${fl.cost_coins}">${fl.cost_coins} Xu</button>`}
+      </div>
+    `;
+  }).join('');
+
+  const defItems = [
+    { key: 'hasMulch', cost: 50, built: Boolean(sel.hasMulch), name: L === 'vi' ? '🌾 Phủ rơm giữ ẩm' : '🌾 Mulch Cover', desc: L === 'vi' ? 'Giảm 22% bốc hơi nước tuần khô hạn.' : 'Cuts evaporation by 22% in dry weeks.' },
+    { key: 'hasLevee', cost: 120, built: Boolean(sel.hasLevee), name: L === 'vi' ? '🛡️ Bờ bao sinh thái' : '🛡️ Ecological Levee', desc: L === 'vi' ? 'Chặn 40% rửa trôi đạm trên đất dốc NASADEM.' : 'Blocks 40% nitrogen runoff on sloped plots.' },
   ];
-  showModal(L === 'vi' ? `🌊 Lấy nước từ Dòng sông (Hiện có ${f.waterTankPct}%)` : `🌊 Fetch Water from River (${f.waterTankPct}%)`, `
+
+  showModal(L === 'vi' ? `🌸 Hoa sinh thái & Bờ bao — Thửa #${sel.tileNum}` : `🌸 Border Flowers & Defenses — Plot #${sel.tileNum}`, `
+    <div class="small-label" style="margin-top:0">🌸 ${L === 'vi' ? 'Trồng hoa viền bờ (Tăng thụ phấn & Môi trường):' : 'Border Flowers (Boost Pollination & Env):'}</div>
+    <div class="dict-list">${flowerHtml}</div>
+    <div class="small-label">🛡️ ${L === 'vi' ? 'Công trình bảo vệ đất & nước trên thửa này:' : 'Soil & Water Protection on this plot:'}</div>
     <div class="dict-list">
-      ${options.map((o) => `
-        <button type="button" class="choice-card river-opt" data-gain="${o.gain}" data-cost="${o.cost}">
-          <strong>${o.title}</strong><br/>
-          <span class="muted">${o.desc}</span>
-        </button>
+      ${defItems.map((it) => `
+        <div class="crop-shop-card" style="flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <div><strong>${it.name}</strong><br/><span class="muted">${it.desc}</span></div>
+          ${it.built
+            ? `<span class="suit-badge suit-best">${L === 'vi' ? 'Đã xây' : 'Built'}</span>`
+            : `<button type="button" class="btn-primary-sm enh-def-btn" data-key="${it.key}" data-cost="${it.cost}">${it.cost} Xu</button>`}
+        </div>
       `).join('')}
     </div>
   `);
-  document.querySelectorAll('.river-opt').forEach((btn) => {
-    btn.onclick = () => {
-      const cost = Number(btn.dataset.cost);
-      const gain = Number(btn.dataset.gain);
-      if (f.coins < cost) {
-        alert(L === 'vi' ? 'Không đủ Xu!' : 'Not enough Coins!');
-        return;
-      }
+
+  document.querySelectorAll('.enh-flower-btn').forEach((b) => {
+    b.onclick = () => {
+      const cost = Number(b.dataset.cost);
+      if (f.coins < cost) { alert(L === 'vi' ? 'Không đủ Xu!' : 'Not enough Coins!'); return; }
+      const fl = state.profiles.flowers.find((x) => x.id === b.dataset.fid);
       f.coins -= cost;
-      f.waterTankPct = Math.min(100, Number((f.waterTankPct + gain).toFixed(1)));
-      document.getElementById('action-modal').classList.add('hidden');
-      state.farmCanvas?.spawnPopupAtWorld(-9.0, 4.2, 1.8, `+${gain}% 💧`, '#0284c7');
+      sel.flowerId = fl.id;
+      f.envScore = Math.min(100, f.envScore + fl.env_bonus);
+      state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `+${fl.icon}`, '#eab308');
+      saveUserProgress();
       renderFarmScreen();
+      openPlotEnhancementsModal();
+    };
+  });
+  document.querySelectorAll('.enh-def-btn').forEach((b) => {
+    b.onclick = () => {
+      const cost = Number(b.dataset.cost);
+      if (f.coins < cost) { alert(L === 'vi' ? 'Không đủ Xu!' : 'Not enough Coins!'); return; }
+      f.coins -= cost;
+      sel[b.dataset.key] = true;
+      state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, '🛡️ +Built', '#0284c7');
+      saveUserProgress();
+      renderFarmScreen();
+      openPlotEnhancementsModal();
     };
   });
 }
@@ -1815,75 +2050,36 @@ function handlePastureClick(biome) {
   const L = state.lang;
   if (!f) return;
   const names = {
-    tropical: L === 'vi' ? '🌴 Vườn cây ăn quả & Ao bèo ven kênh (Hợp vùng Nhiệt đới ẩm)' : '🌴 Tropical Orchard & Duck Pond (Humid Delta)',
-    mediterranean: L === 'vi' ? '🫒 Vườn Ô-liu & Đồng cỏ bậc thang (Hợp sườn dốc Địa Trung Hải)' : '🫒 Terraced Olive Meadow (Sloped Mediterranean)',
-    forest: L === 'vi' ? '🌳 Vườn rừng sinh thái & Cỏ bóng râm (Hợp cao nguyên/rừng)' : '🌳 Agroforestry Grazing Glade (Forest Highland)',
-    temperate: L === 'vi' ? '🌾 Đồng cỏ thảo nguyên & Cỏ ba lá (Hợp vùng Ôn đới đồng bằng)' : '🌾 Prairie Clover Pasture (Temperate Plains)',
-    dryland: L === 'vi' ? '🌵 Bãi cỏ chịu hạn & Cây keo che mát (Hợp vùng Khô hạn)' : '🌵 Dryland Acacia Paddock (Semi-Arid)',
+    tropical: L === 'vi' ? '🌴 Bãi chăn thả Nhiệt đới ẩm — ấn Chuồng hoặc nút Mua vật nuôi để thả đàn ăn cỏ!' : '🌴 Tropical Pasture — buy or let animals graze here!',
+    mediterranean: L === 'vi' ? '🫒 Đồng cỏ bậc thang Địa Trung Hải' : '🫒 Terraced Mediterranean Meadow',
+    forest: L === 'vi' ? '🌳 Bãi cỏ vườn rừng sinh thái' : '🌳 Agroforestry Grazing Glade',
+    temperate: L === 'vi' ? '🌾 Đồng cỏ thảo nguyên ôn đới' : '🌾 Temperate Clover Pasture',
+    dryland: L === 'vi' ? '🌵 Bãi chăn thả chịu hạn Xavan' : '🌵 Dryland Acacia Paddock',
   };
-  const label = names[biome] || names.temperate;
   state.farmCanvas?.spawnPopupAtWorld(10.2, 2.2, 3.2, L === 'vi' ? '🌿 Bãi chăn thả' : '🌿 Pasture', '#15803d');
-  f.alerts.unshift({ type: 'pasture', text: label });
+  f.alerts.unshift({ type: 'pasture', text: names[biome] || names.temperate });
   renderFarmScreen();
 }
 
-function openWaterTankModal() {
+function harvestTileByIndex(tileIdx) {
   const f = state.farm;
-  const L = state.lang;
-  if (!f) return;
-  const sel = f.grid[state.selectedTileIdx];
-  const irrigNames = L === 'vi' ? ['Thủ công', 'Mương dẫn', 'Nhỏ giọt'] : ['Manual', 'Canal', 'Drip'];
-  const upgCost = f.irrigLevel === 1 ? 180 : 350;
-  showModal(L === 'vi' ? '💧 Hệ thống Thủy lợi & Bình nước' : '💧 Water Tank & Irrigation System', `
-    <div class="dict-item">
-      <strong>${L === 'vi' ? 'Mực nước hiện tại:' : 'Current Water Level:'}</strong> ${f.waterTankPct}%<br/>
-      <strong>${L === 'vi' ? 'Hệ thống tưới:' : 'Irrigation System:'}</strong> ${irrigNames[f.irrigLevel - 1]}<br/>
-      <span class="muted">${L === 'vi' ? 'Bình nước tự nạp thêm khi trời mưa. Khi mực nước thấp, hãy ra sông lấy thêm nước!' : 'Tank refills automatically with rain. Fetch river water when low!'}</span>
-    </div>
-    <div class="cozy-btn-row" style="margin-top:10px">
-      <button type="button" class="btn-primary-sm" id="tank-irrigate">💧 ${L === 'vi' ? 'Tưới Ô #' + sel.tileNum : 'Irrigate #' + sel.tileNum}</button>
-      <button type="button" class="btn-outline" id="modal-go-river">🌊 ${L === 'vi' ? 'Ra sông lấy nước' : 'Fetch River Water'}</button>
-      ${f.irrigLevel < 3 ? `<button type="button" class="btn-outline" id="tank-upg-irrig">⬆️ ${L === 'vi' ? 'Nâng cấp' : 'Upgrade'} (-${upgCost} Xu)</button>` : ''}
-    </div>
-  `);
-  document.getElementById('tank-irrigate').onclick = () => {
-    irrigateSelectedTile();
-    openWaterTankModal();
-  };
-  document.getElementById('modal-go-river').onclick = () => {
-    document.getElementById('action-modal').classList.add('hidden');
-    openRiverWaterModal();
-  };
-  const upgBtn = document.getElementById('tank-upg-irrig');
-  if (upgBtn) {
-    upgBtn.onclick = () => {
-      if (f.coins < upgCost) { alert(L === 'vi' ? 'Không đủ Xu!' : 'Not enough Coins!'); return; }
-      f.coins -= upgCost;
-      f.irrigLevel++;
-      state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, L === 'vi' ? '💧 Đã nâng cấp!' : '💧 Upgraded!', '#0284c7');
-      renderFarmScreen();
-      openWaterTankModal();
-    };
-  }
-}
-
-function harvestSelectedTile() {
-  const f = state.farm;
-  const tile = f.grid[state.selectedTileIdx];
-  const ripe1 = tile.unlocked && tile.cropId && tile.stage === 'ripe';
-  const ripe2 = tile.unlocked && tile.intercropId && tile.stage2 === 'ripe';
-  if (!ripe1 && !ripe2) return;
+  const tile = f.grid[tileIdx];
+  const ripe1 = tile && tile.unlocked && tile.cropId && tile.stage === 'ripe';
+  const ripe2 = tile && tile.unlocked && tile.intercropId && tile.stage2 === 'ripe';
+  if (!ripe1 && !ripe2) return 0;
 
   const flower = tile.flowerId ? state.profiles.flowers.find((fl) => fl.id === tile.flowerId) : null;
   const sust = computeFarmSustainability(f);
-  const lerScale = tile.cropId && tile.intercropId ? 0.62 : 1.0;
+  const lerScale = tile.cropId && tile.intercropId ? 0.65 : 1.0;
 
   const calcSlotReward = (cId, health) => {
     const crop = state.profiles.crops.find((c) => c.id === cId);
+    const suit = evaluateTerrainCropSuitability(f.station.climatology, tile.elevationM, tile.slopeDeg, crop, tile.areaHa);
     let pollBonus = 1.0;
     if (flower && crop.needs_pollination) pollBonus += flower.pollination_bonus_pct / 100;
-    const kg = crop.base_yield_kg_per_ha * tile.areaHa * health * pollBonus * lerScale;
-    const reward = Math.round(kg * crop.price_per_kg_usd * 0.28 * sust.mult);
+    const tonHa = (crop.base_yield_kg_per_ha / 1000) * health * pollBonus * lerScale;
+    f.totalHarvestedTonHa = Number(((f.totalHarvestedTonHa || 0) + tonHa).toFixed(2));
+    const reward = Math.max(40, Math.round(suit.estRevenue * health * pollBonus * lerScale * sust.mult));
     if (crop.soil_n_bonus) tile.som = Math.min(100, tile.som + crop.soil_n_bonus);
     return reward;
   };
@@ -1891,13 +2087,12 @@ function harvestSelectedTile() {
   let totalReward = 0;
   if (ripe1) {
     totalReward += calcSlotReward(tile.cropId, tile.yieldHealth);
-    tile.cropId = null; tile.gdd = 0; tile.stage = 'fallow'; tile.yieldHealth = 1.0;
+    tile.cropId = null; tile.gdd = 0; tile.stage = 'fallow'; tile.yieldHealth = 1.0; tile.pestWarning = false;
   }
   if (ripe2) {
     totalReward += calcSlotReward(tile.intercropId, tile.yieldHealth2 || 1.0);
     tile.intercropId = null; tile.gdd2 = 0; tile.stage2 = 'empty'; tile.yieldHealth2 = 1.0;
   }
-  // Promote secondary crop into primary slot if only Slot 1 harvested
   if (!tile.cropId && tile.intercropId) {
     tile.cropId = tile.intercropId;
     tile.gdd = tile.gdd2 || 0;
@@ -1908,47 +2103,71 @@ function harvestSelectedTile() {
 
   f.coins += totalReward;
   f.harvestedCount++;
-  f.alerts.unshift({
-    type: 'harvest',
-    text: state.lang === 'vi'
-      ? `🎉 Thu hoạch Ô #${tile.tileNum}: +${totalReward} Xu (×${sust.mult} Bền vững)!`
-      : `🎉 Harvested Plot #${tile.tileNum}: +${totalReward} Coins (×${sust.mult} Sustainability)!`,
-  });
-  state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `+${totalReward} 🪙`, '#facc15');
-  renderFarmScreen();
+  state.farmCanvas?.spawnPopupOnTile(tileIdx, `+${totalReward} 🪙`, '#facc15');
+  return totalReward;
 }
 
-function toggleBarnCooler() {
-  const tile = state.farm.grid[state.selectedTileIdx];
-  if (!tile.unlocked || !tile.livestockId) {
-    alert(state.lang === 'vi' ? 'Ô này chưa có vật nuôi!' : 'No livestock on this tile!');
-    return;
+function harvestSelectedTile() {
+  const f = state.farm;
+  const sust = computeFarmSustainability(f);
+  const gained = harvestTileByIndex(state.selectedTileIdx);
+  if (gained > 0) {
+    const tile = f.grid[state.selectedTileIdx];
+    f.alerts.unshift({
+      type: 'harvest',
+      text: state.lang === 'vi'
+        ? `🎉 Thu hoạch Thửa #${tile.tileNum}: +${gained} Xu (Hệ số Bền vững ×${sust.mult})!`
+        : `🎉 Harvested Plot #${tile.tileNum}: +${gained} Coins (Sustainability ×${sust.mult})!`,
+    });
+    saveUserProgress();
+    renderFarmScreen();
   }
-  tile.hasBarnCooler = !tile.hasBarnCooler;
-  state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, tile.hasBarnCooler ? '❄️ Barn ON' : '❄️ Barn OFF', '#7dd3fc');
-  renderFarmScreen();
+}
+
+function harvestAllRipeTiles() {
+  const f = state.farm;
+  const sust = computeFarmSustainability(f);
+  let total = 0;
+  let count = 0;
+  f.grid.forEach((t, idx) => {
+    if (t.unlocked && t.cropId && t.stage === 'ripe') {
+      total += harvestTileByIndex(idx);
+      count++;
+    }
+  });
+  if (count > 0) {
+    f.alerts.unshift({
+      type: 'harvest',
+      text: state.lang === 'vi'
+        ? `🎉 Đã thu hoạch ${count} thửa chín: +${total} Xu (×${sust.mult} Bền vững)!`
+        : `🎉 Harvested ${count} ripe plots: +${total} Coins (×${sust.mult} Sustainability)!`,
+    });
+    saveUserProgress();
+    renderFarmScreen();
+  }
 }
 
 function performGroundTruthing() {
   const f = state.farm;
   const tile = f.grid[state.selectedTileIdx];
-  if (!tile.unlocked) return;
-  const unlockedCount = f.grid.filter((t) => t.unlocked).length;
-  const cost = unlockedCount <= 3 ? 0 : 15;
-  if (f.coins < cost) return;
-  f.coins -= cost;
-  tile.groundTruthDaysLeft = 4;
+  if (!tile || !tile.unlocked) return;
+  const smapDiff = Math.abs(f.lastObs.gwettop * 100 - tile.moisture) >= 18 && tile.groundTruthDaysLeft <= 0;
+  const hadPest = Boolean(tile.pestWarning);
+
+  tile.groundTruthDaysLeft = 7;
   tile.scanned = true;
-  if (Math.abs(f.lastObs.gwettop * 100 - tile.moisture) >= 20) {
-    f.trapsAvoided++;
+  tile.pestWarning = false;
+  if (smapDiff || hadPest) {
+    f.trapsAvoided = (f.trapsAvoided || 0) + 1;
   }
   f.alerts.unshift({
     type: 'groundtruth',
     text: state.lang === 'vi'
-      ? `🔍 Đã Thăm đồng Ô #${tile.tileNum}: lộ NASADEM (${tile.elevationM}m/${tile.slopeDeg}°), ẩm rễ thật ${Math.round(tile.moisture)}% (±3% trong 4 ngày).`
-      : `🔍 Ground-Truthed Plot #${tile.tileNum}: NASADEM (${tile.elevationM}m/${tile.slopeDeg}°), true root moisture ${Math.round(tile.moisture)}% (±3% for 4 days).`,
+      ? `🔍 Đã Thăm đồng Thửa #${tile.tileNum}: ẩm rễ thật ${Math.round(tile.moisture)}% (±3%), dốc NASADEM ${tile.slopeDeg}°${hadPest ? ' · Đã xử lý sâu/khô cục bộ!' : '!'}`
+      : `🔍 Ground-Truthed Plot #${tile.tileNum}: true root moisture ${Math.round(tile.moisture)}% (±3%), slope ${tile.slopeDeg}°${hadPest ? ' · Cured localized stress!' : '!'}`,
   });
-  state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, `🔍 ${Math.round(tile.moisture)}% (±3%)`, '#4ade80');
+  state.farmCanvas?.spawnPopupOnTile(state.selectedTileIdx, hadPest ? '🔍 Đã cứu cây!' : `🔍 ${Math.round(tile.moisture)}% (±3%)`, '#4ade80');
+  saveUserProgress();
   renderFarmScreen();
   if (!document.getElementById('tablet-modal').classList.contains('hidden')) renderTabletContent();
 }
@@ -2159,31 +2378,59 @@ function openBarnControlModal() {
   const liveMap = Object.fromEntries(state.profiles.livestock.map((lv) => [lv.id, lv]));
   const barns = f.barns || [];
 
-  const heatPenalty = obs.thi >= 80 && !upg.hasCooler ? 18 : 0;
-  const stormPenalty = obs.rainMm >= 35 && outside && !upg.hasStormRoof ? 14 : 0;
-  const healthPct = Math.max(45, Math.min(100, 96 - heatPenalty - stormPenalty + (upg.hasAutoFeeder ? 4 : 0)));
+  const heatPenalty = obs.thi >= 78 && outside && !upg.hasCooler ? 22 : 0;
+  const stormPenalty = obs.rainMm >= 30 && outside && !upg.hasStormRoof ? 16 : 0;
+  const healthPct = barns.length
+    ? Math.max(45, Math.min(100, 96 - heatPenalty - stormPenalty + (upg.hasAutoFeeder ? 4 : 0)))
+    : 100;
 
-  const barnUpgrades = [
-    { key: 'hasCooler', cost: 150, built: upg.hasCooler, name: L === 'vi' ? '❄️ Làm mát chuồng & Quạt thông gió (150 Xu)' : '❄️ Barn Cooler & Ventilation Fans (150 Coins)', desc: L === 'vi' ? 'Giữ vật nuôi khỏe mạnh khi chỉ số nhiệt THI ≥ 80.' : 'Protects herd when heat index THI ≥ 80.' },
-    { key: 'hasAutoFeeder', cost: 180, built: upg.hasAutoFeeder, name: L === 'vi' ? '🌾 Máng ăn tự động (180 Xu)' : '🌾 Automatic Feeder Trough (180 Coins)', desc: L === 'vi' ? 'Tăng sức khỏe đàn +4% và ổn định sản lượng hằng ngày.' : 'Boosts herd health +4% & stabilizes daily output.' },
-    { key: 'hasStormRoof', cost: 220, built: upg.hasStormRoof, name: L === 'vi' ? '🛡️ Mái che cách nhiệt chống mưa bão (220 Xu)' : '🛡️ Insulated Storm-Proof Roof (220 Coins)', desc: L === 'vi' ? 'Chống rét đậm, mưa lớn và gió mạnh cho chuồng trại.' : 'Shields livestock from heavy storms & cold snaps.' },
-  ];
-
-  showModal(L === 'vi' ? '🏠 Quản lý Chuồng chăn nuôi' : '🏠 Livestock Barn Control', `
-    <div class="dict-item" style="background:var(--surface-2)">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <span>❤️ <strong>${L === 'vi' ? 'Sức khỏe đàn:' : 'Herd Health:'}</strong> <strong class="${healthPct >= 80 ? 'ok-txt' : 'warn-txt'}">${healthPct}%</strong> · THI <strong>${obs.thi}</strong></span>
-        <span>${L === 'vi' ? `Số chuồng: ${barns.length}/6` : `Barns: ${barns.length}/6`}</span>
-      </div>
-      <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <span>${outside ? (L === 'vi' ? '🌿 Trạng thái: <strong>Đang ở ngoài chuồng</strong> (bãi cỏ)' : '🌿 Status: <strong>Outside in Pasture</strong>') : (L === 'vi' ? '🏠 Trạng thái: <strong>Đang ở trong chuồng</strong> (an toàn)' : '🏠 Status: <strong>Inside Barn</strong> (sheltered)')}</span>
-        <button type="button" class="btn-primary-sm" id="btn-toggle-barn-animals">
-          ${outside ? (L === 'vi' ? '🏠 Đưa vật nuôi vào chuồng' : '🏠 Move Animals Inside') : (L === 'vi' ? '🐾 Thả vật nuôi ra bãi cỏ' : '🐾 Let Animals Out')}
+  const animalShopHtml = state.profiles.livestock.map((lv) => {
+    const buyCost = Math.round(lv.cost_coins * 0.75);
+    const wkIncome = Math.max(2, Math.round(lv.daily_income_coins * 0.24)) * 7;
+    const suit = evaluateSuitability(f.station.climatology, state.profiles.crops[0], lv).livestockScore;
+    return `
+      <div class="crop-shop-card" style="flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <strong>${lv.icon} ${lv.name[L]}</strong>
+          <span class="suit-badge ${suit >= 75 ? 'suit-best' : 'suit-good'}" style="margin-left:4px">${suit}%</span><br/>
+          <span class="muted">+~${wkIncome} Xu/${L === 'vi' ? 'tuần' : 'wk'} · ♻️ ${L === 'vi' ? 'Phân hữu cơ 0 Xu' : 'Free manure'} · THI ≤ ${lv.thi_comfort_max}</span>
+        </div>
+        <button type="button" class="btn-primary-sm modal-buy-animal" data-lid="${lv.id}" data-cost="${buyCost}" ${barns.length >= 6 ? 'disabled' : ''}>
+          ${buyCost} Xu
         </button>
       </div>
+    `;
+  }).join('');
+
+  const barnUpgrades = [
+    { key: 'hasCooler', cost: 120, built: upg.hasCooler, name: L === 'vi' ? '❄️ Quạt làm mát chuồng (120 Xu)' : '❄️ Barn Cooling Fans (120 Coins)', desc: L === 'vi' ? 'Giữ vật nuôi khỏe mạnh khi chỉ số nhiệt NOAA THI ≥ 78.' : 'Protects herd when heat index THI ≥ 78.' },
+    { key: 'hasAutoFeeder', cost: 140, built: upg.hasAutoFeeder, name: L === 'vi' ? '🌾 Máng ăn tự động (140 Xu)' : '🌾 Auto Feeder Trough (140 Coins)', desc: L === 'vi' ? 'Tăng sản lượng +8% và ổn định sức khỏe đàn.' : 'Boosts output +8% & stabilizes herd health.' },
+    { key: 'hasStormRoof', cost: 160, built: upg.hasStormRoof, name: L === 'vi' ? '🛡️ Mái che chống bão (160 Xu)' : '🛡️ Insulated Storm Roof (160 Coins)', desc: L === 'vi' ? 'Chống mưa bão lớn và gió lạnh cho chuồng trại.' : 'Shields livestock from heavy storms & cold snaps.' },
+  ];
+
+  showModal(L === 'vi' ? `🐾 Mua Vật nuôi & Quản lý Chuồng (${f.coins} Xu)` : `🐾 Buy Animals & Barn Control (${f.coins} Coins)`, `
+    <div class="dict-item" style="background:var(--surface-2)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span>❤️ <strong>${L === 'vi' ? 'Sức khỏe đàn:' : 'Herd Health:'}</strong> <strong class="${healthPct >= 80 ? 'ok-txt' : 'warn-txt'}">${healthPct}%</strong> · NASA THI <strong>${obs.thi}</strong></span>
+        <span><strong>${L === 'vi' ? `Đang nuôi: ${barns.length}/6 con` : `Owned: ${barns.length}/6`}</strong></span>
+      </div>
+      <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span>${outside
+          ? (L === 'vi' ? '🌿 <strong>Đang thả ngoài bãi cỏ</strong> (+25% thu nhập khi trời mát; hại nếu THI cao!)' : '🌿 <strong>Grazing Outside</strong> (+25% in mild weather; risky in high THI!)')
+          : (L === 'vi' ? '🏠 <strong>Đang ở trong chuồng</strong> (An toàn trước nắng nóng THI cao & mưa bão)' : '🏠 <strong>Sheltered in Barn</strong> (Safe from high THI & storms)')}</span>
+        <button type="button" class="btn-primary-sm" id="btn-toggle-barn-animals">
+          ${outside ? (L === 'vi' ? '🏠 Đưa về chuồng' : '🏠 Move Inside') : (L === 'vi' ? '🌿 Thả ra bãi cỏ' : '🌿 Let Graze')}
+        </button>
+      </div>
+      ${barns.length
+        ? `<div class="muted" style="font-size:0.76rem;margin-top:4px">${L === 'vi' ? 'Đàn hiện có:' : 'Current herd:'} ${barns.map((b) => { const lv = liveMap[b.livestockId]; return `${lv ? lv.icon : '🐾'} ${lv ? lv.name[L] : b.livestockId}`; }).join(' · ')}</div>`
+        : `<div class="warn-txt" style="font-size:0.75rem;margin-top:4px">${L === 'vi' ? 'Chưa có vật nuôi! Mua 1 con bên dưới để có thêm Xu mỗi tuần và miễn phí Phân hữu cơ ♻️!' : 'No animals yet! Buy one below for weekly income & free Organic Manure ♻️!'}</div>`}
     </div>
-    ${barns.length ? `<div class="muted" style="font-size:0.78rem">${barns.map((b) => { const lv = liveMap[b.livestockId]; return `${lv ? lv.icon : '🐾'} ${lv ? lv.name[L] : b.livestockId}`; }).join(' · ')}</div>` : ''}
-    <div class="small-label">${L === 'vi' ? '🏗️ Công trình nâng cấp riêng cho Chuồng trại:' : '🏗️ Barn-Specific Constructions:'}</div>
+
+    <div class="small-label">🐾 ${L === 'vi' ? 'Mua thêm Vật nuôi (tối đa 6 chuồng):' : 'Buy Livestock (max 6):'}</div>
+    <div class="dict-list" style="max-height:200px">${animalShopHtml}</div>
+
+    <div class="small-label">🏗️ ${L === 'vi' ? 'Nâng cấp Chuồng trại:' : 'Barn Upgrades:'}</div>
     <div class="choice-grid">
       ${barnUpgrades.map((it) => `
         <button type="button" class="choice-card barn-upg-opt" data-key="${it.key}" data-cost="${it.cost}" ${it.built ? 'disabled' : ''}>
@@ -2192,12 +2439,36 @@ function openBarnControlModal() {
         </button>
       `).join('')}
     </div>
-  `);
+  `, { wide: true });
 
   document.getElementById('btn-toggle-barn-animals').onclick = () => {
     state.farmCanvas?.setAnimalsOutside(!outside);
+    f.animalsOutside = !outside;
+    saveUserProgress();
+    renderFarmScreen();
     openBarnControlModal();
   };
+  document.querySelectorAll('.modal-buy-animal').forEach((b) => {
+    b.onclick = () => {
+      if ((f.barns || []).length >= 6) {
+        alert(L === 'vi' ? 'Đã đạt tối đa 6 vật nuôi!' : 'Maximum 6 animals reached!');
+        return;
+      }
+      const cost = Number(b.dataset.cost);
+      if (f.coins < cost) {
+        alert(L === 'vi' ? 'Không đủ Xu!' : 'Not enough Coins!');
+        return;
+      }
+      const lv = state.profiles.livestock.find((x) => x.id === b.dataset.lid);
+      f.coins -= cost;
+      f.barns = f.barns || [];
+      f.barns.push({ id: `barn_${Date.now()}_${f.barns.length}`, livestockId: lv.id, hasCooler: Boolean(upg.hasCooler), health: 1.0 });
+      state.farmCanvas?.spawnPopupAtWorld(9.8, 2.8, -2.5, `+${lv.icon} ${lv.name[L]}`, '#eab308');
+      saveUserProgress();
+      renderFarmScreen();
+      openBarnControlModal();
+    };
+  });
   document.querySelectorAll('.barn-upg-opt').forEach((b) => {
     b.onclick = () => {
       const key = b.dataset.key;
@@ -2210,6 +2481,7 @@ function openBarnControlModal() {
         (f.barns || []).forEach((br) => { br.hasCooler = true; });
       }
       state.farmCanvas?.spawnPopupAtWorld(10.2, 2.8, -2.0, '🏠 Upgraded!', '#0284c7');
+      saveUserProgress();
       renderFarmScreen();
       openBarnControlModal();
     };
@@ -2330,23 +2602,49 @@ function openReportScreen() {
   showScreen('report');
   const f = state.farm;
   const L = state.lang;
+  const cropsMap = Object.fromEntries(state.profiles.crops.map((c) => [c.id, c]));
   const sust = computeFarmSustainability(f);
   const unlocked = f.grid.filter((t) => t.unlocked).length;
-  const sustScore100 = Math.max(0, Math.min(100, Math.round((sust.mult / 1.5) * 100)));
-  const yieldScore = Math.min(100, Math.round(58 + f.harvestedCount * 10 + (sust.mult - 1) * 40));
-  const estYieldT = (4.2 + f.harvestedCount * 0.8 + (sust.mult - 1) * 3.1).toFixed(1).replace('.', L === 'vi' ? ',' : '.');
-  const irrigMm = Math.round(280 + (100 - sust.waterScore) * 4.5);
-  const nLeach = Math.max(0, Math.round((100 - sust.envScore) * 0.35));
-  const rankBadge = sustScore100 >= 80
-    ? (L === 'vi' ? 'Danh hiệu: Bậc thầy Nông sinh thái' : 'Title: Agroecology Master')
-    : sustScore100 >= 65
-      ? (L === 'vi' ? 'Danh hiệu: Nhà nông dữ liệu' : 'Title: Data-Driven Farmer')
-      : (L === 'vi' ? 'Danh hiệu: Người gieo hạt bền vững' : 'Title: Sustainable Grower');
+
+  // Measure actual farming effort & biomass so doing nothing NEVER gets free points!
+  const growingUnits = f.grid.reduce((acc, t) => {
+    if (!t.cropId || !cropsMap[t.cropId]) return acc;
+    const prog = Math.min(1, t.gdd / cropsMap[t.cropId].gdd_maturity);
+    return acc + prog * (t.yieldHealth || 1);
+  }, 0);
+  const hasRealFarming = (f.harvestedCount || 0) > 0 || growingUnits >= 0.25;
+
+  let yieldScore = 0;
+  let waterShown = 0;
+  let envShown = 0;
+  let sustScore100 = 0;
+  let estYieldNum = 0;
+  let rankBadge = L === 'vi'
+    ? 'Chưa canh tác — Hãy gieo cây & thu hoạch để có điểm!'
+    : 'No Farming Activity — Plant & Harvest Crops to Score!';
+
+  if (hasRealFarming) {
+    yieldScore = Math.min(100, Math.round((f.harvestedCount || 0) * 28 + growingUnits * 18 + Math.max(0, (sust.mult - 1) * 25)));
+    waterShown = sust.waterScore;
+    envShown = sust.envScore;
+    sustScore100 = Math.max(5, Math.min(100, Math.round(0.40 * yieldScore + 0.30 * waterShown + 0.30 * envShown)));
+    estYieldNum = (f.totalHarvestedTonHa || 0) + growingUnits * 2.2;
+    rankBadge = sustScore100 >= 80
+      ? (L === 'vi' ? 'Danh hiệu: Bậc thầy Nông sinh thái NASA' : 'Title: NASA Agroecology Master')
+      : sustScore100 >= 58
+        ? (L === 'vi' ? 'Danh hiệu: Nhà nông Dữ liệu Vệ tinh' : 'Title: Satellite-Smart Farmer')
+        : (L === 'vi' ? 'Danh hiệu: Người gieo hạt Tập sự' : 'Title: Apprentice Grower');
+  }
+
+  const estYieldT = estYieldNum.toFixed(1).replace('.', L === 'vi' ? ',' : '.');
+  const irrigMm = Math.round(f.totalIrrigMmUsed || 0);
+  const nLeach = Number((f.totalNLeachedKg || 0).toFixed(1));
+  const ringCol = !hasRealFarming ? '#94a3b8' : sustScore100 >= 75 ? '#15803d' : sustScore100 >= 50 ? '#eab308' : '#ef4444';
 
   document.getElementById('report-title').textContent = L === 'vi' ? 'Kết thúc mùa vụ' : 'Season Summary';
   document.getElementById('report-subtitle').textContent = L === 'vi'
-    ? `${f.station.name.vi} · ${f.totalUnlockedHa} ha (${unlocked}/9 thửa) · ${f.harvestedCount} vụ đã thu · Số liệu tổng hợp từ mô phỏng`
-    : `${f.station.name.en} · ${f.totalUnlockedHa} ha (${unlocked}/9 plots) · ${f.harvestedCount} harvests · Simulation summary`;
+    ? `${f.station.name.vi} · ${f.totalUnlockedHa} ha (${unlocked}/9 thửa) · Đã gieo ${f.plantedCountTotal || 0} vụ · Thu hoạch ${f.harvestedCount} vụ`
+    : `${f.station.name.en} · ${f.totalUnlockedHa} ha (${unlocked}/9 plots) · Planted ${f.plantedCountTotal || 0} · Harvested ${f.harvestedCount}`;
   const shareBtn = document.getElementById('btn-share-report');
   const nextBtn = document.getElementById('btn-next-season');
   if (shareBtn) shareBtn.textContent = L === 'vi' ? '🔗 Chia sẻ kết quả' : '🔗 Share Results';
@@ -2360,7 +2658,7 @@ function openReportScreen() {
     <div class="sust-ring-wrap">
       <svg width="138" height="138" viewBox="0 0 138 138">
         <circle cx="69" cy="69" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="11" />
-        <circle cx="69" cy="69" r="${r}" fill="none" stroke="#15803d" stroke-width="11" stroke-linecap="round"
+        <circle cx="69" cy="69" r="${r}" fill="none" stroke="${ringCol}" stroke-width="11" stroke-linecap="round"
           stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}" transform="rotate(-90 69 69)" />
       </svg>
       <div class="sust-ring-center">
@@ -2371,69 +2669,74 @@ function openReportScreen() {
     <div class="sust-badge-pill">${rankBadge}</div>
     <div class="sust-bars">
       <div>
-        <div class="sust-bar-head"><span>${L === 'vi' ? 'Năng suất' : 'Yield'}</span><span>${yieldScore}</span></div>
+        <div class="sust-bar-head"><span>${L === 'vi' ? 'Năng suất thực tế' : 'Actual Yield'}</span><span>${yieldScore}</span></div>
         <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${yieldScore}%;background:#15803d"></div></div>
       </div>
       <div>
-        <div class="sust-bar-head"><span>${L === 'vi' ? 'Tiết kiệm nước' : 'Water Saving'}</span><span>${sust.waterScore}</span></div>
-        <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${sust.waterScore}%;background:#0284c7"></div></div>
+        <div class="sust-bar-head"><span>${L === 'vi' ? 'Tiết kiệm nước' : 'Water Saving'}</span><span>${waterShown}</span></div>
+        <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${waterShown}%;background:#0284c7"></div></div>
       </div>
       <div>
-        <div class="sust-bar-head"><span>${L === 'vi' ? 'Môi trường (đạm)' : 'Environment (N)'}</span><span>${sust.envScore}</span></div>
-        <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${sust.envScore}%;background:#a16207"></div></div>
+        <div class="sust-bar-head"><span>${L === 'vi' ? 'Môi trường (đạm)' : 'Environment (N)'}</span><span>${envShown}</span></div>
+        <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${envShown}%;background:#a16207"></div></div>
       </div>
     </div>
   `;
 
   document.getElementById('report-kpis').innerHTML = `
     <div class="report-kpi-box">
-      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Năng suất' : 'Crop Yield'}</div>
+      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Sản lượng thu' : 'Crop Output'}</div>
       <div class="report-kpi-val">${estYieldT} t/ha</div>
-      <div class="ok-txt" style="font-size:0.72rem">${L === 'vi' ? `Hệ số ×${sust.mult}` : `Mult ×${sust.mult}`}</div>
+      <div class="${hasRealFarming ? 'ok-txt' : 'err-txt'}" style="font-size:0.72rem">${hasRealFarming ? (L === 'vi' ? `Hệ số ×${sust.mult}` : `Mult ×${sust.mult}`) : (L === 'vi' ? 'Chưa gieo trồng' : 'Unplanted')}</div>
     </div>
     <div class="report-kpi-box">
-      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Nước tưới' : 'Irrigation'}</div>
+      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Nước đã tưới' : 'Water Used'}</div>
       <div class="report-kpi-val">${irrigMm} mm</div>
-      <div style="color:#0284c7;font-size:0.72rem">${L === 'vi' ? `Còn ${f.waterTankPct}% bình nước` : `${f.waterTankPct}% tank left`}</div>
+      <div style="color:#0284c7;font-size:0.72rem">${L === 'vi' ? `Quỹ còn ${f.waterBudgetM3 ?? 900} m³` : `${f.waterBudgetM3 ?? 900} m³ budget left`}</div>
     </div>
     <div class="report-kpi-box">
       <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Đạm rửa trôi' : 'N Runoff'}</div>
       <div class="report-kpi-val">${nLeach} kg N/ha</div>
-      <div style="color:#b45309;font-size:0.72rem">${L === 'vi' ? `Né ${f.trapsAvoided} bẫy dữ liệu` : `${f.trapsAvoided} traps avoided`}</div>
+      <div style="color:#b45309;font-size:0.72rem">${L === 'vi' ? `Né ${f.trapsAvoided} bẫy NASA` : `${f.trapsAvoided} NASA traps avoided`}</div>
     </div>
     <div class="report-kpi-box">
-      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Quỹ Xu' : 'Coins'}</div>
+      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Quỹ Xu cuối vụ' : 'Final Coins'}</div>
       <div class="report-kpi-val">${f.coins} ${L === 'vi' ? 'Xu' : 'Coins'}</div>
       <div class="muted" style="font-size:0.72rem">${L === 'vi' ? `${f.harvestedCount} vụ thu hoạch` : `${f.harvestedCount} harvests`}</div>
     </div>
   `;
 
-  // Build real weekly simulated NDVI curve from player's actual farm history
-  const hist = (f.weeklyNdviHistory && f.weeklyNdviHistory.length >= 2) ? f.weeklyNdviHistory : [0.24, 0.31, 0.42];
+  // Build real weekly simulated NDVI curve vs actual station soil/temp reference curve
+  const hist = (f.weeklyNdviHistory && f.weeklyNdviHistory.length >= 2) ? f.weeklyNdviHistory : [0.18, 0.18];
   const xStep = hist.length > 1 ? 520 / (hist.length - 1) : 520;
   const simPts = hist.map((v, i) => {
     const x = 24 + i * xStep;
-    const y = 148 - Math.min(0.95, Math.max(0.1, v)) * 125;
+    const y = 148 - Math.min(0.95, Math.max(0.12, v)) * 125;
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
+  const startRowIdx = Math.max(0, f.dayIdx - hist.length * 7);
   const hlsPts = hist.map((_, i) => {
-    const base = 0.24 + Math.sin((i / Math.max(1, hist.length - 1)) * Math.PI) * 0.48;
+    const sampleRow = f.dailyRows[Math.min(f.dailyRows.length - 1, startRowIdx + i * 7)] || f.dailyRows[0];
+    const gwet = sampleRow[7] || 0.5;
+    const temp = sampleRow[1] || 22;
+    const tempFactor = temp < 5 ? 0.18 : Math.min(0.32, (temp - 5) * 0.012);
+    const refNdvi = Math.max(0.2, Math.min(0.82, 0.18 + gwet * 0.42 + tempFactor));
     const x = 24 + i * xStep;
-    const y = 148 - base * 125;
+    const y = 148 - refNdvi * 125;
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
 
   document.getElementById('report-ndvi-card').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-      <strong>${L === 'vi' ? 'Đối chiếu thực tế: NDVI mô phỏng và NDVI vệ tinh' : 'Reality Check: Modeled NDVI vs Regional HLS 30 m NDVI'}</strong>
+      <strong>${L === 'vi' ? 'Đối chiếu thực tế: NDVI ruộng bạn vs Tham chiếu Vệ tinh Vùng' : 'Reality Check: Your Farm NDVI vs Regional Satellite Baseline'}</strong>
       <div style="display:flex;gap:14px;font-size:0.75rem">
         <span><strong style="color:#15803d">━━</strong> ${L === 'vi' ? 'Ruộng của bạn' : 'Your Plots'}</span>
-        <span><strong style="color:#b45309">╌╌</strong> ${L === 'vi' ? 'HLS 30 m thực tế của vùng' : 'Regional HLS 30 m'}</span>
+        <span><strong style="color:#b45309">╌╌</strong> ${L === 'vi' ? `Tham chiếu vùng (${f.station.name[L]})` : `Regional Baseline (${f.station.name[L]})`}</span>
       </div>
     </div>
     <svg viewBox="0 0 580 165" style="width:100%;height:155px;display:block">
       <rect x="352" y="8" width="112" height="142" fill="#fef3c7" rx="4" />
-      <text x="360" y="22" font-size="10" font-weight="700" fill="#92400e">${L === 'vi' ? 'Cửa sổ rủi ro tuần 8–10' : 'Risk window wk 8–10'}</text>
+      <text x="360" y="22" font-size="10" font-weight="700" fill="#92400e">${L === 'vi' ? 'Giai đoạn trổ bông' : 'Flowering window'}</text>
       <line x1="20" y1="40" x2="565" y2="40" stroke="#e2e8f0" stroke-width="1" />
       <line x1="20" y1="80" x2="565" y2="80" stroke="#e2e8f0" stroke-width="1" />
       <line x1="20" y1="120" x2="565" y2="120" stroke="#e2e8f0" stroke-width="1" />
@@ -2441,27 +2744,27 @@ function openReportScreen() {
       <polyline fill="none" stroke="#15803d" stroke-width="3" points="${simPts}" />
       <polyline fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="6,5" points="${hlsPts}" />
     </svg>
-    <div class="muted" style="font-size:0.72rem;margin-top:4px">${L === 'vi' ? 'Trục ngang: tuần của mùa vụ · Trục dọc: NDVI trung bình của trang trại' : 'X-axis: season weeks · Y-axis: farm-wide mean NDVI'}</div>
+    <div class="muted" style="font-size:0.72rem;margin-top:4px">${L === 'vi' ? 'Trục ngang: các tuần trong vụ · Trục dọc: chỉ số xanh NDVI (nếu bỏ đất trống đường xanh sẽ nằm sát đáy 0.18)' : 'X-axis: season weeks · Y-axis: mean NDVI (unplanted bare soil stays flat at 0.18)'}</div>
   `;
 
   document.getElementById('report-insights').innerHTML = `
     <div class="insight-card insight-green">
-      <strong>${L === 'vi' ? 'Quyết định tốt nhất' : 'Best Decision'}</strong><br/>
-      ${L === 'vi'
-        ? `Ưu tiên phân hữu cơ & chọn giống hợp địa hình ${f.station.name.vi}, giữ Hệ số Bền vững ×${sust.mult}.`
-        : `Prioritizing organic manure and terrain-matched seeds kept Sustainability at ×${sust.mult}.`}
+      <strong>${L === 'vi' ? 'Đánh giá canh tác' : 'Farming Review'}</strong><br/>
+      ${!hasRealFarming
+        ? (L === 'vi' ? 'Bạn chưa gieo trồng cây nào trong mùa vụ này, nên điểm Năng suất và Bền vững bằng 0.' : 'No crops were grown this season, resulting in a 0 Sustainability score.')
+        : (L === 'vi' ? `Đã thu hoạch ${f.harvestedCount} vụ tại ${f.station.name.vi} với Hệ số Bền vững ×${sust.mult}.` : `Harvested ${f.harvestedCount} crops at ${f.station.name.en} with ×${sust.mult} Sustainability.`)}
     </div>
     <div class="insight-card insight-blue">
-      <strong>${L === 'vi' ? 'Dữ liệu đã giúp gì' : 'How Data Helped'}</strong><br/>
+      <strong>${L === 'vi' ? 'Dữ liệu NASA đã giúp gì' : 'How NASA Data Helped'}</strong><br/>
       ${L === 'vi'
-        ? `Lớp ảnh HLS 30 m và SMAP 5 cm giúp phát hiện sớm chênh lệch độ ẩm rễ giữa các thửa đất.`
-        : `HLS 30 m & SMAP 5 cm layers revealed root-zone moisture differences across plots early.`}
+        ? `Đọc GPM mưa 7 ngày giúp giữ Quỹ nước (${f.waterBudgetM3 ?? 900} m³ còn lại), còn HLS 30 m giúp phát hiện ô sâu/khô cục bộ mà MODIS 250 m bỏ sót.`
+        : `7-day GPM rain protected your Water Budget (${f.waterBudgetM3 ?? 900} m³ left), while HLS 30 m spotted plot stress missed by MODIS 250 m.`}
     </div>
     <div class="insight-card insight-amber">
-      <strong>${L === 'vi' ? 'Lần sau hãy thử' : 'Try Next Time'}</strong><br/>
+      <strong>${L === 'vi' ? 'Mẹo tối ưu điểm cao' : 'Pro Tip for Next Run'}</strong><br/>
       ${L === 'vi'
-        ? `Kết hợp Thăm đồng (±3%) trước khi bón Urea và xây Bờ bao sinh thái ở thửa dốc cao để giảm rửa trôi.`
-        : `Pair Ground-Truthing (±3%) before Urea and build Ecological Levees on sloped plots.`}
+        ? `Nuôi 1–2 vật nuôi để có Phân hữu cơ miễn phí (0 Xu), trồng Hoa viền bờ và đưa vật nuôi về chuồng khi THI ≥ 78!`
+        : `Raise 1–2 animals for free Organic Manure (0 Coins), plant Border Flowers, and shelter animals when THI ≥ 78!`}
     </div>
   `;
 
@@ -2587,8 +2890,8 @@ function answerAiFarmerQuestion(query, allEntries, f, obs, sel, fc) {
 
   if (q.includes('nước') || q.includes('tưới') || q.includes('sông') || q.includes('water') || q.includes('smap')) {
     return L === 'vi'
-      ? `💧 Bình nước hiện còn <strong>${f.waterTankPct}%</strong>; độ ẩm rễ Thửa #${sel.tileNum} là <strong>${Math.round(sel.moisture)}%</strong> (SMAP 5cm: ${Math.round(obs.gwettop * 100)}%). Nếu bình dưới 15%, hãy ấn vào dòng sông để lấy thêm nước!`
-      : `💧 Tank is at <strong>${f.waterTankPct}%</strong>; Plot #${sel.tileNum} root moisture is <strong>${Math.round(sel.moisture)}%</strong> (SMAP 5cm: ${Math.round(obs.gwettop * 100)}%). Click the river when low!`;
+      ? `💧 Quỹ nước mùa vụ còn <strong>${f.waterBudgetM3 ?? 900} m³</strong>; ẩm rễ Thửa #${sel.tileNum} là <strong>${Math.round(sel.moisture)}%</strong> (SMAP 5cm mặt đất: ${Math.round(obs.gwettop * 100)}%). Xem mưa GPM 7 ngày bên phải — nếu sắp mưa ≥35mm thì chọn Tưới 0 mm để tiết kiệm Quỹ nước!`
+      : `💧 Seasonal Water Budget left: <strong>${f.waterBudgetM3 ?? 900} m³</strong>; Plot #${sel.tileNum} root moisture is <strong>${Math.round(sel.moisture)}%</strong> (SMAP 5cm: ${Math.round(obs.gwettop * 100)}%). Check 7-day GPM rain before irrigating!`;
   }
 
   if (q.includes('mưa') || q.includes('bão') || q.includes('thiên tai') || q.includes('nóng') || q.includes('thi') || q.includes('rain') || q.includes('heat')) {
@@ -2630,10 +2933,10 @@ function openAiFarmerModal() {
       ? `🔥 <strong>Cảnh báo sốc nhiệt vật nuôi (THI = ${obs.thi}):</strong> Mở mục Vật nuôi và bật làm mát chuồng ngay.`
       : `🔥 <strong>Livestock Heat Stress (THI = ${obs.thi}):</strong> Turn on Barn Cooling now.`);
   }
-  if (f.waterTankPct < 20) {
+  if ((f.waterBudgetM3 ?? 900) < 180) {
     warnings.push(L === 'vi'
-      ? `💧 <strong>Bình nước thấp (${f.waterTankPct}%):</strong> Nhấn vào dòng sông 3D để lấy thêm nước.`
-      : `💧 <strong>Water tank low (${f.waterTankPct}%):</strong> Click the 3D river to refill.`);
+      ? `💧 <strong>Quỹ nước mùa vụ còn ít (${f.waterBudgetM3} m³):</strong> Chỉ tưới khi đất khô và GPM báo ít mưa!`
+      : `💧 <strong>Seasonal Water Budget low (${f.waterBudgetM3} m³):</strong> Only irrigate during dry GPM weeks!`);
   }
   if (!warnings.length) {
     warnings.push(L === 'vi'

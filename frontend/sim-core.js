@@ -129,6 +129,29 @@ export function simulatedForecast(dailyRows, dayIdx) {
   return horizon;
 }
 
+export function getCropTargetWeeks(crop) {
+  const weekMap = {
+    potato: 6,
+    soybean: 7,
+    barley: 7,
+    quinoa: 7,
+    rice: 8,
+    maize: 8,
+    sorghum: 8,
+    wheat: 9,
+    cassava: 9,
+    dragon_fruit: 9,
+    cotton: 10,
+    tea: 10,
+    grape: 10,
+    olive: 10,
+    coffee: 11,
+    cacao: 11,
+  };
+  if (crop && weekMap[crop.id]) return weekMap[crop.id];
+  return Math.max(6, Math.min(11, Math.round(((crop && crop.gdd_maturity) || 1350) / 165)));
+}
+
 export function computeFarmSustainability(farmState) {
   const unlocked = farmState.grid.filter((t) => t.unlocked);
   const avgSom = unlocked.reduce((acc, t) => acc + t.som, 0) / Math.max(1, unlocked.length);
@@ -175,24 +198,22 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
     const effRain = Math.max(0, rainMm - slopeRunoff);
     t.moisture = Math.max(12, Math.min(98, Number((0.88 * (t.moisture + (effRain - evap) * 0.55) + 0.12 * (gwetroot * 100)).toFixed(1))));
 
-    // Nitrogen leaching check over 3-day window after urea application (>40mm rain)
-    if (t.ureaDaysSince.length > 0 && rainMm > 20) {
+    // Nitrogen leaching check over 3-day window after urea application (>35mm rain)
+    if (t.ureaDaysSince.length > 0 && rainMm > 15) {
       const recentRain3d = [0, -1, -2].reduce((s, off) => s + (dailyRows[Math.max(0, dayIdx + off)]?.[4] || 0), 0);
-      if (recentRain3d > 40) {
+      if (recentRain3d > 35) {
         const ureaSum = t.ureaDaysSince.reduce((s, u) => s + u.amount, 0);
         const slopeFactor = 1 + t.slopeDeg * 0.12;
         const bioBuffer = t.flowerId === 'pollinator_belt' ? 0.65 : t.hasLevee ? 0.6 : 1;
-        const penalty = Number(((ureaSum / 10) * 1.4 * slopeFactor * bioBuffer).toFixed(1));
+        const penalty = Number(((ureaSum / 10) * 1.5 * slopeFactor * bioBuffer).toFixed(1));
         next.envScore = Math.max(10, next.envScore - penalty);
-        if (farmState.totalUnlockedHa >= 39) {
-          next.coins = Math.max(0, Math.round(next.coins - penalty * 8));
-        }
+        next.totalNLeachedKg = Number(((next.totalNLeachedKg || 0) + ureaSum * 0.28 * bioBuffer).toFixed(1));
         t.ureaDaysSince = [];
-        next.alerts.push({ type: 'leaching', tileNum: t.tileNum, text: `Tile #${t.tileNum}: Urea leached by heavy rain (-${penalty} Env)` });
+        next.alerts.push({ type: 'leaching', tileNum: t.tileNum, text: `Thửa #${t.tileNum}: Mưa lớn rửa trôi đạm Urea (-${penalty} Môi trường)` });
       }
     }
 
-    // Crop progression (primary + optional intercrop)
+    // Crop progression (primary + optional intercrop) calibrated to crop-specific target weeks
     const advanceCropSlot = (cId, curGdd, curStage, curHealth) => {
       if (!cId) return { gdd: curGdd, stage: curStage, health: curHealth };
       const crop = cropsMap[cId];
@@ -202,33 +223,41 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
       let health = curHealth;
 
       if (stage !== 'ripe') {
-        const gddToday = Math.max(0, (tmax + tmin) / 2 - crop.gdd_base_c);
+        const targetWks = getCropTargetWeeks(crop);
+        const rawGdd = Math.max(0, (tmax + tmin) / 2 - crop.gdd_base_c);
+        const minCalibrated = t2m >= crop.gdd_base_c
+          ? (crop.gdd_maturity / (targetWks * 7)) * (t2m >= crop.temp_opt_c[0] - 4 ? 1.04 : 0.82)
+          : 0;
+        const gddToday = Math.max(rawGdd, minCalibrated);
         gdd = Number((gdd + gddToday).toFixed(1));
         const progress = gdd / crop.gdd_maturity;
         const prevStage = stage;
-        if (progress < 0.2) stage = 'sprouting';
-        else if (progress < 0.55) stage = 'vegetative';
-        else if (progress < 0.85) stage = 'flowering';
-        else if (progress < 1.0) stage = 'vegetative';
+        if (progress < 0.22) stage = 'sprouting';
+        else if (progress < 0.6) stage = 'vegetative';
+        else if (progress < 1.0) stage = 'flowering';
         else stage = 'ripe';
 
         if (prevStage !== 'flowering' && stage === 'flowering') {
-          next.alerts.push({ type: 'flowering', tileNum: t.tileNum, text: `Tile #${t.tileNum} (${crop.icon}) entered flowering!` });
+          next.alerts.push({ type: 'flowering', tileNum: t.tileNum, text: `Thửa #${t.tileNum} (${crop.icon}) bắt đầu trổ bông — cần đủ ẩm!` });
         }
         if (prevStage !== 'ripe' && stage === 'ripe') {
-          next.alerts.push({ type: 'ripe', tileNum: t.tileNum, text: `Tile #${t.tileNum} (${crop.icon}) is ready to harvest!` });
+          next.alerts.push({ type: 'ripe', tileNum: t.tileNum, text: `🌾 Thửa #${t.tileNum} (${crop.icon}) đã chín 100% — sẵn sàng thu hoạch!` });
         }
       }
 
-      if (t.moisture < 35) {
-        const mult = stage === 'flowering' ? 3.0 : 1.0;
-        const loss = (35 - t.moisture) * 0.0012 * mult;
+      if (t.pestWarning) {
+        health = Math.max(0.3, health - 0.012);
+      }
+
+      if (t.moisture < 36) {
+        const mult = stage === 'flowering' ? 2.8 : 1.1;
+        const loss = (36 - t.moisture) * 0.0014 * mult;
         health = Math.max(0.25, health - loss);
         if (stage === 'flowering') {
-          next.waterScore = Math.max(10, next.waterScore - 2);
-          next.alerts.push({ type: 'drought', tileNum: t.tileNum, text: `Tile #${t.tileNum} needs water during flowering!` });
+          next.waterScore = Math.max(10, next.waterScore - 1.5);
+          next.alerts.push({ type: 'drought', tileNum: t.tileNum, text: `Thửa #${t.tileNum} bị khô hạn lúc trổ bông!` });
         }
-      } else if (t.moisture > 86 && !crop.flood_tolerant) {
+      } else if (t.moisture > 85 && !crop.flood_tolerant) {
         const floodPenalty = t.hasLevee ? 0.004 : 0.012;
         health = Math.max(0.25, health - floodPenalty);
       }
@@ -293,27 +322,33 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
   });
 
   next.grid = next.grid;
-  // Built Livestock Barns continuous daily operation (separate from crop plots)
+  // Built Livestock Barns continuous daily operation (coupled to NOAA THI + Pasture vs Barn shelter)
   let manureSomGain = 0;
+  const animalsOutside = Boolean(farmState.animalsOutside);
+  const upg = farmState.barnUpgrades || {};
   next.barns = (farmState.barns || []).map((barn) => {
     const lv = liveMap[barn.livestockId];
     if (!lv) return barn;
     let outputFactor = 1.0;
     let health = barn.health ?? 1.0;
-    if (thi >= 80) {
-      if (barn.hasCooler && next.waterTankPct >= 4) {
-        next.waterTankPct = Math.max(0, Number((next.waterTankPct - 2.5).toFixed(1)));
-        outputFactor = 0.92;
+    const isSevereHeat = thi >= (lv.thi_comfort_max || 78);
+    const isHeavyStorm = rainMm >= 30;
+    if (isSevereHeat || isHeavyStorm) {
+      if (animalsOutside) {
+        outputFactor = 0.45;
+        health = Math.max(0.4, Number((health - 0.025).toFixed(3)));
+        next.alerts.push({ type: 'thi', text: `🐾 Đàn ${lv.icon} bị nắng nóng/mưa lớn ngoài bãi cỏ (THI=${thi})! Hãy đưa về chuồng!` });
       } else {
-        outputFactor = 0.7;
-        health = Math.max(0.4, health - 0.015);
-        next.alerts.push({ type: 'thi', text: `Barn (${lv.icon}): Severe THI=${thi} heat stress!` });
+        outputFactor = (barn.hasCooler || upg.hasCooler) ? 1.02 : 0.92;
+        health = Math.min(1.0, Number((health + 0.008).toFixed(3)));
       }
-    } else if (thi >= 72) {
-      outputFactor = barn.hasCooler ? 0.98 : 0.9;
+    } else {
+      outputFactor = animalsOutside ? 1.15 : 0.85;
+      health = Math.min(1.0, Number((health + 0.01).toFixed(3)));
     }
-    totalDailyIncome += Math.round(lv.daily_income_coins * outputFactor);
-    manureSomGain += 0.08 * lv.organic_manure_bonus;
+    if (upg.hasAutoFeeder) outputFactor += 0.08;
+    totalDailyIncome += Math.max(2, Math.round(lv.daily_income_coins * 0.24 * outputFactor * health));
+    manureSomGain += (animalsOutside ? 0.1 : 0.06) * lv.organic_manure_bonus;
     return { ...barn, health };
   });
 
@@ -402,14 +437,18 @@ export function evaluateTerrainCropSuitability(climatology, elevationM, slopeDeg
 
   const score = Math.max(15, Math.min(100, Math.round(base + terrainAdj)));
   const tier = score >= 75 ? 'best' : score >= 55 ? 'good' : 'poor';
-  const seedCost = Math.max(45, Math.round(crop.seed_cost_per_ha_usd * areaHa * 0.85));
-  const estRevenue = Math.round(crop.base_yield_kg_per_ha * areaHa * crop.price_per_kg_usd * 0.28);
+  const targetWeeks = getCropTargetWeeks(crop);
+  const plotSizeFactor = areaHa >= 9 ? 1.18 : 1.0;
+  const seedCost = Math.max(55, Math.min(155, Math.round(crop.seed_cost_per_ha_usd * 0.85 * plotSizeFactor)));
+  const rawPlotVal = crop.base_yield_kg_per_ha * crop.price_per_kg_usd * 0.055 * plotSizeFactor;
+  const estRevenue = Math.max(Math.round(seedCost * 1.65), Math.min(310, Math.round(rawPlotVal)));
 
   return {
     score,
     tier,
     seedCost,
     estRevenue,
+    targetWeeks,
     terrainNote: { en: terrainNoteEn, vi: terrainNoteVi },
   };
 }

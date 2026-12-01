@@ -79,20 +79,20 @@ const EN_BASE = {
     ['🗺️ 2-Tier Map Architecture', 'Unite a ~50 km global climate grid (5 non-overlapping climate zones) with an expandable 5×5 farm grid (1 → 9 → 57 ha) under NASADEM terrain Fog of War.'],
   ],
 
-  howTitle: 'How to Play',
+  howTitle: 'How to Play (4 Easy Steps)',
   howSteps: [
-    ['Step 1 · Climate Passport & 1 ha Start', 'Use GPS, click anywhere on the world map, or pick 1 of 5 climate-zone academy sites. Classify into 1 of 5 climate groups and start on Center Tile #1 (1 ha) with 500 Coins.'],
-    ['Step 2 · 2.5D Farm & Water System', 'Plant crops, ecological flowers, and livestock (continuous daily income & manure), upgrade irrigation (Manual → Canal → Drip), and build disaster defenses.'],
-    ['Step 3 · Satellite Tablet & Ground-Truthing', 'Use Next Day or Smart Skip >> until the NASA Satellite Tablet flashes red. Compare real NASA observations vs noisy modeled forecasts (±10–40%), then use Ground-Truthing (±3% for 4 days).'],
-    ['Step 4 · Expand 5×5 & 10-Yr Stress-Test', 'Unlock adjacent fog-covered tiles (revealing NASADEM slope/elevation), manage all tiles in parallel, and verify resilience on independent 2006–2015 NASA POWER years.'],
+    ['Step 1 · Pick Your Land', 'Click any land spot on the global map or choose 1 of 5 climate stations to see temperature, rainfall, and best-matching crops.'],
+    ['Step 2 · Plant Crops & Raise Animals', 'Start with 500 Coins! Plant crops with unique harvest weeks (6–11 weeks), buy farm animals, and plant border flowers.'],
+    ['Step 3 · Read NASA Satellites Weekly', 'Check the fixed right-hand NASA panel (GPM 7-day rain, SMAP 5 cm moisture, HLS 30 m vs MODIS 250 m, THI heat) before watering or fertilizing!'],
+    ['Step 4 · Harvest & 10-Yr Stress-Test', 'Watch your bottom Harvest Progress Bar hit 100%, earn Sustainable Coins, and test your strategy across 10 historical NASA years (2006–2015).'],
   ],
 
-  mechTitle: 'Game Mechanics, Scoring & Point Exchange',
+  mechTitle: 'How NASA Data Shapes Your Farm',
   mechCards: [
-    ['⚙️ Daily GDD, NOAA THI & Parallel Care', 'Daily Growing Degree Days (GDD) advance crop stages (flowering is 3× drought-sensitive); livestock heat stress uses Thom/NOAA THI (≥80 severe); livestock & old tiles run continuously across seasons.'],
-    ['📊 Sustainability Multiplier (0.50× – 1.50×)', 'Sustainability = 0.50 + (0.35×Water + 0.35×Soil + 0.30×Environment) / 100. Urea applied before heavy rain leaches down NASADEM slopes, heavily penalizing Environment score.'],
-    ['🪙 Coin Economy & Expansion', 'Start with 500 Coins. Livestock pays daily (15–40 Coins/day); crops pay Gross × Sustainability Multiplier at harvest. Spend Coins to unlock Ring 1 (1 ha tiles) & Ring 2 (3 ha tiles) up to 57 ha.'],
-    ['⚠️ Active Data Traps & Anti-Softlock', 'Interactive traps test SMAP 5 cm depth, 2 m T2M vs barn THI, observation latency, and noisy forecasts. If sustainability drops below 0.80 with zero Coins, free cover crops restore your soil.'],
+    ['💧 Seasonal Water Budget & GPM Rain', 'Your farm has a fixed 900 m³ water budget (no endless free pumping!). Read NASA GPM 7-day rain so you skip watering before storms and save water for dry weeks.'],
+    ['🔍 HLS 30 m vs MODIS 250 m & Ground-Truthing', 'Coarse 250 m pixels blur all 9 plots together, while sharp 30 m HLS spots a single yellow stressed plot! Pair it with Ground-Truthing (±3%) to check deep roots beyond SMAP’s top 5 cm.'],
+    ['🐾 Livestock, Free Manure & Heat THI', 'Animals earn weekly Coins and provide free Organic Manure (zero runoff!). Let them graze in mild weather, or move them inside the barn when NASA THI ≥ 78.'],
+    ['🏆 Honest Sustainability Score (0–100)', 'Scores reflect real work: 40% Harvest Yield + 30% Water Saving + 30% Clean Soil/Env. Leaving fields empty scores 0 — smart NASA-guided harvests unlock top titles!'],
   ],
 
   dataTitle: 'Selected NASA Resources Used',
@@ -174,20 +174,20 @@ const VI_TEXT = {
     ['🌍 Khám phá Nông trại 3D', 'Chọn bất kỳ vùng đất nào trên bản đồ thế giới và trải nghiệm nông trại 3D biến đổi theo thời tiết thật của NASA.'],
   ],
 
-  howTitle: 'Hướng dẫn Chơi Game',
+  howTitle: 'Cách chơi thật dễ (4 bước)',
   howSteps: [
-    ['Bước 1 · Chọn Vùng đất & Địa hình', 'Định vị GPS, bấm tọa độ đất liền trên bản đồ thế giới (phân màu 5 nhóm khí hậu) hoặc chọn 1 trong 5 trạm Học viện Khí hậu.'],
-    ['Bước 2 · Nông trại 3D & Thủy lợi', 'Gieo 16 loài cây thế giới, xây chuồng chăn nuôi riêng, thả vật nuôi ra bãi cỏ, lấy nước sông và nâng cấp hệ thống tưới.'],
-    ['Bước 3 · Thiết bị NASA & Nông dân AI', 'Xem bản đồ phủ màu NDVI/GPM/SMAP, hỏi Trợ lý Nông dân AI, kết hợp Thăm đồng (±3%) và xây công trình phòng thủ thiên tai.'],
-    ['Bước 4 · Thu hoạch & Stress-Test 10 năm', 'Tối ưu hệ số Bền vững (0.50×–1.50×) và kiểm chứng chiến thuật trên 10 năm độc lập 2006–2015 của NASA POWER.'],
+    ['Bước 1 · Chọn Vùng đất yêu thích', 'Bấm vào bản đồ thế giới hoặc chọn 1 trong 5 vùng khí hậu để xem nhiệt độ, lượng mưa và gợi ý cây trồng hợp đất nhất.'],
+    ['Bước 2 · Gieo hạt & Nuôi con vật', 'Khởi đầu với 500 Xu! Chọn trồng 16 loài cây (mỗi cây chín sau 6–11 tuần riêng biệt), mua vịt/bò/dê/cừu và trồng hoa viền bờ.'],
+    ['Bước 3 · Đọc Vệ tinh NASA mỗi tuần', 'Nhìn bảng Vệ tinh cố định bên phải (mưa GPM 7 ngày, ẩm đất SMAP 5 cm, ảnh nét HLS 30 m, nhiệt THI) để quyết định tưới, bón phân ở bên trái!'],
+    ['Bước 4 · Thu hoạch & Thử thách 10 năm', 'Theo dõi thanh tiến trình thu hoạch ở dưới đạt 100%, nhận thưởng Bền vững và thử sức qua 10 năm thời tiết NASA (2006–2015).'],
   ],
 
-  mechTitle: 'Cơ chế Game, Cách tính điểm & Đổi điểm',
+  mechTitle: 'Bí kíp Dùng Dữ liệu NASA & Tính điểm',
   mechCards: [
-    ['⚙️ Mô phỏng Theo ngày (GDD & THI)', 'GDD tích lũy theo ngày (thiếu nước lúc ra hoa mất năng suất gấp 3 lần); vật nuôi tính theo NOAA THI (≥ 80 stress nặng); chăm sóc song song toàn vườn.'],
-    ['📊 Hệ số Bền vững (0.50× – 1.50×)', 'Hệ số = 0.50 + (0.35×Nước + 0.35×Đất SOM + 0.30×Môi trường) / 100. Bón đạm trước mưa lớn trên sườn dốc NASADEM gây rửa trôi sẽ trừ nặng điểm Môi trường.'],
-    ['🪙 Kinh tế Xu & Chuồng trại', 'Vật nuôi trong chuồng trả Xu hằng ngày; cây trồng thưởng (Sản lượng × Đơn giá) × Hệ số Bền vững. Dùng Xu xây chuồng và công trình thích ứng.'],
-    ['⚠️ Bẫy Dữ liệu & Chống bế tắc', 'Cảnh báo chủ động bẫy SMAP 5 cm, T2M 2 m, độ trễ và dự báo nhiễu. Nếu cạn Xu & đất bạc màu (<0.80×), game cấp gói đậu tương/hướng dương cải tạo đất miễn phí.'],
+    ['💧 Quỹ nước 900 m³ & Dự báo mưa GPM', 'Nông trại chỉ có Quỹ nước giới hạn cho cả mùa (không múc nước tự do!). Hãy xem mưa GPM 7 ngày: sắp mưa lớn thì tưới 0 mm để dành nước cho tuần nắng hạn.'],
+    ['🔍 Ảnh nét HLS 30 m & Thăm đồng thực tế', 'Ảnh MODIS 250 m làm nhòe cả 9 ô ruộng, còn HLS 30 m soi rõ từng ô bị sâu/khô vàng lá! Kết hợp Thăm đồng (±3%) để biết ẩm rễ sâu thay vì chỉ tin lớp mặt 5 cm của SMAP.'],
+    ['🐾 Chăn nuôi tuần hoàn & Tránh nóng THI', 'Nuôi con vật vừa có thêm Xu mỗi tuần, vừa có Phân hữu cơ miễn phí (không lo mưa rửa trôi!). Trời mát thả ra bãi cỏ; khi chỉ số nóng THI ≥ 78 nhớ đưa đàn về chuồng!'],
+    ['🏆 Chấm điểm công bằng (0 – 100 điểm)', 'Điểm tổng hợp từ Năng suất thu hoạch thật (40%) + Tiết kiệm nước (30%) + Môi trường sạch (30%). Bỏ ruộng trống sẽ được 0 điểm — chăm cây khéo cùng NASA sẽ đạt danh hiệu cao nhất!'],
   ],
 
   dataTitle: 'Tài liệu NASA Tiêu biểu Đã dùng',
