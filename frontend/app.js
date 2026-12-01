@@ -116,43 +116,33 @@ async function init() {
   ]).then((fn) => { state.autoAnimate = fn; });
 }
 
-function buildFreshFarmState(station, dailyRows, startIdx = 0, chosenCropId = null) {
+function buildFreshFarmState(station, dailyRows, startIdx = 0) {
   const safeIdx = Math.max(0, Math.min(startIdx, dailyRows.length - 1));
   const firstRow = dailyRows[safeIdx];
   const grid = createInitialGrid(station);
 
-  // Pick chosen crop from Step 1 (or #1 best-fit crop for this station) and pre-sow all 9 plots!
-  const crops = state.profiles?.crops || [];
-  let chosenCrop = crops.find((c) => c.id === chosenCropId) || null;
-  if (!chosenCrop && crops.length) {
-    const ranked = crops
-      .map((c) => ({ crop: c, ...evaluateTerrainCropSuitability(station.climatology, station.elevation_m, station.slope_deg, c, 6) }))
-      .sort((a, b) => b.score - a.score);
-    chosenCrop = ranked[0].crop;
-  }
-  const totalWeeks = chosenCrop ? getCropTargetWeeks(chosenCrop) : 10;
-  if (chosenCrop) {
-    grid.forEach((t) => {
-      t.cropId = chosenCrop.id;
-      t.gdd = 0;
-      t.stage = 'sprouting';
-      t.yieldHealth = 1.0;
-      t.pestWarning = false;
-    });
-  }
+  // Start with all 9 plots EMPTY — player chooses 1 crop inside the game to sow all 9 plots!
+  grid.forEach((t) => {
+    t.cropId = null;
+    t.gdd = 0;
+    t.stage = 'empty';
+    t.yieldHealth = 1.0;
+    t.pestWarning = false;
+  });
 
   return {
     station,
     dailyRows,
     dayIdx: safeIdx,
     dateStr: firstRow[0],
-    selectedCropId: chosenCrop ? chosenCrop.id : 'rice',
+    selectedCropId: null,
+    emptyWeekWarned: false,
     coins: 500,
     waterTankPct: 75,
     waterBudgetM3: 900,
     currentWeek: 1,
-    totalWeeks,
-    weeklyNdviHistory: [0.24],
+    totalWeeks: 7,
+    weeklyNdviHistory: [0.18],
     weeklyDecisionLog: [],
     lastWeekReview: null,
     irrigLevel: 1,
@@ -161,7 +151,7 @@ function buildFreshFarmState(station, dailyRows, startIdx = 0, chosenCropId = nu
     envScore: 100,
     totalUnlockedHa: 57,
     harvestedCount: 0,
-    plantedCountTotal: 9,
+    plantedCountTotal: 0,
     totalHarvestedTonHa: 0,
     totalIrrigMmUsed: 0,
     totalNLeachedKg: 0,
@@ -188,8 +178,8 @@ function buildFreshFarmState(station, dailyRows, startIdx = 0, chosenCropId = nu
       {
         type: 'welcome',
         text: state.lang === 'vi'
-          ? `🌱 Đã gieo sẵn ${chosenCrop ? `${chosenCrop.icon} ${chosenCrop.name.vi}` : 'giống cây'} trên cả 9 thửa (${totalWeeks} tuần)! Xem bảng NASA bên phải trước khi chọn hành động bên trái.`
-          : `🌱 Pre-sowed ${chosenCrop ? `${chosenCrop.icon} ${chosenCrop.name.en}` : 'your crop'} across all 9 plots (${totalWeeks} wks)! Check NASA data on the right before acting.`,
+          ? '🌱 Nông trại đã sẵn sàng! Hãy bấm "🌱 Chọn giống cây" bên trái để gieo đồng loạt cho cả 9 thửa ruộng.'
+          : '🌱 Farm ready! Click "🌱 Choose Crop" on the left to sow all 9 plots together.',
       },
     ],
   };
@@ -331,6 +321,9 @@ function initAuthGate() {
     state.selectedSetupCropId = 'rice';
     state.startYear = '2018';
     startFarmGame({ resumeSaved: false });
+    state.farm.selectedCropId = 'rice';
+    state.farm.totalWeeks = 8;
+    state.farm.plantedCountTotal = 9;
     state.farm.currentWeek = 7;
     state.farm.weeklyNdviHistory = [0.24, 0.36, 0.48, 0.59, 0.68, 0.74, 0.78];
     state.farm.weeklyDecisionLog = [
@@ -862,7 +855,7 @@ function renderSetup() {
   document.getElementById('btn-home-link').title = L === 'vi' ? 'Trang chủ' : 'Home';
   document.getElementById('btn-dict').textContent = L === 'vi' ? '📖 Từ điển' : '📖 Dictionary';
   document.getElementById('btn-limits').textContent = L === 'vi' ? '🛰️ Giới hạn Dữ liệu' : '🛰️ Data Limits';
-  document.getElementById('setup-map-title').textContent = L === 'vi' ? '📍 Bước 1 · Chọn Vùng đất bạn muốn làm Nông trại' : '📍 Step 1 · Pick Your Farm Location';
+  document.getElementById('setup-map-title').textContent = L === 'vi' ? '📍 Chọn Vùng đất bạn muốn làm Nông trại' : '📍 Locate Your Farm & Inspect Terrain';
   document.getElementById('btn-geolocate').textContent = L === 'vi' ? '📍 Vị trí của tôi (GPS)' : '📍 My GPS';
   document.getElementById('passport-title').textContent = L === 'vi' ? '🌍 Thời tiết & Cây trồng hợp đất' : '🌍 Climate & Best-Fit Crops';
   document.getElementById('lbl-monthly-rain').textContent = L === 'vi' ? '🌧️ Lượng mưa 12 tháng trong năm (mm/ngày)' : '🌧️ Monthly Rainfall (mm/day)';
@@ -926,39 +919,27 @@ function renderSetup() {
     .map((c) => ({ crop: c, ...evaluateTerrainCropSuitability(clim, st.elevation_m, st.slope_deg, c, 6) }))
     .sort((a, b) => b.score - a.score);
 
-  if (!state.selectedSetupCropId || !rankedCrops.some((r) => r.crop.id === state.selectedSetupCropId)) {
-    state.selectedSetupCropId = rankedCrops[0].crop.id;
-  }
-  const chosenRec = rankedCrops.find((r) => r.crop.id === state.selectedSetupCropId) || rankedCrops[0];
   document.getElementById('btn-start-game').textContent = L === 'vi'
-    ? `🚀 Gieo sẵn ${chosenRec.crop.icon} ${chosenRec.crop.name.vi} (9 thửa · ${chosenRec.targetWeeks} tuần) →`
-    : `🚀 Pre-Sow ${chosenRec.crop.icon} ${chosenRec.crop.name.en} (9 plots · ${chosenRec.targetWeeks} wks) →`;
+    ? '🚀 Vào Nông trại 3D (9 thửa · 500 Xu) →'
+    : '🚀 Enter 3D Farm (9 Plots · 500 Coins) →';
 
   document.getElementById('setup-rec-box').innerHTML = `
     <div style="font-size:0.74rem;font-weight:700;color:var(--primary);margin-bottom:2px">
-      ${L === 'vi' ? '🌱 Chọn 1 giống cây cho mùa vụ (sẽ gieo sẵn cả 9 thửa khi vào game):' : '🌱 Pick 1 Crop for this Season (pre-sown across all 9 plots):'}
+      ${L === 'vi' ? '🌱 Gợi ý giống cây phù hợp khí hậu (bạn sẽ chọn giống khi vào nông trại):' : '🌱 Recommended Crops for this Climate (choose inside the farm):'}
     </div>
-    ${rankedCrops.map((r) => {
+    ${rankedCrops.slice(0, 5).map((r) => {
       const badgeCls = r.tier === 'best' ? 'suit-best' : r.tier === 'good' ? 'suit-good' : 'suit-poor';
       const tierTxt = r.tier === 'best' ? (L === 'vi' ? 'Rất hợp' : 'Best') : r.tier === 'good' ? (L === 'vi' ? 'Phù hợp' : 'Fits') : (L === 'vi' ? 'Khó trồng' : 'Hard');
-      const isPicked = r.crop.id === state.selectedSetupCropId;
       return `
-        <button type="button" class="suit-crop-row setup-crop-pick ${r.tier === 'best' ? 'best' : ''} ${isPicked ? 'picked' : ''}" data-cid="${r.crop.id}">
-          <div style="text-align:left"><strong>${isPicked ? '✅ ' : ''}${r.crop.icon} ${r.crop.name[L]}</strong> <span class="muted">· ⏱️ ${r.targetWeeks} ${L === 'vi' ? 'tuần' : 'wks'}</span><br/><span class="muted">${r.terrainNote[L]}</span></div>
+        <div class="suit-crop-row ${r.tier === 'best' ? 'best' : ''}">
+          <div style="text-align:left"><strong>${r.crop.icon} ${r.crop.name[L]}</strong> <span class="muted">· ⏱️ ${r.targetWeeks} ${L === 'vi' ? 'tuần' : 'wks'}</span><br/><span class="muted">${r.terrainNote[L]}</span></div>
           <div style="text-align:right;white-space:nowrap">
-            <span class="suit-badge ${badgeCls}">${r.score}% · ${tierTxt}</span><br/>
-            <span class="muted" style="font-size:0.7rem">${isPicked ? (L === 'vi' ? 'Đã chọn' : 'Selected') : (L === 'vi' ? 'Bấm để chọn' : 'Click to pick')}</span>
+            <span class="suit-badge ${badgeCls}">${r.score}% · ${tierTxt}</span>
           </div>
-        </button>
+        </div>
       `;
     }).join('')}
   `;
-  document.querySelectorAll('.setup-crop-pick').forEach((b) => {
-    b.onclick = () => {
-      state.selectedSetupCropId = b.dataset.cid;
-      renderSetup();
-    };
-  });
 }
 
 function estimate7dRainForecast(dailyRows, dayIdx) {
@@ -995,6 +976,7 @@ function startFarmGame(opts = {}) {
       onSelectTile: (idx) => {
         state.selectedTileIdx = idx;
         renderFarmScreen();
+        if (state.farm && !state.farm.selectedCropId) openFarmCropPickerModal();
       },
       onHoverTile: handleCanvasHover,
       onClickPasture: handlePastureClick,
@@ -1027,6 +1009,17 @@ function advanceOneWeek() {
   if (!f) return;
   const L = state.lang;
   const curW = f.currentWeek || 1;
+
+  // If no crop has been sown yet, warn right above the Next Week button on first click!
+  // If the player clicks again anyway, proceed to advance week (and show 0-score report after Week 7).
+  const hasAnyCrop = Boolean(f.selectedCropId) || f.grid.some((t) => Boolean(t.cropId));
+  if (!hasAnyCrop && !f.emptyWeekWarned) {
+    f.emptyWeekWarned = true;
+    playGameSfx('click');
+    renderFarmScreen();
+    return;
+  }
+  f.emptyWeekWarned = false;
 
   const predRain7d = estimate7dRainForecast(f.dailyRows, f.dayIdx);
   const plantedBefore = f.grid.filter((t) => Boolean(t.cropId));
@@ -1850,29 +1843,36 @@ function renderFarmScreen() {
   // LEFT PANEL: Streamlined 4-Section Farm-Wide Controls (Synced across all 9 plots)
   const leftEl = document.getElementById('weekly-decision-panel');
   if (leftEl) {
-    const cropWeeks = getCropTargetWeeks(farmCrop);
-    const avgProg = f.grid.reduce((s, t) => s + (t.cropId ? Math.min(1, t.gdd / farmCrop.gdd_maturity) : 1), 0) / f.grid.length;
+    const hasChosenCrop = Boolean(f.selectedCropId);
+    const cropWeeks = hasChosenCrop ? getCropTargetWeeks(farmCrop) : 7;
+    const avgProg = hasChosenCrop
+      ? f.grid.reduce((s, t) => s + (t.cropId ? Math.min(1, t.gdd / farmCrop.gdd_maturity) : 0), 0) / f.grid.length
+      : 0;
     const farmPct = Math.min(100, Math.round(avgProg * 100));
 
     leftEl.innerHTML = `
       <div class="cockpit-panel-head">
         <span>📝 ${L === 'vi' ? `Tuần ${f.currentWeek || 1}/${f.totalWeeks || cropWeeks}` : `Week ${f.currentWeek || 1}/${f.totalWeeks || cropWeeks}`}</span>
-        <span class="muted" style="font-size:0.72rem">${farmCrop.icon} ${farmCrop.name[L]}</span>
+        <span class="muted" style="font-size:0.72rem">${hasChosenCrop ? `${farmCrop.icon} ${farmCrop.name[L]}` : (L === 'vi' ? '🟫 Chưa gieo giống' : '🟫 Empty Field')}</span>
       </div>
 
-      <div class="crop-shop-card" style="background:var(--surface-2)">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-          <strong>🌱 ${L === 'vi' ? 'Đồng bộ cả 9 thửa (57 ha)' : 'All 9 Plots Synced (57 ha)'}</strong>
-          <span style="color:var(--primary);font-weight:800;font-size:0.74rem">${farmPct}%</span>
-        </div>
-        <div class="muted" style="font-size:0.71rem">
-          ${sel.groundTruthDaysLeft > 0
-            ? `💧 ${L === 'vi' ? 'Ẩm rễ thật' : 'True Root'}: <strong>${avgMoist}%</strong> (±3%)`
-            : `💧 ${L === 'vi' ? 'Ẩm ước tính' : 'Est. Moist'}: <strong>~${estSatMoist}%</strong> (±${unc}%)`}
-          · SOM <strong>${avgSom}</strong>
-        </div>
-        ${stressedPlots.length ? `<div class="err-txt" style="font-size:0.71rem">🐛 ${L === 'vi' ? `Có ${stressedPlots.length} ô sâu/khô cục bộ! Bấm Thăm đồng!` : `${stressedPlots.length} stressed plot! Ground-Truth!`}</div>` : ''}
-      </div>
+      ${!hasChosenCrop
+        ? `<button type="button" class="cozy-primary-btn" id="btn-pick-farm-crop" style="padding:7px 10px;font-size:0.76rem">🌱 ${L === 'vi' ? 'Chọn giống cây gieo cả 9 thửa' : 'Choose Crop for All 9 Plots'}</button>`
+        : `
+          <div class="crop-shop-card" style="background:var(--surface-2)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <strong>🌱 ${L === 'vi' ? 'Đồng bộ cả 9 thửa (57 ha)' : 'All 9 Plots Synced (57 ha)'}</strong>
+              <span style="color:var(--primary);font-weight:800;font-size:0.74rem">${farmPct}%</span>
+            </div>
+            <div class="muted" style="font-size:0.71rem">
+              ${sel.groundTruthDaysLeft > 0
+                ? `💧 ${L === 'vi' ? 'Ẩm rễ thật' : 'True Root'}: <strong>${avgMoist}%</strong> (±3%)`
+                : `💧 ${L === 'vi' ? 'Ẩm ước tính' : 'Est. Moist'}: <strong>~${estSatMoist}%</strong> (±${unc}%)`}
+              · SOM <strong>${avgSom}</strong>
+            </div>
+            ${stressedPlots.length ? `<div class="err-txt" style="font-size:0.71rem">🐛 ${L === 'vi' ? `Có ${stressedPlots.length} ô sâu/khô cục bộ! Bấm Thăm đồng!` : `${stressedPlots.length} stressed plot! Ground-Truth!`}</div>` : ''}
+          </div>
+        `}
 
       <div>
         <div class="cozy-sec-head" style="margin-bottom:4px">
@@ -1932,9 +1932,14 @@ function renderFarmScreen() {
       ${ripeTiles.length > 0
         ? `<button type="button" class="cozy-harvest-btn" id="btn-harvest-all" style="margin:0;padding:8px 10px">🌾 ${L === 'vi' ? 'Thu hoạch 9 thửa & Báo cáo!' : 'Harvest All 9 & Report!'}</button>`
         : ''}
+      ${f.emptyWeekWarned && !f.selectedCropId
+        ? `<div class="err-txt" style="padding:5px 8px;border-radius:8px;background:rgba(239,68,68,0.14);border:1px solid #ef4444;font-size:0.69rem;line-height:1.3;font-weight:700">⚠️ ${L === 'vi' ? 'Ruộng đang trống chưa gieo giống! Bấm "🌱 Chọn giống" hoặc bấm lại "Kết thúc tuần" nếu vẫn muốn bỏ trống.' : 'Field is empty! Click "🌱 Choose Crop" or click "End Week" again to skip anyway.'}</div>`
+        : ''}
       <button type="button" class="cozy-primary-btn" id="btn-end-week" style="margin-top:auto">✅ ${L === 'vi' ? `Kết thúc tuần ${f.currentWeek || 1} →` : `End Week ${f.currentWeek || 1} →`}</button>
     `;
 
+    const pickCropBtn = leftEl.querySelector('#btn-pick-farm-crop');
+    if (pickCropBtn) pickCropBtn.onclick = openFarmCropPickerModal;
     const hAllBtn = leftEl.querySelector('#btn-harvest-all');
     if (hAllBtn) hAllBtn.onclick = harvestAllRipeTiles;
     leftEl.querySelectorAll('.dec-irr-btn').forEach((b) => {
@@ -2111,9 +2116,17 @@ function renderFarmScreen() {
     rightEl.querySelector('#sat-open-worldmap').onclick = openTablet;
   }
 
-  // BOTTOM: Harvest Progress Bar + 12-Week Season Timeline
+  // BOTTOM: Harvest Progress Bar + Season Timeline (ONLY shown once player has chosen a crop!)
   const tlEl = document.getElementById('weekly-timeline-bar');
   if (tlEl) {
+    if (!f.selectedCropId) {
+      tlEl.classList.add('hidden');
+      tlEl.innerHTML = '';
+    } else {
+      tlEl.classList.remove('hidden');
+    }
+  }
+  if (tlEl && f.selectedCropId) {
     const curW = f.currentWeek || 1;
     const totW = f.totalWeeks || 12;
 
@@ -2354,6 +2367,69 @@ function openPlotEnhancementsModal() {
       saveUserProgress();
       renderFarmScreen();
       openPlotEnhancementsModal();
+    };
+  });
+}
+
+function openFarmCropPickerModal() {
+  const f = state.farm;
+  if (!f || f.selectedCropId) return;
+  const L = state.lang;
+  const st = f.station;
+  const ranked = state.profiles.crops
+    .map((c) => ({ crop: c, ...evaluateTerrainCropSuitability(st.climatology, st.elevation_m, st.slope_deg, c, 6) }))
+    .sort((a, b) => b.score - a.score);
+
+  showModal(
+    L === 'vi' ? '🌱 Chọn 1 giống cây gieo cho cả 9 thửa (57 ha)' : '🌱 Choose 1 Crop for All 9 Plots (57 ha)',
+    `
+      <div class="muted" style="font-size:0.78rem;margin-bottom:8px">
+        ${L === 'vi'
+          ? 'Giống cây bạn chọn sẽ được gieo đồng loạt cho cả 9 thửa ruộng và xác định số tuần của mùa vụ (miễn phí hạt giống đầu vụ).'
+          : 'Your chosen crop will be sown across all 9 plots and sets the season duration (starter seeds included).'}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        ${ranked.map((r) => {
+          const badgeCls = r.tier === 'best' ? 'suit-best' : r.tier === 'good' ? 'suit-good' : 'suit-poor';
+          const tierTxt = r.tier === 'best' ? (L === 'vi' ? 'Rất hợp' : 'Best') : r.tier === 'good' ? (L === 'vi' ? 'Phù hợp' : 'Fits') : (L === 'vi' ? 'Khó trồng' : 'Hard');
+          return `
+            <button type="button" class="suit-crop-row setup-crop-pick ${r.tier === 'best' ? 'best' : ''}" data-pick-crop="${r.crop.id}">
+              <div style="text-align:left"><strong>${r.crop.icon} ${r.crop.name[L]}</strong> <span class="muted">· ⏱️ ${r.targetWeeks} ${L === 'vi' ? 'tuần' : 'wks'}</span><br/><span class="muted">${r.terrainNote[L]}</span></div>
+              <div style="text-align:right;white-space:nowrap"><span class="suit-badge ${badgeCls}">${r.score}% · ${tierTxt}</span></div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `
+  );
+
+  document.querySelectorAll('[data-pick-crop]').forEach((btn) => {
+    btn.onclick = () => {
+      const c = state.profiles.crops.find((x) => x.id === btn.dataset.pickCrop);
+      if (!c) return;
+      const totW = getCropTargetWeeks(c);
+      f.selectedCropId = c.id;
+      f.totalWeeks = totW;
+      f.plantedCountTotal = 9;
+      f.emptyWeekWarned = false;
+      f.grid.forEach((t) => {
+        t.cropId = c.id;
+        t.gdd = 0;
+        t.stage = 'sprouting';
+        t.yieldHealth = 1.0;
+        t.pestWarning = false;
+      });
+      f.alerts.unshift({
+        type: 'sow',
+        text: L === 'vi'
+          ? `🌱 Đã gieo ${c.icon} ${c.name.vi} lên cả 9 thửa (${totW} tuần)! Bắt đầu theo dõi vệ tinh NASA bên phải nhé.`
+          : `🌱 Sowed ${c.icon} ${c.name.en} across all 9 plots (${totW} wks)! Monitor NASA data on the right.`,
+      });
+      playGameSfx('plant');
+      document.getElementById('action-modal').classList.add('hidden');
+      state.farmCanvas?.spawnPopupOnTile(4, `${c.icon} Gieo 9 thửa!`, '#15803d');
+      saveUserProgress();
+      renderFarmScreen();
     };
   });
 }
@@ -2981,7 +3057,8 @@ function openReportScreen() {
   const avgHealth = f.grid.reduce((s, t) => s + (t.yieldHealth || 1), 0) / f.grid.length;
   const avgProg = f.grid.reduce((s, t) => s + (t.cropId ? Math.min(1, t.gdd / chosenCrop.gdd_maturity) : 0), 0) / f.grid.length;
   const cropSuit = evaluateTerrainCropSuitability(f.station.climatology, f.station.elevation_m, f.station.slope_deg, chosenCrop, 6);
-  const hasRealEffort = weeksPlayed >= 1 || (f.harvestedCount || 0) > 0;
+  const neverPlanted = !f.selectedCropId && (f.plantedCountTotal || 0) === 0;
+  const hasRealEffort = !neverPlanted && (weeksPlayed >= 1 || (f.harvestedCount || 0) > 0);
 
   const irrCount = log.filter((w) => w.irrigate).length;
   const orgCount = log.filter((w) => w.fertilizer === 'organic').length;
@@ -2997,9 +3074,11 @@ function openReportScreen() {
   let nasaSkillScore = 0;
   let sustScore100 = 0;
   let estYieldNum = 0;
-  let rankBadge = L === 'vi'
-    ? 'Chưa hoàn thành tuần nào — Hãy chăm sóc ruộng trước!'
-    : 'No Weeks Played — Farm & Make Weekly Decisions First!';
+  let rankBadge = neverPlanted
+    ? (L === 'vi' ? '😴 Bỏ ruộng trống suốt vụ — 0 điểm!' : '😴 Left Field Empty All Season — 0 Score!')
+    : (L === 'vi'
+        ? 'Chưa hoàn thành tuần nào — Hãy chăm sóc ruộng trước!'
+        : 'No Weeks Played — Farm & Make Weekly Decisions First!');
 
   if (hasRealEffort) {
     const completionRatio = (f.harvestedCount || 0) > 0 ? 1 : Math.min(0.95, avgProg);
@@ -3245,13 +3324,17 @@ function renderIndependentStressTest() {
   const gridEl = document.getElementById('stress-grid');
   const sumEl = document.getElementById('stress-summary');
 
-  // If the player hasn't played at least 1 week, NEVER show fake 10/10 green years!
-  if (log.length === 0) {
+  // If the player never planted any crop or never played a week, show honest 0/10 result!
+  if (log.length === 0 || (!f.selectedCropId && (f.plantedCountTotal || 0) === 0)) {
     if (gridEl) gridEl.innerHTML = '';
     if (sumEl) {
-      sumEl.innerHTML = L === 'vi'
-        ? '⏳ <strong>Chưa có dữ liệu chiến thuật của bạn!</strong> Hãy quay lại nông trại và hoàn thành ít nhất 1 tuần quyết định (Tưới / Bón phân / Chăn nuôi) để hệ thống kiểm chứng chính cách chơi của bạn qua 10 năm 2006–2015.'
-        : '⏳ <strong>No player strategy recorded yet!</strong> Return to your farm and complete at least 1 week of decisions so we can stress-test YOUR actual strategy across 2006–2015.';
+      sumEl.innerHTML = (!f.selectedCropId && (f.plantedCountTotal || 0) === 0)
+        ? (L === 'vi'
+            ? '⚠️ <strong>Bỏ ruộng trống suốt 7 tuần (0 giống cây):</strong> Đạt <strong>0/10 năm có lãi (0%)</strong> — không gieo trồng nên không có sản lượng thu hoạch!'
+            : '⚠️ <strong>Left Field Empty for 7 Weeks (0 crops):</strong> <strong>0/10 profitable years (0%)</strong> — nothing planted, zero harvest!')
+        : (L === 'vi'
+            ? '⏳ <strong>Chưa có dữ liệu chiến thuật của bạn!</strong> Hãy quay lại nông trại, chọn giống cây và hoàn thành ít nhất 1 tuần quyết định.'
+            : '⏳ <strong>No player strategy recorded yet!</strong> Return to your farm, choose a crop, and complete at least 1 week of decisions.');
     }
     return;
   }
