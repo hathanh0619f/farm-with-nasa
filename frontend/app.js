@@ -774,17 +774,17 @@ function renderSetup() {
   document.getElementById('btn-home-link').title = L === 'vi' ? 'Trang chủ' : 'Home';
   document.getElementById('btn-dict').textContent = L === 'vi' ? '📖 Từ điển' : '📖 Dictionary';
   document.getElementById('btn-limits').textContent = L === 'vi' ? '🛰️ Giới hạn Dữ liệu' : '🛰️ Data Limits';
-  document.getElementById('setup-map-title').textContent = L === 'vi' ? '📍 Bạn đang canh tác ở đâu? (Vị trí & Địa hình)' : '📍 Locate Your Farm & Inspect Terrain';
-  document.getElementById('btn-geolocate').textContent = L === 'vi' ? '📍 GPS của tôi' : '📍 My GPS';
-  document.getElementById('passport-title').textContent = L === 'vi' ? '⛰️ Địa hình & Giống phù hợp (kèm Giá)' : '⛰️ Terrain & Matching Crop Prices';
-  document.getElementById('lbl-monthly-rain').textContent = L === 'vi' ? 'Lượng mưa TB tháng (mm/ngày)' : 'Mean Monthly Rainfall (mm/day)';
-  document.getElementById('lbl-start-year').textContent = L === 'vi' ? 'Năm bắt đầu (2016–2022):' : 'Start Year (2016–2022):';
+  document.getElementById('setup-map-title').textContent = L === 'vi' ? '📍 Bước 1 · Chọn Vùng đất bạn muốn làm Nông trại' : '📍 Step 1 · Pick Your Farm Location';
+  document.getElementById('btn-geolocate').textContent = L === 'vi' ? '📍 Vị trí của tôi (GPS)' : '📍 My GPS';
+  document.getElementById('passport-title').textContent = L === 'vi' ? '🌍 Thời tiết & Cây trồng hợp đất' : '🌍 Climate & Best-Fit Crops';
+  document.getElementById('lbl-monthly-rain').textContent = L === 'vi' ? '🌧️ Lượng mưa 12 tháng trong năm (mm/ngày)' : '🌧️ Monthly Rainfall (mm/day)';
+  document.getElementById('lbl-start-year').textContent = L === 'vi' ? '📅 Năm dữ liệu NASA:' : '📅 NASA Data Year:';
   populateStartYears();
   const yrSel = document.getElementById('start-year-select');
   if (yrSel) yrSel.value = state.startYear;
   document.getElementById('btn-start-game').textContent = L === 'vi'
-    ? '🚀 Vào nông trại'
-    : '🚀 Enter Farm';
+    ? '🚀 Vào Nông trại 3D (500 Xu · 900 m³ nước) →'
+    : '🚀 Enter 3D Farm (500 Coins · 900 m³ Water) →';
   const gtBtn = document.getElementById('btn-tablet-groundtruth');
   if (gtBtn) gtBtn.textContent = L === 'vi' ? '🔍 Thăm đồng Ô đang chọn (±3% trong 4 ngày)' : '🔍 Ground-Truth Selected Tile (±3% for 4d)';
 
@@ -808,44 +808,48 @@ function renderSetup() {
 
   document.getElementById('climate-group-badge').textContent = grp[L];
   document.getElementById('climate-group-banner').innerHTML = grp.group === 0
-    ? `<strong class="err-txt">${grp[L]}</strong> — ${L === 'vi' ? 'Tọa độ quá lạnh (<10°C) hoặc cực hạn (<150 mm). Hãy chọn vùng đất canh tác được!' : 'Too cold (<10°C) or hyper-arid (<150 mm). Please pick an arable site!'}`
-    : `<strong>${st.name[L]} (${st.lat}°, ${st.lon}°)</strong> · ⛰️ ${st.elevation_m} m / ${st.slope_deg}° — <span class="muted">${st.summary[L]}</span>`;
+    ? `<strong class="err-txt">${grp[L]}</strong> — ${L === 'vi' ? 'Vùng này quá lạnh hoặc quá khô hạn! Hãy chọn một vùng đất khác trên bản đồ.' : 'Too cold or hyper-arid! Please pick an arable site on the map.'}`
+    : `📍 <strong>${st.name[L]}</strong> (${st.lat}°, ${st.lon}°) · ⛰️ ${L === 'vi' ? `Cao ${st.elevation_m} m, dốc ${st.slope_deg}°` : `Elev ${st.elevation_m} m, slope ${st.slope_deg}°`} — <span class="muted">${L === 'vi' ? 'Bấm bất kỳ vùng đất liền nào trên bản đồ hoặc chọn 1 trong 5 trạm mẫu bên trên!' : 'Click any land spot on the map or pick 1 of 5 stations above!'}</span>`;
 
   document.getElementById('passport-kpis').innerHTML = `
-    <div class="kpi-card"><span class="muted">${L === 'vi' ? 'Nhiệt thấp / cao' : 'Min / Max Temp'}</span><div class="kpi-val">${clim.t2m_min_month}° / ${clim.t2m_max_month}°C</div></div>
-    <div class="kpi-card"><span class="muted">${L === 'vi' ? 'Mưa năm' : 'Rain/Yr'}</span><div class="kpi-val">${clim.rain_annual_mm} mm</div></div>
-    <div class="kpi-card"><span class="muted">NASADEM</span><div class="kpi-val">${st.elevation_m}m · ${st.slope_deg}°</div></div>
-    <div class="kpi-card"><span class="muted">${L === 'vi' ? 'Rủi ro' : 'Risk'}</span><div class="kpi-val warn-txt">${st.primary_risk[L]}</div></div>
+    <div class="kpi-card"><span class="muted">🌡️ ${L === 'vi' ? 'Nhiệt độ' : 'Temp Range'}</span><div class="kpi-val">${clim.t2m_min_month}° – ${clim.t2m_max_month}°C</div></div>
+    <div class="kpi-card"><span class="muted">🌧️ ${L === 'vi' ? 'Mưa cả năm' : 'Rain / Year'}</span><div class="kpi-val">${clim.rain_annual_mm} mm</div></div>
+    <div class="kpi-card"><span class="muted">⛰️ ${L === 'vi' ? 'Địa hình' : 'Terrain'}</span><div class="kpi-val">${L === 'vi' ? `Cao ${st.elevation_m}m · Dốc ${st.slope_deg}°` : `${st.elevation_m}m · ${st.slope_deg}°`}</div></div>
+    <div class="kpi-card"><span class="muted">⚠️ ${L === 'vi' ? 'Thiên tai' : 'Risk'}</span><div class="kpi-val warn-txt">${st.primary_risk[L]}</div></div>
   `;
 
   const maxR = Math.max(...clim.rain_monthly_mm_day, 1);
   document.getElementById('monthly-rain-bars').innerHTML = clim.rain_monthly_mm_day
-    .map((r, i) => `<div class="bar" style="height:${Math.max(8, (r / maxR) * 100)}%" title="M${i + 1}: ${r} mm/d"></div>`)
+    .map((r, i) => `
+      <div class="rain-bar-col" title="${L === 'vi' ? 'Tháng' : 'Month'} ${i + 1}: ${r} mm/ngày">
+        <div class="bar" style="height:${Math.max(10, Math.round((r / maxR) * 34))}px"></div>
+        <span class="rain-bar-lbl">${L === 'vi' ? 'T' : 'M'}${i + 1}</span>
+      </div>
+    `)
     .join('');
 
   const twin = findClimateTwin(clim, state.regions, state.isFreeCoord ? null : st.id);
   document.getElementById('climate-twin-box').innerHTML = twin
-    ? `🌍 <strong>${L === 'vi' ? 'Vùng tương đồng' : 'Climate Twin'}:</strong> ${twin.region.name[L]} (${Math.round(twin.similarity * 100)}%)`
+    ? `🌍 <strong>${L === 'vi' ? 'Khí hậu gần giống nhất' : 'Climate Twin'}:</strong> ${twin.region.name[L]} (${Math.round(twin.similarity * 100)}%)`
     : '';
 
   const rankedCrops = state.profiles.crops
     .map((c) => ({ crop: c, ...evaluateTerrainCropSuitability(clim, st.elevation_m, st.slope_deg, c, 1) }))
     .sort((a, b) => b.score - a.score);
-  const fitCount = rankedCrops.filter((r) => r.score >= 55).length;
 
   document.getElementById('setup-rec-box').innerHTML = `
-    <div style="font-size:0.72rem;font-weight:700;color:#14532d;margin-bottom:2px">
-      ${L === 'vi' ? `🌱 Kho thực vật thế giới (${rankedCrops.length} loài · Xếp theo độ hợp):` : `🌱 Global Crop Catalog (${rankedCrops.length} species · Best first):`}
+    <div style="font-size:0.74rem;font-weight:700;color:var(--primary);margin-bottom:2px">
+      ${L === 'vi' ? `🌱 Gợi ý cây trồng (${rankedCrops.length} loài · hợp nhất ở trên):` : `🌱 Recommended Crops (${rankedCrops.length} species · best first):`}
     </div>
     ${rankedCrops.map((r) => {
       const badgeCls = r.tier === 'best' ? 'suit-best' : r.tier === 'good' ? 'suit-good' : 'suit-poor';
-      const tierTxt = r.tier === 'best' ? (L === 'vi' ? 'Rất hợp' : 'Best') : r.tier === 'good' ? (L === 'vi' ? 'Phù hợp' : 'Fits') : (L === 'vi' ? 'Kém hợp' : 'Hard');
+      const tierTxt = r.tier === 'best' ? (L === 'vi' ? 'Rất hợp' : 'Best') : r.tier === 'good' ? (L === 'vi' ? 'Phù hợp' : 'Fits') : (L === 'vi' ? 'Khó trồng' : 'Hard');
       return `
         <div class="suit-crop-row ${r.tier === 'best' ? 'best' : ''}">
           <div><strong>${r.crop.icon} ${r.crop.name[L]}</strong> <span class="muted">· ⏱️ ${r.targetWeeks} ${L === 'vi' ? 'tuần' : 'wks'}</span><br/><span class="muted">${r.terrainNote[L]}</span></div>
-          <div style="text-align:right">
+          <div style="text-align:right;white-space:nowrap">
             <span class="suit-badge ${badgeCls}">${r.score}% · ${tierTxt}</span><br/>
-            <span>🪙 <strong>${r.seedCost}</strong> · <span class="muted">+~${r.estRevenue}</span></span>
+            <span>${L === 'vi' ? 'Giống' : 'Seed'} 🪙 <strong>${r.seedCost}</strong> · <span class="muted">${L === 'vi' ? 'Thu' : 'Est'} ~${r.estRevenue}</span></span>
           </div>
         </div>
       `;
