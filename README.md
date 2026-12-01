@@ -6,10 +6,12 @@ An interactive, kid-friendly, multi-language 3D educational farming simulation p
 
 | | |
 |---|---|
-| 🎮 Playable 3D Web Game | [`frontend/`](frontend/) (`index.html` Intro · `home.html` Home · `game.html` 3D Game · `data.html` NASA Data Catalog; GitHub Pages ready) |
+| 🌐 Live 3D Web Game | [**Play on GitHub Pages**](https://hathanh0619f.github.io/farm-with-nasa/) · [**Quick Demo (`?demo=1`)**](https://hathanh0619f.github.io/farm-with-nasa/game.html?demo=1) |
+| 🎮 Frontend Source | [`frontend/`](frontend/) (`index.html` Intro · `home.html` Home · `game.html` 3D Game · `data.html` NASA Data Catalog · `api.html`) |
 | 🧪 Simulation & Data Pipeline | [`farm-nav/`](farm-nav/) (`farmnav` Python package + 8 unit & parity tests) |
 | 📐 Schemas & Contracts | [`contracts/`](contracts/) |
-| 📚 Methodology & Validation | [`docs/METHOD.md`](docs/METHOD.md) · [`docs/VALIDATION.md`](docs/VALIDATION.md) |
+| 📚 Scientific & Design Docs | [`docs/SPEC_v3.0.md`](docs/SPEC_v3.0.md) · [`docs/METHOD.md`](docs/METHOD.md) · [`docs/VALIDATION.md`](docs/VALIDATION.md) · [`docs/CREDITS.md`](docs/CREDITS.md) · [`docs/AI_DISCLOSURE.md`](docs/AI_DISCLOSURE.md) |
+| 🏆 Submission & Team SIRIUS | [`docs/SUBMISSION_SUMMARY.md`](docs/SUBMISSION_SUMMARY.md) · [`docs/TEAM.md`](docs/TEAM.md) · [**Preparation Repo**](https://github.com/hathanh0619f/farm-with-nasa-preparation) |
 
 ## Key Features (v3.0 Final)
 
