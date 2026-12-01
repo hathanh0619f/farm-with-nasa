@@ -64,11 +64,11 @@ export class Farm3DScene {
     this.flyingBirds = [];
     this._isDisposed = false;
 
-    // Camera orbit state
+    // Camera orbit state (framed so Farmhouse, 9-Plot Bed & Red Barn all sit cleanly inside view!)
     this.camYaw = 0.0;
-    this.camPitch = 0.68;
-    this.camDist = 23.5;
-    this.camTarget = new THREE.Vector3(0, 0.2, 0.8);
+    this.camPitch = 0.72;
+    this.camDist = 25.4;
+    this.camTarget = new THREE.Vector3(0, 0.15, 0.6);
 
     // Farmer navigation
     this.farmerPos = new THREE.Vector3(-4.5, 0, 6.2);
@@ -392,9 +392,24 @@ export class Farm3DScene {
     this.scene.add(this.riverGroup);
   }
 
+  _disposeGroup(group) {
+    if (!group) return;
+    while (group.children.length) {
+      const child = group.children[0];
+      group.remove(child);
+      child.traverse?.((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+          else obj.material.dispose();
+        }
+      });
+    }
+  }
+
   _buildFarmhouse() {
     const house = new THREE.Group();
-    house.position.set(-10.2, 0, -4.0);
+    house.position.set(-8.8, 0, -3.4);
 
     const plinth = new THREE.Mesh(
       new THREE.BoxGeometry(4.0, 0.35, 3.4),
@@ -568,7 +583,7 @@ export class Farm3DScene {
 
   _buildBarn() {
     const barn = new THREE.Group();
-    barn.position.set(10.2, 0, -3.8);
+    barn.position.set(8.8, 0, -3.4);
 
     const body = new THREE.Mesh(
       new THREE.BoxGeometry(3.8, 2.2, 3.0),
@@ -581,31 +596,61 @@ export class Farm3DScene {
     barn.add(body);
     this.clickables.push(body);
 
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
-    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.08), trimMat);
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 });
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.52, 0.08), trimMat);
     doorFrame.position.set(0, 0.78, 1.52);
     doorFrame.userData = { kind: 'barn' };
     barn.add(doorFrame);
     this.clickables.push(doorFrame);
 
     const doorInner = new THREE.Mesh(
-      new THREE.BoxGeometry(1.15, 1.35, 0.1),
-      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+      new THREE.BoxGeometry(1.22, 1.34, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.82 })
     );
     doorInner.position.set(0, 0.72, 1.53);
     doorInner.userData = { kind: 'barn' };
     barn.add(doorInner);
 
+    // Crisp white cross-braces on barn doors (matches reference artwork!)
+    [-0.55, 0.55].forEach((rot) => {
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.09, 0.12), trimMat);
+      brace.position.set(0, 0.72, 1.55);
+      brace.rotation.z = rot;
+      barn.add(brace);
+    });
+
     const roof = new THREE.Mesh(
-      new THREE.ConeGeometry(3.0, 1.5, 4),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.75 })
+      new THREE.ConeGeometry(3.05, 1.55, 4),
+      new THREE.MeshStandardMaterial({ color: 0x476996, roughness: 0.7 })
     );
-    roof.position.y = 2.95;
+    roof.position.y = 2.96;
     roof.rotation.y = Math.PI / 4;
     roof.castShadow = true;
     roof.userData = { kind: 'barn' };
     barn.add(roof);
     this.clickables.push(roof);
+
+    // Visible 3D Barn Cooling Fan (hidden until player builds ❄️ Làm mát!)
+    this.barnCoolerGroup = new THREE.Group();
+    this.barnCoolerGroup.position.set(0, 3.65, 0);
+    const fanHub = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.36, 0.28, 12),
+      new THREE.MeshStandardMaterial({ color: 0xbae6fd, metalness: 0.35, roughness: 0.4 })
+    );
+    this.barnCoolerGroup.add(fanHub);
+    this.barnFanBlades = new THREE.Group();
+    this.barnFanBlades.position.y = 0.18;
+    [0, Math.PI / 2].forEach((ang) => {
+      const blade = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 0.04, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35 })
+      );
+      blade.rotation.y = ang;
+      this.barnFanBlades.add(blade);
+    });
+    this.barnCoolerGroup.add(this.barnFanBlades);
+    this.barnCoolerGroup.visible = false;
+    barn.add(this.barnCoolerGroup);
 
     const fenceMat = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.88 });
     const addFenceRail = (x, z, w, d) => {
@@ -752,9 +797,7 @@ export class Farm3DScene {
     if (this._lastEnvKey === key) return;
     this._lastEnvKey = key;
 
-    while (this.envGroup.children.length) {
-      this.envGroup.remove(this.envGroup.children[0]);
-    }
+    this._disposeGroup(this.envGroup);
     this.flyingBirds = [];
 
     const groundColors = {
@@ -1127,11 +1170,13 @@ export class Farm3DScene {
 
   _rebuildGrid() {
     if (!this.farm) return;
-    while (this.gridGroup.children.length) {
-      this.gridGroup.remove(this.gridGroup.children[0]);
-    }
+    this._disposeGroup(this.gridGroup);
     this.clickables = this.clickables.filter((m) => !m.userData || m.userData.kind !== 'tile');
     this.tileMeshes = [];
+
+    if (this.barnCoolerGroup) {
+      this.barnCoolerGroup.visible = Boolean(this.farm.barnUpgrades?.hasCooler);
+    }
 
     const grid = this.farm.grid;
     const cols = 3;
@@ -1150,7 +1195,23 @@ export class Farm3DScene {
     earthBed.castShadow = true;
     this.gridGroup.add(earthBed);
 
+    // Visible 3D Protective Levee Wall around all 9 plots when player builds 🛡️ Bờ bao!
+    if (this.farm.farmUpgrades?.hasLevee) {
+      const leveeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+      const leveeCapMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
+      [[0, -5.95, 12.2, 0.34], [0, 5.95, 12.2, 0.34], [-5.95, 0, 0.34, 11.6], [5.95, 0, 0.34, 11.6]].forEach(([lx, lz, lw, ld]) => {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.42, ld), leveeMat);
+        wall.position.set(lx, 0.21, lz);
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(lw * 0.96, 0.07, ld * 0.96), leveeCapMat);
+        cap.position.set(lx, 0.44, lz);
+        this.gridGroup.add(wall, cap);
+      });
+    }
+
     const rimMat = new THREE.MeshStandardMaterial({ color: 0x3ecf5e, roughness: 0.82 });
+    const strawMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.9 });
 
     // Compute farm-wide blurred NDVI for coarse MODIS 250m / POWER 50km mode
     const plantedTiles = grid.filter((t) => Boolean(t.cropId));
@@ -1209,6 +1270,15 @@ export class Farm3DScene {
       this.gridGroup.add(box);
       this.clickables.push(box);
       this.tileMeshes.push(box);
+
+      // Visible 3D Golden Straw Mulch rows when player builds 🌾 Phủ rơm!
+      if (this.farm.farmUpgrades?.hasMulch && this.viewOverlay === 'natural') {
+        [-0.95, 0, 0.95].forEach((mz) => {
+          const straw = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.04, 0.28), strawMat);
+          straw.position.set(tx, tileHeight + 0.055, tz + mz);
+          this.gridGroup.add(straw);
+        });
+      }
 
       if (idx === this.selectedIdx) {
         const selRing = new THREE.Mesh(
@@ -1314,9 +1384,7 @@ export class Farm3DScene {
 
     // Rebuild 3D meadow flower patches planted on open grass outside the 9-plot field
     if (this.meadowFlowersGroup) {
-      while (this.meadowFlowersGroup.children.length) {
-        this.meadowFlowersGroup.remove(this.meadowFlowersGroup.children[0]);
-      }
+      this._disposeGroup(this.meadowFlowersGroup);
       const stemMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 });
       const centerMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
       (this.farm.meadowFlowers || []).forEach((mf) => {
@@ -1377,6 +1445,9 @@ export class Farm3DScene {
         this.viewOverlay,
         this.resLevel,
         (farm.meadowFlowers || []).length,
+        farm.farmUpgrades?.hasMulch ? 1 : 0,
+        farm.farmUpgrades?.hasLevee ? 1 : 0,
+        farm.barnUpgrades?.hasCooler ? 1 : 0,
         (farm.barns || []).map((b) => `${b.livestockId}:${b.hasCooler ? 1 : 0}`).join(','),
         farm.grid.map((t) => `${t.cropId || ''}${t.stage}${Math.round(t.moisture)}${t.groundTruthDaysLeft > 0 ? 1 : 0}${t.pestWarning ? 1 : 0}${t.flowerId || ''}${t.hasDrip ? 1 : 0}${t.hasLevee ? 1 : 0}`).join('|'),
       ].join('::');
@@ -1652,6 +1723,9 @@ export class Farm3DScene {
     this._stepFarmer(dt);
 
     this.riverWater.position.y = 0.03 + Math.sin(this.time * 2.4) * 0.02;
+    if (this.barnCoolerGroup?.visible && this.barnFanBlades) {
+      this.barnFanBlades.rotation.y += dt * 7.5;
+    }
     if (this.tankWaterMesh) {
       const tankPct = this.farm ? this.farm.waterTankPct : 75;
       const frac = Math.max(0.03, Math.min(1, tankPct / 100));

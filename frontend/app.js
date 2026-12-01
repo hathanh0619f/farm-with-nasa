@@ -1,11 +1,11 @@
-import { Farm3DScene } from './farm-3d.js?v=20261201k';
+import { Farm3DScene } from './farm-3d.js?v=20261201m';
 import {
   attachAutoAnimate,
   bindThemeToggle,
   getSavedLangCode,
   initLangPicker,
   populateStars,
-} from './ui-shell.js?v=20261201k';
+} from './ui-shell.js?v=20261201m';
 import {
   classifyClimateGroup,
   computeFarmSustainability,
@@ -21,7 +21,7 @@ import {
   runStressTestJS,
   simulatedForecast,
   stepOneDay,
-} from './sim-core.js?v=20261201k';
+} from './sim-core.js?v=20261201m';
 
 const savedLang = getSavedLangCode();
 let initialWorldCells = [];
@@ -62,7 +62,57 @@ const state = {
   tabletGridLayer: null,
   gibsLayer: null,
   pixelCircle: null,
+  sfxMuted: false,
+  audioCtx: null,
 };
+
+function playGameSfx(kind = 'click') {
+  if (state.sfxMuted) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!state.audioCtx) state.audioCtx = new AudioCtx();
+    if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+    const ctx = state.audioCtx;
+    const now = ctx.currentTime;
+    const playTone = (freq, start, dur, type = 'sine', gainVal = 0.06) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + start);
+      gain.gain.setValueAtTime(gainVal, now + start);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + start);
+      osc.stop(now + start + dur);
+    };
+    if (kind === 'water') {
+      playTone(523.25, 0, 0.11, 'sine', 0.06);
+      playTone(659.25, 0.07, 0.14, 'sine', 0.06);
+    } else if (kind === 'radar') {
+      playTone(880, 0, 0.09, 'triangle', 0.045);
+      playTone(1318.5, 0.06, 0.14, 'triangle', 0.045);
+    } else if (kind === 'plant') {
+      playTone(392, 0, 0.09, 'sine', 0.055);
+      playTone(493.88, 0.06, 0.1, 'sine', 0.055);
+      playTone(587.33, 0.12, 0.14, 'sine', 0.055);
+    } else if (kind === 'harvest') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.08, 0.22, 'triangle', 0.07));
+    } else {
+      playTone(600, 0, 0.07, 'sine', 0.04);
+    }
+  } catch (_) {}
+}
+
+function computeWeeklyCropETc(f) {
+  if (!f || !f.lastObs) return 25;
+  const t2m = f.lastObs.t2m ?? 25;
+  const sampleStage = f.grid.find((t) => t.cropId)?.stage || 'vegetative';
+  const kc = sampleStage === 'flowering' ? 1.18 : sampleStage === 'vegetative' ? 1.0 : sampleStage === 'ripe' ? 0.82 : 0.72;
+  const mulchFactor = f.farmUpgrades?.hasMulch ? 0.78 : 1.0;
+  return Math.max(10, Math.round((t2m * 0.88 + 4) * kc * mulchFactor));
+}
 
 const GIBS_DATE = '2024-08-15';
 const GIBS_LAYERS = {
@@ -91,12 +141,12 @@ async function init() {
   initAuthGate();
   renderSetup();
 
-  state.autoAnimate = await attachAutoAnimate([
+  attachAutoAnimate([
     'setup-rec-box',
     'station-buttons',
     'modal-body',
     'farm-hud',
-  ]);
+  ]).then((fn) => { state.autoAnimate = fn; });
 }
 
 function buildFreshFarmState(station, dailyRows, startIdx = 0, chosenCropId = null) {
@@ -511,6 +561,24 @@ function initSetupMap() {
   }).setView([16, 20], 2);
 
   const canvasRenderer = L.canvas({ padding: 0.25 });
+
+  // Hidden offline-only underlay strictly BELOW tilePane (z-index 150 < tilePane 200):
+  // 100% invisible when online (covered by opaque Esri satellite tiles), visible only if completely offline!
+  const offlinePane = state.setupMap.createPane('offlineContinentsPane');
+  offlinePane.style.zIndex = '150';
+  offlinePane.style.pointerEvents = 'none';
+  const offlineRenderer = L.canvas({ pane: 'offlineContinentsPane', padding: 0.25 });
+  WORLD_CONTINENTS_POLYGONS.forEach((coords) => {
+    L.polygon(coords, {
+      pane: 'offlineContinentsPane',
+      renderer: offlineRenderer,
+      color: '#3b82f6',
+      weight: 1,
+      fillColor: '#34d399',
+      fillOpacity: 0.45,
+      interactive: false,
+    }).addTo(state.setupMap);
+  });
 
   // Real high-resolution Satellite World Imagery (zoom 2 = full Earth, zoom 17-18 = real houses & farm fields!)
   const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -1074,7 +1142,19 @@ function advanceOneWeek() {
     || (f.barns || []).length > 0;
   const activeActionThisWeek = state.weekIrrigMm > 0
     || state.weekFertMode !== 'none'
-    || Boolean(f.groundTruthUsedThisWeek);
+    || Boolean(f.groundTruthUsedThisWeek)
+    || Boolean(f.satCheckedThisWeek);
+
+  // Satellite Detective Verification Bonus (+10 Coins & NASA Skill when inspecting satellite layers before acting!)
+  if (f.satCheckedThisWeek) {
+    f.coins += 10;
+    f.satCheckedCount = (f.satCheckedCount || 0) + 1;
+    goodMoves.push(L === 'vi'
+      ? `🛰️ Đã soi ảnh vệ tinh NASA trước khi hành động (+10 Xu thưởng nghiên cứu)!`
+      : `🛰️ Inspected NASA satellite layers before acting (+10 Research Coins)!`);
+  }
+
+  const etcWeekMm = computeWeeklyCropETc(f);
 
   // 0) Real consequence of ignoring NASA HLS 30m localized pest/stress alert!
   if (unrescuedPests.length > 0) {
@@ -1103,11 +1183,14 @@ function advanceOneWeek() {
     f.grid.forEach((t) => {
       if (t.unlocked) t.moisture = Math.min(96, Number((t.moisture + boost).toFixed(1)));
     });
-    if (predRain7d >= 35 || avgMoistBefore > 76) {
+    if (predRain7d >= etcWeekMm + 12 || avgMoistBefore > 76) {
       f.waterScore = Math.max(10, f.waterScore - 10);
+      f.grid.forEach((t) => {
+        if (t.unlocked && t.cropId) t.yieldHealth = Math.max(0.25, Number(((t.yieldHealth || 1) - 0.08).toFixed(3)));
+      });
       mistakes.push(L === 'vi'
-        ? `⚠️ Tưới ${actualMm} mm dù GPM báo mưa ~${predRain7d} mm → Lãng phí nước & úng rễ (-10 Nước).`
-        : `⚠️ Irrigated ${actualMm} mm despite ~${predRain7d} mm GPM rain → Wasted water (-10 Water).`);
+        ? `⚠️ Tưới ${actualMm} mm dù GPM mưa ~${predRain7d} mm đã vượt nhu cầu cây ETc (${etcWeekMm} mm) → Ngộp rễ (-8% năng suất, -10 Nước)!`
+        : `⚠️ Irrigated ${actualMm} mm when GPM (~${predRain7d} mm) exceeded crop ETc (${etcWeekMm} mm) → Root hypoxia (-8% yield, -10 Water)!`);
     } else if (predRain7d < 22 && avgMoistBefore < 56 && plantedBefore.length > 0) {
       f.waterScore = Math.min(100, f.waterScore + 4);
       f.trapsAvoided = (f.trapsAvoided || 0) + 1;
@@ -1252,6 +1335,8 @@ function advanceOneWeek() {
     mistakes,
   });
   state.farm.groundTruthUsedThisWeek = false;
+  state.farm.satCheckedThisWeek = false;
+  playGameSfx('plant');
   state.farm.lastWeekReview = {
     week: curW,
     goodMoves: goodMoves.length
@@ -1826,11 +1911,20 @@ function renderFarmScreen() {
       <span class="cozy-stat-pill pill-sky ${(f.waterBudgetM3 ?? 900) < 180 ? 'pill-water-low' : ''}">💧 ${L === 'vi' ? 'Quỹ nước' : 'Water'}: ${f.waterBudgetM3 ?? 900} m³</span>
       <span class="cozy-stat-pill pill-slate">🌱 ${plantedCount}/9 ${L === 'vi' ? 'thửa' : 'plots'} · 🐾 ${barns.length}/6</span>
       <span class="cozy-stat-pill pill-mint">🍃 ${L === 'vi' ? 'Bền vững' : 'Sust.'} ×${sust.mult}</span>
+      <button type="button" class="cozy-chip-btn" id="hud-sfx-btn" title="${L === 'vi' ? 'Bật/Tắt âm thanh' : 'Toggle Sound'}">${state.sfxMuted ? '🔇' : '🔊'}</button>
       <button type="button" class="cozy-chip-btn" id="hud-report-btn" title="${L === 'vi' ? 'Xem Báo cáo mùa vụ' : 'View Season Report'}">📊 ${L === 'vi' ? 'Báo cáo' : 'Report'}</button>
     </div>
   `;
   const hudRepBtn = document.getElementById('hud-report-btn');
   if (hudRepBtn) hudRepBtn.onclick = openReportScreen;
+  const hudSfxBtn = document.getElementById('hud-sfx-btn');
+  if (hudSfxBtn) {
+    hudSfxBtn.onclick = () => {
+      state.sfxMuted = !state.sfxMuted;
+      if (!state.sfxMuted) playGameSfx('plant');
+      renderFarmScreen();
+    };
+  }
 
   const cropsMap = Object.fromEntries(state.profiles.crops.map((c) => [c.id, c]));
   const sel = f.grid[state.selectedTileIdx];
@@ -1882,7 +1976,7 @@ function renderFarmScreen() {
       <div>
         <div class="cozy-sec-head" style="margin-bottom:4px">
           <span>💧 ${L === 'vi' ? '1. Tưới cả 9 thửa' : '1. Irrigate All 9'}</span>
-          <span class="muted" style="font-size:0.68rem">${L === 'vi' ? 'Cần ~25mm/tuần' : 'Need ~25mm/wk'}</span>
+          <span class="muted" style="font-size:0.66rem" title="MOD16 Crop Evapotranspiration vs GPM 7d Rain">ETc ~${computeWeeklyCropETc(f)}mm · GPM ~${rain7d}mm</span>
         </div>
         <div class="dec-seg-row">
           ${[
@@ -2055,6 +2149,11 @@ function renderFarmScreen() {
         <span>🛰️ ${L === 'vi' ? 'Trạm Vệ tinh NASA' : 'NASA Satellite Feed'}</span>
         <button type="button" class="cozy-chip-btn" id="sat-open-worldmap" style="padding:2px 7px;font-size:0.68rem">🗺️ ${L === 'vi' ? 'Bản đồ' : 'Map'}</button>
       </div>
+      <div style="padding:4px 8px;border-radius:8px;font-size:0.68rem;font-weight:700;border:1px solid ${f.satCheckedThisWeek ? '#22c55e' : '#bae6fd'};background:${f.satCheckedThisWeek ? 'rgba(34,197,94,0.14)' : 'rgba(56,189,248,0.12)'}">
+        ${f.satCheckedThisWeek
+          ? (L === 'vi' ? '✅ Đã soi vệ tinh tuần này (+10 Xu cuối tuần!)' : '✅ Satellite checked (+10 Coins at week end!)')
+          : (L === 'vi' ? '🎯 Bấm 1 lớp ảnh bên dưới để soi thực địa (+10 Xu!)' : '🎯 Click a satellite layer below to inspect (+10 Coins!)')}
+      </div>
       ${reviewHtml}
       <div class="nasa-layer-grid">
         <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'ndvi' ? 'active' : ''}" data-ov="ndvi">🌿 NDVI</button>
@@ -2079,7 +2178,8 @@ function renderFarmScreen() {
       </div>
       <div class="cozy-specs" style="font-size:0.73rem">
         <div class="cozy-spec-row"><span>💧 SMAP (Mặt 5 cm)</span><strong>${smapPct}%</strong></div>
-        <div class="cozy-spec-row"><span>🌧️ GPM (${L === 'vi' ? 'Dự báo 7 ngày' : '7d Forecast'})</span><strong class="${rain7d >= 35 ? 'ok-txt' : rain7d < 12 ? 'warn-txt' : ''}">~${rain7d} mm</strong></div>
+        <div class="cozy-spec-row"><span>🌿 MOD16 ETc (${L === 'vi' ? 'Cây cần' : 'Crop Need'})</span><strong>~${computeWeeklyCropETc(f)} mm</strong></div>
+        <div class="cozy-spec-row"><span>🌧️ GPM 7d (±15%)</span><strong class="${rain7d >= 35 ? 'ok-txt' : rain7d < 15 ? 'warn-txt' : ''}">~${rain7d} mm</strong></div>
         <div class="cozy-spec-row"><span>🌡️ POWER T2M · THI</span><strong class="${obs.thi >= 78 ? 'err-txt' : ''}">${obs.t2m}°C · ${obs.thi}</strong></div>
         <div class="cozy-spec-row"><span>⛰️ NASADEM (#${sel.tileNum})</span><strong>${sel.scanned ? `${sel.elevationM}m · ${sel.slopeDeg}°` : `🌫️ ±${unc}%`}</strong></div>
       </div>
@@ -2089,17 +2189,22 @@ function renderFarmScreen() {
       b.onclick = () => {
         state.viewOverlay = state.viewOverlay === b.dataset.ov ? 'natural' : b.dataset.ov;
         if (b.dataset.ov !== 'thermal') state.activeLayer = b.dataset.ov;
+        f.satCheckedThisWeek = true;
+        playGameSfx('radar');
         renderFarmScreen();
       };
     });
     rightEl.querySelector('#sat-res-30').onclick = () => {
       state.resLevel = 3;
       if (state.viewOverlay === 'natural') state.viewOverlay = 'ndvi';
+      f.satCheckedThisWeek = true;
+      playGameSfx('radar');
       renderFarmScreen();
     };
     rightEl.querySelector('#sat-res-250').onclick = () => {
       state.resLevel = 2;
       if (state.viewOverlay === 'natural') state.viewOverlay = 'ndvi';
+      playGameSfx('radar');
       renderFarmScreen();
     };
     rightEl.querySelector('#sat-open-worldmap').onclick = openTablet;
@@ -3001,12 +3106,13 @@ function openReportScreen() {
     const rawYield = Math.max(5, Math.min(100, Math.round(completionRatio * avgHealth * suitFactor * 100)));
     const mistakesTotal = log.reduce((s, w) => s + (w.mistakes ? w.mistakes.length : 0), 0);
 
-    // NASA Satellite Skill Score (0–100): rewards real data-driven actions & penalizes ignoring NASA alerts
+    // NASA Satellite Skill Score (0–100): rewards real data-driven actions, satellite layer checks & penalizes ignoring NASA alerts
     nasaSkillScore = Math.max(0, Math.min(100, Math.round(
-      Math.min(45, totalActiveActions * 12)
-      + Math.min(35, (f.trapsAvoided || 0) * 12)
-      + Math.min(20, upgradeCount * 10)
-      - mistakesTotal * 6
+      Math.min(40, totalActiveActions * 10)
+      + Math.min(25, (f.satCheckedCount || 0) * 10)
+      + Math.min(25, (f.trapsAvoided || 0) * 10)
+      + Math.min(15, upgradeCount * 8)
+      - mistakesTotal * 5
     )));
 
     if (isIdleRun) {
@@ -3129,6 +3235,27 @@ function openReportScreen() {
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
 
+  const twin = findClimateTwin(f.station.climatology, state.regions, f.station.id);
+  const twinHtml = twin
+    ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:0.73rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span>🌍 <strong>${L === 'vi' ? 'Bản sao Khí hậu NASA (Climate Twin):' : 'NASA Climate Twin:'}</strong> ${twin.region.name[L]} (${Math.round(twin.similarity * 100)}% ${L === 'vi' ? 'tương đồng nhiệt–ẩm' : 'cosine match'})</span>
+        <span class="muted">${L === 'vi' ? `Rủi ro chung: ${twin.region.primary_risk.vi}` : `Shared risk: ${twin.region.primary_risk.en}`}</span>
+      </div>`
+    : '';
+
+  const badges = [
+    { ok: (f.satCheckedCount || 0) >= 2, lbl: L === 'vi' ? '🛰️ Thám tử Vệ tinh' : '🛰️ Satellite Detective' },
+    { ok: gtCount >= 1, lbl: L === 'vi' ? '🔍 Chuyên gia HLS 30m' : '🔍 HLS 30m Scout' },
+    { ok: waterShown >= 88 && !isIdleRun, lbl: L === 'vi' ? '💧 Vua Cân bằng Nước' : '💧 Water Balance Pro' },
+    { ok: orgCount >= 2 && nLeach === 0, lbl: L === 'vi' ? '♻️ Nông sinh thái Xanh' : '♻️ Zero-Runoff Eco' },
+    { ok: Boolean(f.farmUpgrades?.hasMulch || f.farmUpgrades?.hasLevee), lbl: L === 'vi' ? '🛡️ Kiến trúc sư Khí hậu' : '🛡️ Climate Builder' },
+  ];
+  const badgesHtml = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+    ${badges.map((b) => `<span style="padding:3px 9px;border-radius:999px;font-size:0.70rem;font-weight:700;border:1px solid ${b.ok ? '#22c55e' : 'var(--border)'};background:${b.ok ? 'rgba(34,197,94,0.16)' : 'var(--surface-2)'};opacity:${b.ok ? '1' : '0.48'}">${b.ok ? '🏅 ' : '🔒 '}${b.lbl}</span>`).join('')}
+  </div>`;
+
+  if (sustScore100 >= 55) playGameSfx('harvest');
+
   document.getElementById('report-ndvi-card').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
       <strong>${L === 'vi' ? 'Đối chiếu thực tế: NDVI ruộng bạn vs Tham chiếu Vệ tinh Vùng' : 'Reality Check: Your Farm NDVI vs Regional Satellite Baseline'}</strong>
@@ -3137,7 +3264,7 @@ function openReportScreen() {
         <span><strong style="color:#b45309">╌╌</strong> ${L === 'vi' ? `Tham chiếu vùng (${f.station.name[L]})` : `Regional Baseline (${f.station.name[L]})`}</span>
       </div>
     </div>
-    <svg viewBox="0 0 580 165" style="width:100%;height:155px;display:block">
+    <svg viewBox="0 0 580 165" style="width:100%;height:145px;display:block">
       <rect x="352" y="8" width="112" height="142" fill="#fef3c7" rx="4" />
       <text x="360" y="22" font-size="10" font-weight="700" fill="#92400e">${L === 'vi' ? 'Giai đoạn trổ bông' : 'Flowering window'}</text>
       <line x1="20" y1="40" x2="565" y2="40" stroke="#e2e8f0" stroke-width="1" />
@@ -3147,7 +3274,9 @@ function openReportScreen() {
       <polyline fill="none" stroke="#15803d" stroke-width="3" points="${simPts}" />
       <polyline fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="6,5" points="${hlsPts}" />
     </svg>
-    <div class="muted" style="font-size:0.72rem;margin-top:4px">${L === 'vi' ? 'Trục ngang: các tuần bạn đã chơi · Trục dọc: chỉ số xanh NDVI trung bình của cả 9 thửa' : 'X-axis: weeks you played · Y-axis: mean NDVI of your 9 plots'}</div>
+    <div class="muted" style="font-size:0.71rem;margin-top:3px">${L === 'vi' ? 'Trục ngang: các tuần bạn đã chơi · Trục dọc: chỉ số xanh NDVI trung bình của cả 9 thửa' : 'X-axis: weeks you played · Y-axis: mean NDVI of your 9 plots'}</div>
+    ${badgesHtml}
+    ${twinHtml}
   `;
 
   // Dynamically generate the 3 feedback cards from the player's REAL recorded decisions!
