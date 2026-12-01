@@ -42,7 +42,7 @@
     </div>
     <nav class="topbar-actions">
       <a href="./api.html" id="data-api-btn" class="btn-outline nav-link">API ↗</a>
-      <a href="./game.html" id="data-play-btn" class="btn-primary-sm nav-link">🚀 Chơi Web Game</a>
+      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="data-play-btn" class="btn-primary-sm nav-link">🚀 Chơi Web Game</a>
       <div class="lang-picker" id="lang-picker">
         <button id="home-lang-btn" class="btn-outline" type="button" aria-haspopup="listbox" aria-expanded="false">
           🌐 <span id="current-lang-label">EN</span> ▾
@@ -79,10 +79,32 @@
       <h2 id="data-sec-agro" class="sec-title"></h2>
       <div class="three-grid" id="full-agro-cards"></div>
     </section>
+
+    <footer class="site-footer">
+      <div class="footer-top-row">
+        <span id="footer-note-left" class="footer-italic muted"></span>
+        <span id="footer-ai-note" class="muted"></span>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h4 id="footer-col1-title"></h4>
+          <ul id="footer-col1-list" class="footer-links"></ul>
+        </div>
+        <div>
+          <h4 id="footer-col2-title"></h4>
+          <ul id="footer-col2-list" class="footer-links"></ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div id="footer-sources-line" class="muted"></div>
+        <div id="footer-credits" class="muted"></div>
+      </div>
+    </footer>
   </main>
 
   <script type="module">
-    import { bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261201p';
+    import { resolveHomeTranslation } from './languages.js?v=20261202a';
+    import { bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261202a';
 
     bindThemeToggle();
     populateStars('data-stars', 65);
@@ -157,6 +179,20 @@
       `).join('');
       document.getElementById('full-nasa-cards').innerHTML = renderCards(t.nasaItems);
       document.getElementById('full-agro-cards').innerHTML = renderCards(t.agroItems);
+
+      const { dict: ht } = resolveHomeTranslation(code);
+      document.getElementById('footer-note-left').textContent = ht.footerNoteLeft;
+      document.getElementById('footer-ai-note').textContent = ht.footerAiNote;
+      document.getElementById('footer-col1-title').textContent = ht.footerCol1Title;
+      document.getElementById('footer-col1-list').innerHTML = ht.footerCol1Links
+        .map(([lbl, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${lbl}</a></li>`)
+        .join('');
+      document.getElementById('footer-col2-title').textContent = ht.footerCol2Title;
+      document.getElementById('footer-col2-list').innerHTML = ht.footerCol2Items
+        .map(([lbl, url]) => `<li><a href="${url}">${lbl}</a></li>`)
+        .join('');
+      document.getElementById('footer-sources-line').textContent = ht.footerSourcesLine;
+      document.getElementById('footer-credits').textContent = ht.footerCredits;
     }
 
     initLangPicker({ onSelect: (code) => renderDataPage(code) });

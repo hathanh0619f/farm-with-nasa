@@ -16,7 +16,13 @@
     </div>
     <nav class="topbar-actions" aria-label="API Navigation">
       <a href="./home.html" id="api-back-home" class="btn-outline nav-link">← Home</a>
-      <a href="./game.html" id="api-play-btn" class="btn-primary-sm nav-link">🚀 Play Web Game</a>
+      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="api-play-btn" class="btn-primary-sm nav-link">🚀 Play Web Game</a>
+      <button id="theme-toggle-btn" class="btn-outline theme-toggle-btn" type="button" aria-label="Toggle Day/Night">
+        <span id="theme-icon">🌙</span>
+      </button>
+      <button id="audio-toggle-btn" class="btn-outline theme-toggle-btn" type="button" title="Toggle Sound / Bật tắt âm thanh" aria-label="Toggle Sound">
+        <span id="audio-icon">🔊</span>
+      </button>
     </nav>
   </header>
 
@@ -41,13 +47,34 @@
       <p id="api-test-desc" class="muted"></p>
       <pre id="api-test-output" class="mini-log" style="max-height:220px">Click "Test Live Query" to fetch real 20-year climatology from power.larc.nasa.gov for Mekong Delta (10.03°N, 105.78°E).</pre>
     </section>
+
+    <footer class="site-footer">
+      <div class="footer-top-row">
+        <span id="footer-note-left" class="footer-italic muted"></span>
+        <span id="footer-ai-note" class="muted"></span>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h4 id="footer-col1-title"></h4>
+          <ul id="footer-col1-list" class="footer-links"></ul>
+        </div>
+        <div>
+          <h4 id="footer-col2-title"></h4>
+          <ul id="footer-col2-list" class="footer-links"></ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div id="footer-sources-line" class="muted"></div>
+        <div id="footer-credits" class="muted"></div>
+      </div>
+    </footer>
   </main>
 
   <script type="module">
-    import { resolveHomeTranslation } from './languages.js?v=20261201c';
-    import { applyDocumentLang, applyTheme, getSavedLangCode } from './ui-shell.js?v=20261201c';
+    import { resolveHomeTranslation } from './languages.js?v=20261202a';
+    import { applyDocumentLang, bindThemeToggle, getSavedLangCode } from './ui-shell.js?v=20261202a';
 
-    applyTheme({ defaultMode: 'auto' });
+    bindThemeToggle({ defaultMode: 'auto' });
     const lang = getSavedLangCode();
     const { entry, dict: t } = resolveHomeTranslation(lang);
     applyDocumentLang(entry);
@@ -56,6 +83,19 @@
     document.getElementById('api-play-btn').textContent = t.heroPlay;
     document.getElementById('api-page-h1').textContent = t.apiTitle;
     document.getElementById('api-page-desc').textContent = t.apiDesc;
+
+    document.getElementById('footer-note-left').textContent = t.footerNoteLeft;
+    document.getElementById('footer-ai-note').textContent = t.footerAiNote;
+    document.getElementById('footer-col1-title').textContent = t.footerCol1Title;
+    document.getElementById('footer-col1-list').innerHTML = t.footerCol1Links
+      .map(([lbl, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${lbl}</a></li>`)
+      .join('');
+    document.getElementById('footer-col2-title').textContent = t.footerCol2Title;
+    document.getElementById('footer-col2-list').innerHTML = t.footerCol2Items
+      .map(([lbl, url]) => `<li><a href="${url}">${lbl}</a></li>`)
+      .join('');
+    document.getElementById('footer-sources-line').textContent = t.footerSourcesLine;
+    document.getElementById('footer-credits').textContent = t.footerCredits;
 
     document.getElementById('api-detail-cards').innerHTML = t.apiItems
       .map(([name, url, desc]) => `
