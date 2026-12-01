@@ -1,4 +1,4 @@
-import { Farm3DScene } from './farm-3d.js?v=20261201n';
+import { Farm3DScene } from './farm-3d.js?v=20261201p';
 import {
   attachAutoAnimate,
   bindThemeToggle,
@@ -7,7 +7,7 @@ import {
   playSfx,
   populateStars,
   setAudioTrack,
-} from './ui-shell.js?v=20261201n';
+} from './ui-shell.js?v=20261201p';
 import {
   classifyClimateGroup,
   computeFarmSustainability,
@@ -106,7 +106,12 @@ async function init() {
   initSetupMap();
   bindEvents();
   initAuthGate();
-  renderSetup();
+  const bootEl = document.getElementById('boot-loader');
+  if (bootEl) bootEl.remove();
+  if (!state.isDemoMode) {
+    showScreen('setup');
+    renderSetup();
+  }
 
   attachAutoAnimate([
     'setup-rec-box',

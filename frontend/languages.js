@@ -81,18 +81,18 @@ const EN_BASE = {
 
   howTitle: 'How to Play (4 Easy Steps)',
   howSteps: [
-    ['Step 1 · Pick Your Land', 'Click any land spot on the global map or choose 1 of 5 climate stations to see temperature, rainfall, and best-matching crops.'],
-    ['Step 2 · Plant Crops & Raise Animals', 'Start with 500 Coins! Plant crops with unique harvest weeks (6–11 weeks), buy farm animals, and plant border flowers.'],
-    ['Step 3 · Read NASA Satellites Weekly', 'Check the fixed right-hand NASA panel (GPM 7-day rain, SMAP 5 cm moisture, HLS 30 m vs MODIS 250 m, THI heat) before watering or fertilizing!'],
-    ['Step 4 · Harvest & 10-Yr Stress-Test', 'Watch your bottom Harvest Progress Bar hit 100%, earn Sustainable Coins, and test your strategy across 10 historical NASA years (2006–2015).'],
+    ['Step 1 · Pick Your Land on Real Satellite Map', 'Explore the real Esri World Imagery satellite map (color-coded into 5 global climate zones, zoomable down to real houses and fields) to inspect rainfall, temperature, and matching crops.'],
+    ['Step 2 · Choose 1 Crop for All 9 Plots (57 ha)', 'Enter your 3D farm with 500 Coins and 9 empty plots! Pick 1 crop to sow across all 9 plots, raise circular livestock, build 3D Mulch / Levees / Barn Cooler, and click open grass to plant 3D flowers.'],
+    ['Step 3 · Read NASA Satellites Weekly (+10 Coins)', 'Inspect the fixed right-hand NASA panel each week (MOD16 ETc vs GPM ±15% rain, SMAP 5 cm, sharp HLS 30 m vs MODIS 250 m, THI heat, and Last-Week Review) before acting on the left!'],
+    ['Step 4 · Harvest, Badges & 10-Yr Stress-Test', 'Track your bottom Harvest Progress Bar, unlock 5 NASA Space Farmer Badges, compare your Climate Twin, and stress-test YOUR actual decisions across 10 NASA years (2006–2015).'],
   ],
 
   mechTitle: 'How NASA Data Shapes Your Farm',
   mechCards: [
-    ['💧 Seasonal Water Budget & GPM Rain', 'Your farm has a fixed 900 m³ water budget (no endless free pumping!). Read NASA GPM 7-day rain so you skip watering before storms and save water for dry weeks.'],
-    ['🔍 HLS 30 m vs MODIS 250 m & Ground-Truthing', 'Coarse 250 m pixels blur all 9 plots together, while sharp 30 m HLS spots a single yellow stressed plot! Pair it with Ground-Truthing (±3%) to check deep roots beyond SMAP’s top 5 cm.'],
-    ['🐾 Livestock, Free Manure & Heat THI', 'Animals earn weekly Coins and provide free Organic Manure (zero runoff!). Let them graze in mild weather, or move them inside the barn when NASA THI ≥ 78.'],
-    ['🏆 Honest Sustainability Score (0–100)', 'Scores reflect real work: 40% Harvest Yield + 30% Water Saving + 30% Clean Soil/Env. Leaving fields empty scores 0 — smart NASA-guided harvests unlock top titles!'],
+    ['💧 900 m³ Water Budget, MOD16 ETc & GPM Rain', 'Your farm has a fixed 900 m³ seasonal water budget! Compare crop water need (MOD16 ETc) against GPM 7-day rain (±15%): skip watering before heavy rain, or irrigate on dry weeks so crops never wilt.'],
+    ['🔍 HLS 30 m vs MODIS 250 m & Ground-Truthing', 'Coarse 250 m pixels blur all 9 plots together, while sharp 30 m HLS reveals localized pest/drought spots! Inspect satellite layers (+10 Coins) and Ground-Truth (±3%) before pests spread (-12% yield/wk).'],
+    ['🐾 Livestock, 3D Structures & Heat THI', 'Livestock earn weekly Coins and free Organic Manure (zero runoff!). Build visible 3D Mulch (-22% evaporation), Levees (storm protection), and Barn Cooler when NASA THI ≥ 78.'],
+    ['🏆 Honest 4-Pillar Score (0–100)', 'Scored on Actual Yield (35%) + Water Saving (20%) + Clean Env (20%) + NASA Data Skill (25%). Leaving fields empty scores 0 and loses 0/10 years — smart NASA farming wins 8–10/10 years!'],
   ],
 
   dataTitle: 'Selected NASA Resources Used',
@@ -176,18 +176,18 @@ const VI_TEXT = {
 
   howTitle: 'Cách chơi thật dễ (4 bước)',
   howSteps: [
-    ['Bước 1 · Chọn Vùng đất yêu thích', 'Bấm vào bản đồ thế giới hoặc chọn 1 trong 5 vùng khí hậu để xem nhiệt độ, lượng mưa và gợi ý cây trồng hợp đất nhất.'],
-    ['Bước 2 · Gieo hạt & Nuôi con vật', 'Khởi đầu với 500 Xu! Chọn trồng 16 loài cây (mỗi cây chín sau 6–11 tuần riêng biệt), mua vịt/bò/dê/cừu và trồng hoa viền bờ.'],
-    ['Bước 3 · Đọc Vệ tinh NASA mỗi tuần', 'Nhìn bảng Vệ tinh cố định bên phải (mưa GPM 7 ngày, ẩm đất SMAP 5 cm, ảnh nét HLS 30 m, nhiệt THI) để quyết định tưới, bón phân ở bên trái!'],
-    ['Bước 4 · Thu hoạch & Thử thách 10 năm', 'Theo dõi thanh tiến trình thu hoạch ở dưới đạt 100%, nhận thưởng Bền vững và thử sức qua 10 năm thời tiết NASA (2006–2015).'],
+    ['Bước 1 · Chọn Vùng đất trên Bản đồ Vệ tinh thật', 'Khám phá bản đồ vệ tinh thực tế Esri World Imagery (chia rõ màu 5 vùng khí hậu toàn cầu, phóng to thấy rõ nhà và thửa ruộng) để xem nhiệt độ, lượng mưa và gợi ý cây trồng.'],
+    ['Bước 2 · Vào Nông trại 3D & Gieo 1 giống cho 9 thửa', 'Bắt đầu với 500 Xu và 9 thửa ruộng trống (57 ha)! Chọn 1 giống cây gieo đồng loạt cả 9 thửa, nuôi vật nuôi tuần hoàn, xây Phủ rơm / Bờ bao / Làm mát 3D và bấm bãi cỏ trống để trồng hoa trang trí.'],
+    ['Bước 3 · Soi Vệ tinh NASA mỗi tuần (+10 Xu)', 'Mỗi tuần xem Trạm Vệ tinh cố định bên phải (nhu cầu nước MOD16 ETc vs mưa GPM ±15%, ẩm đất SMAP 5 cm, ảnh nét HLS 30 m, nhiệt THI & Đánh giá tuần trước) rồi ra quyết định bên trái!'],
+    ['Bước 4 · Thu hoạch, Huy hiệu & Kiểm chứng 10 năm', 'Theo dõi thanh tiến trình thu hoạch, mở khóa 5 Huy hiệu Nông dân Vũ trụ, đối chiếu Bản sao Khí hậu NASA và kiểm chứng chính chiến thuật của bạn qua 10 năm thật (2006–2015).'],
   ],
 
   mechTitle: 'Bí kíp Dùng Dữ liệu NASA & Tính điểm',
   mechCards: [
-    ['💧 Quỹ nước 900 m³ & Dự báo mưa GPM', 'Nông trại chỉ có Quỹ nước giới hạn cho cả mùa (không múc nước tự do!). Hãy xem mưa GPM 7 ngày: sắp mưa lớn thì tưới 0 mm để dành nước cho tuần nắng hạn.'],
-    ['🔍 Ảnh nét HLS 30 m & Thăm đồng thực tế', 'Ảnh MODIS 250 m làm nhòe cả 9 ô ruộng, còn HLS 30 m soi rõ từng ô bị sâu/khô vàng lá! Kết hợp Thăm đồng (±3%) để biết ẩm rễ sâu thay vì chỉ tin lớp mặt 5 cm của SMAP.'],
-    ['🐾 Chăn nuôi tuần hoàn & Tránh nóng THI', 'Nuôi con vật vừa có thêm Xu mỗi tuần, vừa có Phân hữu cơ miễn phí (không lo mưa rửa trôi!). Trời mát thả ra bãi cỏ; khi chỉ số nóng THI ≥ 78 nhớ đưa đàn về chuồng!'],
-    ['🏆 Chấm điểm công bằng (0 – 100 điểm)', 'Điểm tổng hợp từ Năng suất thu hoạch thật (40%) + Tiết kiệm nước (30%) + Môi trường sạch (30%). Bỏ ruộng trống sẽ được 0 điểm — chăm cây khéo cùng NASA sẽ đạt danh hiệu cao nhất!'],
+    ['💧 Quỹ nước 900 m³, MOD16 ETc & Mưa GPM', 'Nông trại chỉ có Quỹ nước cố định 900 m³ cả mùa! So sánh nhu cầu cây (MOD16 ETc) với dự báo mưa GPM (±15%): sắp mưa lớn thì tưới 0 mm tránh ngộp rễ, tuần khô hạn thì tưới cứu cây kịp thời.'],
+    ['🔍 Ảnh nét HLS 30 m, Thăm đồng & Thưởng +10 Xu', 'MODIS 250 m làm nhòe cả 9 ô, còn HLS 30 m soi rõ từng ô bị sâu/khô! Bấm soi ảnh vệ tinh (+10 Xu nghiên cứu) và bấm Thăm đồng (±3%) trước khi sâu bệnh lây lan (-12% năng suất/tuần).'],
+    ['🐾 Vật nuôi tuần hoàn, Công trình 3D & Nhiệt THI', 'Nuôi vật nuôi có thêm Xu mỗi tuần và Phân hữu cơ miễn phí (0 rửa trôi!). Xây Phủ rơm (giảm 22% bốc hơi), Bờ bao (chống úng) và Quạt làm mát chuồng hiện 3D ngay trên ruộng khi THI ≥ 78!'],
+    ['🏆 Chấm điểm công bằng 4 trụ cột (0 – 100 điểm)', 'Tính từ Năng suất thật (35%) + Tiết kiệm nước (20%) + Môi trường sạch (20%) + Ứng dụng dữ liệu NASA (25%). Bỏ ruộng trống 7 tuần = 0 điểm & thua lỗ 0/10 năm; làm nông cùng NASA đạt 8–10/10 năm lãi xanh!'],
   ],
 
   dataTitle: 'Tài liệu NASA Tiêu biểu Đã dùng',

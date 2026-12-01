@@ -473,6 +473,12 @@ export class Farm3DScene {
     porch.castShadow = true;
     house.add(porch);
 
+    house.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.userData = { kind: 'house' };
+        this.clickables.push(obj);
+      }
+    });
     this.scene.add(house);
   }
 
@@ -1554,6 +1560,9 @@ export class Farm3DScene {
             this.setAnimalsOutside(!this.animalsOutside);
           }
         });
+      } else if (data.kind === 'house') {
+        // Clicking the farmhouse never triggers meadow flower planting!
+        this.spawnPopupAtWorld(-8.8, 3.8, -3.4, this.lang === 'vi' ? '🏠 Nhà nông trại SIRIUS' : '🏠 SIRIUS Farmhouse', '#ea580c');
       } else if (data.kind === 'pasture') {
         this.moveFarmerTo(hit.point.x, hit.point.z, () => {
           if (this.onClickPasture) this.onClickPasture(data.biome);
@@ -1563,9 +1572,11 @@ export class Farm3DScene {
         const gx = hit.point.x;
         const gz = hit.point.z;
         const outsideField = Math.abs(gx) > 6.0 || Math.abs(gz) > 6.0;
+        const inHouseFootprint = gx >= -11.4 && gx <= -6.2 && gz >= -5.6 && gz <= -0.8;
+        const inBarnFootprint = gx >= 6.2 && gx <= 11.4 && gz >= -5.6 && gz <= 0.6;
         const inRiver = gz > 7.2 && gz < 11.8;
         const inBounds = Math.abs(gx) <= 15.5 && gz >= -11.5 && gz <= 14.5;
-        if (data.kind === 'ground' && outsideField && !inRiver && inBounds && this.onClickMeadow) {
+        if (data.kind === 'ground' && outsideField && !inHouseFootprint && !inBarnFootprint && !inRiver && inBounds && this.onClickMeadow) {
           this.onClickMeadow(Number(gx.toFixed(1)), Number(gz.toFixed(1)), e.clientX, e.clientY);
         }
       }

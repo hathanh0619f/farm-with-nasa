@@ -1,8 +1,11 @@
-# Project Handoff Checklist
+# HANDOFF — SIRIUS: Farm with NASA (v3.0 Final)
 
-- [x] Real NASA POWER climatology & 2015-2024 weekly datasets fetched for 5 continent stations (`frontend/data/regions.json`)
-- [x] Deterministic Python simulation & data-trap rules implemented (`farm-nav/farmnav/`)
-- [x] Zero-build multilingual opening page (`frontend/index.html`) & full homepage (`frontend/home.html`) launching the 4-step Leaflet + NASA GIBS + Resolution Lens web game (`frontend/game.html`)
-- [x] Antigravity IDE synchronization rules added (`GEMINI.md` and `../farm-with-nasa.code-workspace`)
-- [x] Automated unit tests & Python/JS parity QA verification (`qa/verify_repo.py`)
-- [ ] Push to GitHub remote (`farm-with-nasa`) and enable GitHub Pages on `./frontend` (via `.github/workflows/pages.yml`)
+- **Status:** Complete, QA-verified (**8/8** `qa/verify_repo.py` pass, 0 JS syntax errors across all ES modules), and synced to GitHub (`https://github.com/hathanh0619f/farm-with-nasa.git`).
+- **Entry Points (`frontend/`):**
+  - `index.html` — Animated Intro page with SIRIUS brand, Day/Night & Audio toggles, Play & Quick Demo buttons.
+  - `home.html` — Kid-friendly 3D Interactive Earth homepage, updated 4-step guide, 4-pillar NASA scoring breakdown, team showcase, and NASA data links.
+  - `game.html` — Instant boot loader (no empty setup flash), real `Esri World Imagery` world map with 5 color-coded climate zones (zoom 2–18), 1-screen 3-column 3D cockpit, in-game single-crop 9-plot sowing, visible 3D structures (`Mulch`, `Levee`, `Barn Cooler`), 3D meadow flowers, weekly NASA Detective bonus, dynamic 4-pillar report + 5 badges + Climate Twin + real player 10-year Stress-Test (2006–2015).
+  - `data.html` — Full NASA dataset & model-limitations catalog.
+- **Bundled Local Assets (`frontend/vendor/`):** `three.module.js`, `leaflet.js`, `leaflet.css` (zero `unpkg.com` dependencies).
+- **Audio (`frontend/ui-shell.js`):** Shared Web Audio engine (`ambient` across all pages; cozy `farm` melody + SFX during active 3D gameplay; toggle right beside Day/Night button).
+- **Parity Engine (`frontend/sim-core.js` ↔ `farm-nav/farmnav/engine.py`):** Verified exact parity (`crop_kg=6546.7`, `reward=$4372.96`, `group=1`, `grid=57ha`).

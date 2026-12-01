@@ -63,12 +63,19 @@
   </header>
 
   <main class="container home-main game-main">
-    <!-- STEP 1: DETERMINE LOCATION, INSPECT TERRAIN & SUITABLE CROPS (FITS IN ONE SCREEN) -->
-    <section id="screen-setup" class="panel-grid cozy-setup-wrap">
+    <!-- INSTANT BOOT LOADER (prevents empty setup screen flash on Play / Demo launch) -->
+    <div id="boot-loader" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68vh;gap:10px;text-align:center">
+      <div style="font-size:2.4rem">🛰️🌱</div>
+      <strong style="font-size:1.05rem;color:var(--text)">SIRIUS · Farm with NASA</strong>
+      <div class="muted" style="font-size:0.85rem">Đang tải dữ liệu vệ tinh NASA (2006–2025)...</div>
+    </div>
+
+    <!-- LOCATION SETUP, TERRAIN & RECOMMENDED CROPS -->
+    <section id="screen-setup" class="panel-grid cozy-setup-wrap hidden">
       <div class="card col-7 cozy-setup-card flex-col-between">
         <div>
           <div class="card-head">
-            <h2 id="setup-map-title">📍 Step 1: Locate Farm &amp; Inspect Terrain</h2>
+            <h2 id="setup-map-title">📍 Chọn Vùng đất bạn muốn làm Nông trại</h2>
             <button id="btn-geolocate" class="cozy-chip-btn" type="button">📍 My GPS</button>
           </div>
           <div id="setup-map" class="map-box cozy-setup-map"></div>
@@ -262,6 +269,6 @@
   </div>
 
   <script src="./vendor/leaflet.js"></script>
-  <script type="module" src="./app.js?v=20261201o"></script>
+  <script type="module" src="./app.js?v=20261201p"></script>
 </body>
 </html>

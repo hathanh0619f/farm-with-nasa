@@ -1,4 +1,4 @@
-import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js?v=20261130i';
+import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js?v=20261201p';
 
 export const THEME_STORAGE_KEY = 'farm_with_nasa_theme';
 export const LANG_STORAGE_KEY = 'farm_with_nasa_lang';
