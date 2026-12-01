@@ -1,11 +1,11 @@
-import { Farm3DScene } from './farm-3d.js?v=20261201i';
+import { Farm3DScene } from './farm-3d.js?v=20261201k';
 import {
   attachAutoAnimate,
   bindThemeToggle,
   getSavedLangCode,
   initLangPicker,
   populateStars,
-} from './ui-shell.js?v=20261201i';
+} from './ui-shell.js?v=20261201k';
 import {
   classifyClimateGroup,
   computeFarmSustainability,
@@ -21,7 +21,7 @@ import {
   runStressTestJS,
   simulatedForecast,
   stepOneDay,
-} from './sim-core.js?v=20261201i';
+} from './sim-core.js?v=20261201k';
 
 const savedLang = getSavedLangCode();
 let initialWorldCells = [];
@@ -501,56 +501,62 @@ const WORLD_CONTINENTS_POLYGONS = [
 
 function initSetupMap() {
   if (typeof L === 'undefined') return;
-  const worldBounds = [[-78, -180], [82, 180]];
+  const worldBounds = [[-82, -180], [84, 180]];
   state.setupMap = L.map('setup-map', {
-    minZoom: 1,
-    maxZoom: 11,
+    minZoom: 2,
+    maxZoom: 18,
     maxBounds: worldBounds,
     maxBoundsViscosity: 1.0,
     worldCopyJump: false,
-  }).setView([18, 16], 1);
+  }).setView([16, 20], 2);
 
   const canvasRenderer = L.canvas({ padding: 0.25 });
 
-  // Subtle offline safety continent polygons underneath real OpenStreetMap tiles
-  const baseContinents = L.layerGroup().addTo(state.setupMap);
-  WORLD_CONTINENTS_POLYGONS.forEach((coords) => {
-    L.polygon(coords, {
-      renderer: canvasRenderer,
-      color: 'rgba(21, 128, 61, 0.35)',
-      weight: 0.8,
-      fillColor: '#4ade80',
-      fillOpacity: 0.14,
-      interactive: false,
-    }).addTo(baseContinents);
-  });
+  // Real high-resolution Satellite World Imagery (zoom 2 = full Earth, zoom 17-18 = real houses & farm fields!)
+  const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles © Esri — World Imagery',
+    noWrap: true,
+    bounds: worldBounds,
+    maxZoom: 18,
+  }).addTo(state.setupMap);
 
-  // Real OpenStreetMap world map tiles (identical to classic crisp map, zero API key watermark)
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  // Crisp country/city labels overlay on top of satellite imagery
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+    noWrap: true,
+    bounds: worldBounds,
+    maxZoom: 18,
+    pane: 'overlayPane',
+  }).addTo(state.setupMap);
+
+  // Optional Street Map layer switcher
+  const osmStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap',
     noWrap: true,
     bounds: worldBounds,
-    maxZoom: 12,
-  }).addTo(state.setupMap);
+    maxZoom: 18,
+  });
+  L.control.layers(
+    { '🛰️ Vệ tinh thực tế': esriSat, '🗺️ Bản đồ đường': osmStreet },
+    null,
+    { position: 'topright', collapsed: true },
+  ).addTo(state.setupMap);
 
   const gridLayer = L.layerGroup().addTo(state.setupMap);
   const drawWorldGrid = () => {
     gridLayer.clearLayers();
-    const zoom = state.setupMap.getZoom();
-    // At world zoom, show subtle climate zone overlay only when zoomed in >= 3 so continents stay crystal clear!
-    if (zoom < 3) {
-      if (state.selectedStation) {
-        L.circleMarker([state.selectedStation.lat, state.selectedStation.lon], {
-          radius: 13,
-          color: '#facc15',
-          weight: 3,
-          fillColor: '#facc15',
-          fillOpacity: 0.22,
-          interactive: false,
-        }).addTo(gridLayer);
-      }
-      return;
+    if (state.selectedStation) {
+      L.circleMarker([state.selectedStation.lat, state.selectedStation.lon], {
+        radius: 13,
+        color: '#facc15',
+        weight: 3,
+        fillColor: '#facc15',
+        fillOpacity: 0.22,
+        interactive: false,
+      }).addTo(gridLayer);
     }
+    const zoom = state.setupMap.getZoom();
+    // Keep zoom 2 (full world) and zoom >= 8 (houses/fields) crystal clear without covering imagery!
+    if (zoom < 4 || zoom >= 8) return;
 
     const step = zoom >= 6 ? 0.5 : 5;
     const b = state.setupMap.getBounds();
@@ -2162,7 +2168,7 @@ function renderFarmScreen() {
     tlEl.innerHTML = `
       ${harvestHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem">
-        <span><strong>📅 ${L === 'vi' ? `Lịch mùa vụ 12 tuần (Đang ở Tuần ${curW}/${totW})` : `12-Week Season Calendar (Week ${curW}/${totW})`}</strong></span>
+        <span><strong>📅 ${L === 'vi' ? `Lịch mùa vụ ${totW} tuần (Đang ở Tuần ${curW}/${totW})` : `${totW}-Week Season Calendar (Week ${curW}/${totW})`}</strong></span>
         <span class="muted">${L === 'vi' ? 'Mỗi lần Kết thúc tuần = 7 ngày dữ liệu NASA thật' : 'Each End Week = 7 days of real NASA data'}</span>
       </div>
       <div class="week-pills-row">
