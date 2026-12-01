@@ -1,11 +1,13 @@
-import { Farm3DScene } from './farm-3d.js?v=20261201m';
+import { Farm3DScene } from './farm-3d.js?v=20261201n';
 import {
   attachAutoAnimate,
   bindThemeToggle,
   getSavedLangCode,
   initLangPicker,
+  playSfx,
   populateStars,
-} from './ui-shell.js?v=20261201m';
+  setAudioTrack,
+} from './ui-shell.js?v=20261201n';
 import {
   classifyClimateGroup,
   computeFarmSustainability,
@@ -21,7 +23,7 @@ import {
   runStressTestJS,
   simulatedForecast,
   stepOneDay,
-} from './sim-core.js?v=20261201m';
+} from './sim-core.js?v=20261201n';
 
 const savedLang = getSavedLangCode();
 let initialWorldCells = [];
@@ -67,42 +69,7 @@ const state = {
 };
 
 function playGameSfx(kind = 'click') {
-  if (state.sfxMuted) return;
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!state.audioCtx) state.audioCtx = new AudioCtx();
-    if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
-    const ctx = state.audioCtx;
-    const now = ctx.currentTime;
-    const playTone = (freq, start, dur, type = 'sine', gainVal = 0.06) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now + start);
-      gain.gain.setValueAtTime(gainVal, now + start);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + start);
-      osc.stop(now + start + dur);
-    };
-    if (kind === 'water') {
-      playTone(523.25, 0, 0.11, 'sine', 0.06);
-      playTone(659.25, 0.07, 0.14, 'sine', 0.06);
-    } else if (kind === 'radar') {
-      playTone(880, 0, 0.09, 'triangle', 0.045);
-      playTone(1318.5, 0.06, 0.14, 'triangle', 0.045);
-    } else if (kind === 'plant') {
-      playTone(392, 0, 0.09, 'sine', 0.055);
-      playTone(493.88, 0.06, 0.1, 'sine', 0.055);
-      playTone(587.33, 0.12, 0.14, 'sine', 0.055);
-    } else if (kind === 'harvest') {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.08, 0.22, 'triangle', 0.07));
-    } else {
-      playTone(600, 0, 0.07, 'sine', 0.04);
-    }
-  } catch (_) {}
+  playSfx(kind);
 }
 
 function computeWeeklyCropETc(f) {
@@ -350,110 +317,52 @@ function syncAuthTexts() {
 }
 
 function initAuthGate() {
+  // Login modal removed per user request — enter directly into Step 1 (or Quick Demo if ?demo=1)!
   const modal = document.getElementById('auth-modal');
-  const form = document.getElementById('auth-form');
-  const errEl = document.getElementById('auth-error');
   const pill = document.getElementById('user-pill');
-  const nameLbl = document.getElementById('user-name-label');
-  if (!modal || !form) return;
+  if (modal) modal.classList.add('hidden');
+  if (pill) pill.classList.add('hidden');
 
-  const activateUser = (username) => {
-    state.currentUser = username;
-    state.isDemoMode = false;
-    try { localStorage.setItem('farm_with_nasa_active_user', username); } catch (_) {}
-    if (nameLbl) nameLbl.textContent = username;
-    if (pill) pill.classList.remove('hidden');
-    modal.classList.add('hidden');
-    const hasSavedFarm = loadUserProgress(username);
-    renderSetup();
-    if (hasSavedFarm && state.farm) {
-      startFarmGame({ resumeSaved: true });
-    }
-  };
-
-  if (pill) {
-    pill.onclick = () => {
-      saveUserProgress();
-      state.currentUser = null;
-      try { localStorage.removeItem('farm_with_nasa_active_user'); } catch (_) {}
-      pill.classList.add('hidden');
-      syncAuthTexts();
-      modal.classList.remove('hidden');
-    };
-  }
-
-  const demoBtn = document.getElementById('auth-demo-btn');
-  if (demoBtn) {
-    demoBtn.onclick = () => {
-      state.currentUser = 'demo';
-      state.isDemoMode = true;
-      if (nameLbl) nameLbl.textContent = 'Demo';
-      if (pill) pill.classList.remove('hidden');
-      modal.classList.add('hidden');
-      state.selectedStation = state.regions[0];
-      state.selectedSetupCropId = 'rice';
-      state.startYear = '2018';
-      startFarmGame({ resumeSaved: false });
-      // Pre-advance Quick Demo to Week 7/8 with all 9 plots flowering, 1 HLS 30m stressed plot, and 1 duck
-      state.farm.currentWeek = 7;
-      state.farm.weeklyNdviHistory = [0.24, 0.36, 0.48, 0.59, 0.68, 0.74, 0.78];
-      state.farm.weeklyDecisionLog = [
-        { week: 1, irrigate: false, irrigMm: 0, fertilizer: 'organic', coolLivestock: true, predRain7d: 52, thi: 78, goodMoves: ['Tận dụng mưa GPM'], mistakes: [] },
-        { week: 2, irrigate: false, irrigMm: 0, fertilizer: 'none', coolLivestock: true, predRain7d: 45, thi: 79, goodMoves: ['Giữ đàn trong chuồng khi THI cao'], mistakes: [] },
-      ];
-      state.farm.lastWeekReview = {
-        week: 6,
-        goodMoves: [state.lang === 'vi' ? '✅ Tận dụng mưa GPM tốt, giữ Quỹ nước ổn định!' : '✅ Used GPM rain wisely to protect Water Budget!'],
-        mistakes: [state.lang === 'vi' ? '⚠️ Thửa #6 xuất hiện đốm vàng cục bộ — bật 🌿 NDVI + HLS 30 m để soi và bấm 🔍 Thăm đồng!' : '⚠️ Plot #6 has localized stress — toggle 🌿 NDVI + HLS 30 m and Ground-Truth!'],
-      };
-      state.farm.barns = [{ id: 'demo_duck', livestockId: 'duck', hasCooler: false, health: 1.0 }];
-      state.farm.grid.forEach((t, i) => {
-        t.cropId = 'rice';
-        t.gdd = 1240;
-        t.stage = 'flowering';
-        t.moisture = i === 4 ? 36 : 58;
-        t.pestWarning = i === 5;
-      });
-      state.farm.alerts.unshift({
-        type: 'demo',
-        text: state.lang === 'vi'
-          ? '⚡ Chơi thử nhanh: Cả 9 thửa lúa sắp chín! Bật 🌿 NDVI + HLS 30m, bấm 🔍 Thăm đồng rồi Kết thúc tuần để thu hoạch.'
-          : '⚡ Quick Demo: All 9 rice plots are almost ripe! Toggle 🌿 NDVI + HLS 30m, Ground-Truth, then End Week to harvest.',
-      });
-      renderFarmScreen();
-    };
-  }
-
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const u = document.getElementById('auth-username').value.trim();
-    const p = document.getElementById('auth-password').value;
-    errEl.classList.add('hidden');
-    const key = `farm_with_nasa_user_${u}`;
-    let existing = null;
-    try { existing = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
-    if (existing && existing.password && existing.password !== p) {
-      errEl.textContent = state.lang === 'vi' ? '❌ Sai mật khẩu cho tài khoản này!' : '❌ Incorrect password for this username!';
-      errEl.classList.remove('hidden');
-      return;
-    }
-    if (!existing) {
-      try { localStorage.setItem(key, JSON.stringify({ username: u, password: p, unlockedWorldCells: [] })); } catch (_) {}
-    }
-    activateUser(u);
-  };
-
-  let active = null;
-  try { active = localStorage.getItem('farm_with_nasa_active_user'); } catch (_) {}
   const isQuickDemo = new URLSearchParams(window.location.search).get('demo') === '1';
-  if (isQuickDemo && demoBtn) {
-    demoBtn.click();
-  } else if (active) {
-    activateUser(active);
-  } else {
-    syncAuthTexts();
-    modal.classList.remove('hidden');
+  if (isQuickDemo) {
+    state.currentUser = 'demo';
+    state.isDemoMode = true;
+    state.selectedStation = state.regions[0];
+    state.selectedSetupCropId = 'rice';
+    state.startYear = '2018';
+    startFarmGame({ resumeSaved: false });
+    state.farm.currentWeek = 7;
+    state.farm.weeklyNdviHistory = [0.24, 0.36, 0.48, 0.59, 0.68, 0.74, 0.78];
+    state.farm.weeklyDecisionLog = [
+      { week: 1, irrigate: false, irrigMm: 0, fertilizer: 'organic', coolLivestock: true, activeAction: true, predRain7d: 52, thi: 78, goodMoves: ['Tận dụng mưa GPM'], mistakes: [] },
+      { week: 2, irrigate: false, irrigMm: 0, fertilizer: 'none', coolLivestock: true, activeAction: true, predRain7d: 45, thi: 79, goodMoves: ['Giữ đàn trong chuồng khi THI cao'], mistakes: [] },
+    ];
+    state.farm.lastWeekReview = {
+      week: 6,
+      goodMoves: [state.lang === 'vi' ? '✅ Tận dụng mưa GPM tốt, giữ Quỹ nước ổn định!' : '✅ Used GPM rain wisely to protect Water Budget!'],
+      mistakes: [state.lang === 'vi' ? '⚠️ Thửa #6 xuất hiện đốm vàng cục bộ — bật 🌿 NDVI + HLS 30 m để soi và bấm 🔍 Thăm đồng!' : '⚠️ Plot #6 has localized stress — toggle 🌿 NDVI + HLS 30 m and Ground-Truth!'],
+    };
+    state.farm.barns = [{ id: 'demo_duck', livestockId: 'duck', hasCooler: false, health: 1.0 }];
+    state.farm.grid.forEach((t, i) => {
+      t.cropId = 'rice';
+      t.gdd = 1240;
+      t.stage = 'flowering';
+      t.moisture = i === 4 ? 36 : 58;
+      t.pestWarning = i === 5;
+    });
+    state.farm.alerts.unshift({
+      type: 'demo',
+      text: state.lang === 'vi'
+        ? '⚡ Chơi thử nhanh: Cả 9 thửa lúa sắp chín! Bật 🌿 NDVI + HLS 30m, bấm 🔍 Thăm đồng rồi Kết thúc tuần để thu hoạch.'
+        : '⚡ Quick Demo: All 9 rice plots are almost ripe! Toggle 🌿 NDVI + HLS 30m, Ground-Truth, then End Week to harvest.',
+    });
+    renderFarmScreen();
+    return;
   }
+
+  state.currentUser = 'local_player';
+  state.isDemoMode = false;
+  renderSetup();
 }
 
 function populateStartYears() {
@@ -623,16 +532,16 @@ function initSetupMap() {
       }).addTo(gridLayer);
     }
     const zoom = state.setupMap.getZoom();
-    // Keep zoom 2 (full world) and zoom >= 8 (houses/fields) crystal clear without covering imagery!
-    if (zoom < 4 || zoom >= 8) return;
+    // Show vivid 5-Climate-Zone color regions right on the world map (zoom 2..7), then clear at zoom >= 8 to see real houses & fields!
+    if (zoom >= 8) return;
 
-    const step = zoom >= 6 ? 0.5 : 5;
+    const step = zoom >= 6 ? 1 : zoom >= 4 ? 5 : 8;
     const b = state.setupMap.getBounds();
-    const minLat = Math.max(-60, Math.floor(b.getSouth() / step) * step);
-    const maxLat = Math.min(75, Math.ceil(b.getNorth() / step) * step);
+    const minLat = Math.max(-56, Math.floor(b.getSouth() / step) * step);
+    const maxLat = Math.min(72, Math.ceil(b.getNorth() / step) * step);
     const minLon = Math.max(-180, Math.floor(b.getWest() / step) * step);
     const maxLon = Math.min(180, Math.ceil(b.getEast() / step) * step);
-    if (((maxLat - minLat) / step) * ((maxLon - minLon) / step) > 650) return;
+    if (((maxLat - minLat) / step) * ((maxLon - minLon) / step) > 900) return;
 
     const selLat = state.selectedStation?.lat;
     const selLon = state.selectedStation?.lon;
@@ -649,9 +558,9 @@ function initSetupMap() {
         const rect = L.rectangle([[lat, lon], [lat + step, lon + step]], {
           renderer: canvasRenderer,
           color: isSel ? '#facc15' : col,
-          weight: isSel ? 2.2 : 0.6,
+          weight: isSel ? 2.4 : 0.4,
           fillColor: col,
-          fillOpacity: isSel ? 0.36 : 0.16,
+          fillOpacity: isSel ? 0.56 : 0.36,
         }).addTo(gridLayer);
         rect.on('click', () => {
           loadCustomCoordinate(cLat, cLon);
@@ -939,6 +848,7 @@ function showScreen(name) {
   ['setup', 'farm', 'report'].forEach((s) => {
     document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
   });
+  setAudioTrack(name === 'farm' ? 'farm' : 'ambient');
   if (name === 'setup' && state.setupMap) setTimeout(() => state.setupMap.invalidateSize(), 50);
   if (name === 'farm' && state.farmCanvas) setTimeout(() => state.farmCanvas.resize(), 40);
 }
@@ -1911,20 +1821,11 @@ function renderFarmScreen() {
       <span class="cozy-stat-pill pill-sky ${(f.waterBudgetM3 ?? 900) < 180 ? 'pill-water-low' : ''}">💧 ${L === 'vi' ? 'Quỹ nước' : 'Water'}: ${f.waterBudgetM3 ?? 900} m³</span>
       <span class="cozy-stat-pill pill-slate">🌱 ${plantedCount}/9 ${L === 'vi' ? 'thửa' : 'plots'} · 🐾 ${barns.length}/6</span>
       <span class="cozy-stat-pill pill-mint">🍃 ${L === 'vi' ? 'Bền vững' : 'Sust.'} ×${sust.mult}</span>
-      <button type="button" class="cozy-chip-btn" id="hud-sfx-btn" title="${L === 'vi' ? 'Bật/Tắt âm thanh' : 'Toggle Sound'}">${state.sfxMuted ? '🔇' : '🔊'}</button>
       <button type="button" class="cozy-chip-btn" id="hud-report-btn" title="${L === 'vi' ? 'Xem Báo cáo mùa vụ' : 'View Season Report'}">📊 ${L === 'vi' ? 'Báo cáo' : 'Report'}</button>
     </div>
   `;
   const hudRepBtn = document.getElementById('hud-report-btn');
   if (hudRepBtn) hudRepBtn.onclick = openReportScreen;
-  const hudSfxBtn = document.getElementById('hud-sfx-btn');
-  if (hudSfxBtn) {
-    hudSfxBtn.onclick = () => {
-      state.sfxMuted = !state.sfxMuted;
-      if (!state.sfxMuted) playGameSfx('plant');
-      renderFarmScreen();
-    };
-  }
 
   const cropsMap = Object.fromEntries(state.profiles.crops.map((c) => [c.id, c]));
   const sel = f.grid[state.selectedTileIdx];

@@ -2,6 +2,7 @@ import { COUNTRY_LANGUAGES, resolveHomeTranslation } from './languages.js?v=2026
 
 export const THEME_STORAGE_KEY = 'farm_with_nasa_theme';
 export const LANG_STORAGE_KEY = 'farm_with_nasa_lang';
+export const AUDIO_MUTE_KEY = 'farm_with_nasa_audio_muted';
 const RTL_LANGS = ['ar', 'he', 'ur', 'fa'];
 
 function safeGetStorage(key) {
@@ -58,6 +59,7 @@ export function bindThemeToggle({
       if (!safeGetStorage(THEME_STORAGE_KEY)) applyTheme({ defaultMode, iconId });
     }, 30000);
   }
+  initSiteAudio({ defaultTrack: 'ambient' });
 }
 
 export function populateStars(containerId, count = 65) {
@@ -190,5 +192,154 @@ export async function attachAutoAnimate(elementIds = []) {
     return cachedAutoAnimate;
   } catch (_) {
     return null;
+  }
+}
+
+// =========================================================================
+// Shared Dual-Mode Web Audio Engine (Default 'ambient' on all tabs, 'farm' in active gameplay)
+// =========================================================================
+let _audioCtx = null;
+let _audioTimer = null;
+let _audioTrack = 'ambient';
+let _audioStep = 0;
+let _audioInitialized = false;
+
+export function isAudioMuted() {
+  return safeGetStorage(AUDIO_MUTE_KEY) === '1';
+}
+
+function _ensureAudioCtx() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!_audioCtx) _audioCtx = new AudioCtx();
+    if (_audioCtx.state === 'suspended') _audioCtx.resume();
+    return _audioCtx;
+  } catch (_) {
+    return null;
+  }
+}
+
+function _playNote(freq, dur, type = 'sine', gainVal = 0.028, delay = 0) {
+  const ctx = _ensureAudioCtx();
+  if (!ctx || isAudioMuted()) return;
+  const now = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(gainVal, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+}
+
+function _tickMusic() {
+  if (isAudioMuted() || document.hidden) return;
+  if (!_audioCtx || _audioCtx.state !== 'running') return;
+
+  if (_audioTrack === 'farm') {
+    // Cozy upbeat farm melody (warm acoustic pentatonic pluck + soft bass)
+    const farmMelody = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33];
+    const farmBass = [261.63, 261.63, 196.0, 196.0, 220.0, 220.0, 174.61, 196.0];
+    const idx = _audioStep % farmMelody.length;
+    _playNote(farmMelody[idx], 0.42, 'triangle', 0.024, 0);
+    if (idx % 2 === 0) _playNote(farmBass[idx], 0.72, 'sine', 0.02, 0);
+    if (_audioStep % 12 === 7) {
+      // Gentle cheerful bird chirp in the farm meadow
+      _playNote(1567.98, 0.08, 'sine', 0.012, 0.12);
+      _playNote(1975.53, 0.11, 'sine', 0.012, 0.2);
+    }
+  } else {
+    // Default soothing NASA space & Earth ambient pad (for Home, Intro, Data, Guide, Setup, Report)
+    const ambientPad = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 392.0];
+    const idx = _audioStep % ambientPad.length;
+    _playNote(ambientPad[idx], 1.35, 'sine', 0.022, 0);
+    if (idx % 4 === 0) _playNote(ambientPad[idx] / 2, 1.8, 'sine', 0.018, 0.05);
+  }
+  _audioStep += 1;
+}
+
+function _restartMusicLoop() {
+  if (_audioTimer) {
+    clearInterval(_audioTimer);
+    _audioTimer = null;
+  }
+  if (isAudioMuted()) return;
+  const intervalMs = _audioTrack === 'farm' ? 480 : 1250;
+  _audioTimer = setInterval(_tickMusic, intervalMs);
+}
+
+export function setAudioTrack(track = 'ambient') {
+  const next = track === 'farm' ? 'farm' : 'ambient';
+  if (_audioTrack === next && _audioTimer) return;
+  _audioTrack = next;
+  _audioStep = 0;
+  _restartMusicLoop();
+}
+
+export function playSfx(kind = 'click') {
+  if (isAudioMuted()) return;
+  if (kind === 'water') {
+    _playNote(523.25, 0.12, 'sine', 0.05, 0);
+    _playNote(659.25, 0.15, 'sine', 0.05, 0.07);
+  } else if (kind === 'radar') {
+    _playNote(880, 0.1, 'triangle', 0.04, 0);
+    _playNote(1318.5, 0.15, 'triangle', 0.04, 0.06);
+  } else if (kind === 'plant') {
+    _playNote(392, 0.1, 'sine', 0.045, 0);
+    _playNote(493.88, 0.11, 'sine', 0.045, 0.06);
+    _playNote(587.33, 0.15, 'sine', 0.045, 0.12);
+  } else if (kind === 'harvest') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => _playNote(f, 0.24, 'triangle', 0.06, i * 0.08));
+  } else {
+    _playNote(600, 0.08, 'sine', 0.035, 0);
+  }
+}
+
+export function initSiteAudio({ defaultTrack = 'ambient', buttonId = 'audio-toggle-btn', iconId = 'audio-icon' } = {}) {
+  _audioTrack = defaultTrack === 'farm' ? 'farm' : 'ambient';
+  const btn = document.getElementById(buttonId);
+  const icon = document.getElementById(iconId);
+
+  const syncIcon = () => {
+    const muted = isAudioMuted();
+    if (icon) icon.textContent = muted ? '🔇' : '🔊';
+    if (btn) btn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+  };
+  syncIcon();
+
+  if (btn) {
+    btn.onclick = () => {
+      const nextMuted = !isAudioMuted();
+      safeSetStorage(AUDIO_MUTE_KEY, nextMuted ? '1' : '0');
+      syncIcon();
+      if (!nextMuted) {
+        _ensureAudioCtx();
+        playSfx('plant');
+        _restartMusicLoop();
+      } else if (_audioTimer) {
+        clearInterval(_audioTimer);
+        _audioTimer = null;
+      }
+    };
+  }
+
+  if (!_audioInitialized) {
+    _audioInitialized = true;
+    const unlockOnce = () => {
+      if (!isAudioMuted()) {
+        _ensureAudioCtx();
+        _restartMusicLoop();
+      }
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('keydown', unlockOnce, { passive: true });
+    if (!isAudioMuted()) _restartMusicLoop();
   }
 }

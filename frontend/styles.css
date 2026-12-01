@@ -2879,3 +2879,22 @@ button:active {
   .hero-left .hero-actions { justify-content: center; }
   .hero-visual { justify-content: center; }
 }
+
+/* Crisp Map Layer Switcher icon (replaces missing local Leaflet layers.png sprite) */
+.leaflet-control-layers-toggle {
+  background-image: none !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 10px !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22) !important;
+  text-decoration: none !important;
+}
+.leaflet-control-layers-toggle::after {
+  content: '🗺️';
+  font-size: 1.2rem;
+  line-height: 1;
+}

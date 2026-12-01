@@ -70,6 +70,9 @@
         </div>
       </div>
 
+      <button id="audio-toggle-btn" class="btn-outline theme-toggle-btn" type="button" title="Toggle Sound / Bật tắt âm thanh" aria-label="Toggle Sound">
+        <span id="audio-icon">🔊</span>
+      </button>
       <button id="theme-toggle-btn" class="btn-outline theme-toggle-btn" type="button" title="Switch Day / Night mode" aria-label="Toggle Day/Night">
         <span id="theme-icon">🌙</span>
       </button>
@@ -89,7 +92,7 @@
 
   <script type="module">
     import { resolveHomeTranslation } from './languages.js?v=20261201c';
-    import { attachAutoAnimate, bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261201c';
+    import { attachAutoAnimate, bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261201n';
 
     bindThemeToggle({ defaultMode: 'auto' });
     populateStars('stars-layer', 65);
