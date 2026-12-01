@@ -9,7 +9,7 @@
  * - Terrain-adapted Grazing & Feeding Zone matching player's climate & slope
  */
 
-import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+import * as THREE from './vendor/three.module.js';
 
 function getPastureBiome(station) {
   if (!station) return 'temperate';

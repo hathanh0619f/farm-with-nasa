@@ -2587,25 +2587,65 @@ button:active {
   cursor: pointer;
 }
 
-/* Kid-Friendly 3-Column NASA Cockpit Layout */
+/* Kid-Friendly 3-Column NASA Cockpit Layout — Fits 100% in 1 Desktop Viewport */
 .cockpit-grid {
   display: grid;
   grid-template-columns: 270px 1fr 270px;
-  gap: 12px;
+  gap: 10px;
   align-items: stretch;
-  min-height: 500px;
+  min-height: 420px;
 }
 .cockpit-panel {
   background: var(--glass-bg);
   border: 1.5px solid var(--border);
   border-radius: 16px;
-  padding: 12px;
+  padding: 10px;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   font-size: 0.78rem;
+}
+@media (min-width: 1024px) {
+  #screen-farm:not(.hidden) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 86px);
+    overflow: hidden;
+    gap: 6px;
+  }
+  #screen-farm .cozy-hud-strip {
+    margin-bottom: 0;
+    padding: 5px 12px;
+    flex: 0 0 auto;
+  }
+  #screen-farm .cockpit-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #screen-farm .cockpit-panel {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  #screen-farm .cozy-stage-wrap {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  #screen-farm .weekly-timeline-bar {
+    flex: 0 0 auto;
+    margin-top: 0;
+    padding: 6px 12px;
+    gap: 3px;
+  }
+  #screen-farm .harvest-progress-wrap {
+    padding-bottom: 3px;
+    gap: 3px;
+  }
 }
 .cockpit-panel-head {
   font-size: 0.88rem;

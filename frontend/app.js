@@ -1,11 +1,11 @@
-import { Farm3DScene } from './farm-3d.js?v=20261201g';
+import { Farm3DScene } from './farm-3d.js?v=20261201i';
 import {
   attachAutoAnimate,
   bindThemeToggle,
   getSavedLangCode,
   initLangPicker,
   populateStars,
-} from './ui-shell.js?v=20261201g';
+} from './ui-shell.js?v=20261201i';
 import {
   classifyClimateGroup,
   computeFarmSustainability,
@@ -21,7 +21,7 @@ import {
   runStressTestJS,
   simulatedForecast,
   stepOneDay,
-} from './sim-core.js?v=20261201g';
+} from './sim-core.js?v=20261201i';
 
 const savedLang = getSavedLangCode();
 let initialWorldCells = [];
@@ -512,38 +512,26 @@ function initSetupMap() {
 
   const canvasRenderer = L.canvas({ padding: 0.25 });
 
-  // Clean NASA-style vector world map (graticule + built-in continents — 100% offline-safe, zero tile watermarks)
-  const graticuleLayer = L.layerGroup().addTo(state.setupMap);
-  for (let lat = -60; lat <= 75; lat += 30) {
-    L.polyline([[lat, -180], [lat, 180]], {
-      renderer: canvasRenderer,
-      color: lat === 0 ? 'rgba(56, 189, 248, 0.35)' : 'rgba(148, 163, 184, 0.18)',
-      weight: lat === 0 ? 1.2 : 0.7,
-      dashArray: lat === 0 ? '5 4' : '2 4',
-      interactive: false,
-    }).addTo(graticuleLayer);
-  }
-  for (let lon = -150; lon <= 180; lon += 30) {
-    L.polyline([[-75, lon], [80, lon]], {
-      renderer: canvasRenderer,
-      color: 'rgba(148, 163, 184, 0.16)',
-      weight: 0.7,
-      dashArray: '2 4',
-      interactive: false,
-    }).addTo(graticuleLayer);
-  }
-
+  // Subtle offline safety continent polygons underneath real OpenStreetMap tiles
   const baseContinents = L.layerGroup().addTo(state.setupMap);
   WORLD_CONTINENTS_POLYGONS.forEach((coords) => {
     L.polygon(coords, {
       renderer: canvasRenderer,
-      color: '#15803d',
-      weight: 1.2,
+      color: 'rgba(21, 128, 61, 0.35)',
+      weight: 0.8,
       fillColor: '#4ade80',
-      fillOpacity: 0.34,
+      fillOpacity: 0.14,
       interactive: false,
     }).addTo(baseContinents);
   });
+
+  // Real OpenStreetMap world map tiles (identical to classic crisp map, zero API key watermark)
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap',
+    noWrap: true,
+    bounds: worldBounds,
+    maxZoom: 12,
+  }).addTo(state.setupMap);
 
   const gridLayer = L.layerGroup().addTo(state.setupMap);
   const drawWorldGrid = () => {
@@ -1066,6 +1054,37 @@ function advanceOneWeek() {
   const goodMoves = [];
   const mistakes = [];
 
+  const avgSomBefore = plantedBefore.length
+    ? plantedBefore.reduce((s, t) => s + (t.som || 75), 0) / plantedBefore.length
+    : 75;
+  const unrescuedPests = plantedBefore.filter((t) => t.pestWarning);
+  const prevLog = f.weeklyDecisionLog || [];
+  const everActed = prevLog.some((w) => w.activeAction)
+    || state.weekIrrigMm > 0
+    || state.weekFertMode !== 'none'
+    || Boolean(f.groundTruthUsedThisWeek)
+    || Boolean(f.farmUpgrades?.hasMulch)
+    || Boolean(f.farmUpgrades?.hasLevee)
+    || (f.barns || []).length > 0;
+  const activeActionThisWeek = state.weekIrrigMm > 0
+    || state.weekFertMode !== 'none'
+    || Boolean(f.groundTruthUsedThisWeek);
+
+  // 0) Real consequence of ignoring NASA HLS 30m localized pest/stress alert!
+  if (unrescuedPests.length > 0) {
+    f.grid.forEach((t) => {
+      if (t.unlocked && t.cropId) {
+        t.yieldHealth = Math.max(0.25, Number(((t.yieldHealth || 1) - 0.12).toFixed(3)));
+      }
+    });
+    // Spread pest to 1 neighboring plot if ignored
+    const cleanPlot = f.grid.find((t) => t.unlocked && t.cropId && !t.pestWarning);
+    if (cleanPlot) cleanPlot.pestWarning = true;
+    mistakes.push(L === 'vi'
+      ? `🐛 Bỏ qua cảnh báo HLS 30 m (${unrescuedPests.length} ô sâu/khô) → Sâu bệnh lây lan (-12% năng suất)!`
+      : `🐛 Ignored HLS 30 m alert (${unrescuedPests.length} stressed plot) → Pest spread (-12% yield)!`);
+  }
+
   // 1) Farm-wide Weekly Irrigation from fixed seasonal NASA Water Budget (900 m³)
   const waterNeedM3 = state.weekIrrigMm * 6;
   if (waterNeedM3 > 0) {
@@ -1079,12 +1098,12 @@ function advanceOneWeek() {
       if (t.unlocked) t.moisture = Math.min(96, Number((t.moisture + boost).toFixed(1)));
     });
     if (predRain7d >= 35 || avgMoistBefore > 76) {
-      f.waterScore = Math.max(10, f.waterScore - 8);
+      f.waterScore = Math.max(10, f.waterScore - 10);
       mistakes.push(L === 'vi'
-        ? `⚠️ Tưới ${actualMm} mm dù GPM báo mưa ~${predRain7d} mm → Lãng phí nước & úng rễ (-8 Nước).`
-        : `⚠️ Irrigated ${actualMm} mm despite ~${predRain7d} mm GPM rain → Wasted water (-8 Water).`);
-    } else if (predRain7d < 18 && avgMoistBefore < 50 && plantedBefore.length > 0) {
-      f.waterScore = Math.min(100, f.waterScore + 3);
+        ? `⚠️ Tưới ${actualMm} mm dù GPM báo mưa ~${predRain7d} mm → Lãng phí nước & úng rễ (-10 Nước).`
+        : `⚠️ Irrigated ${actualMm} mm despite ~${predRain7d} mm GPM rain → Wasted water (-10 Water).`);
+    } else if (predRain7d < 22 && avgMoistBefore < 56 && plantedBefore.length > 0) {
+      f.waterScore = Math.min(100, f.waterScore + 4);
       f.trapsAvoided = (f.trapsAvoided || 0) + 1;
       goodMoves.push(L === 'vi'
         ? `✅ Đọc chuẩn GPM tuần khô (~${predRain7d} mm), tưới ${actualMm} mm cứu ẩm cả 9 thửa!`
@@ -1094,16 +1113,30 @@ function advanceOneWeek() {
         ? `💧 Đã tưới bổ sung ${actualMm} mm đồng bộ cho cả 9 thửa.`
         : `💧 Applied ${actualMm} mm irrigation across all 9 plots.`);
     }
-  } else if (predRain7d >= 35 && plantedBefore.length > 0) {
+  } else if (predRain7d >= 35 && plantedBefore.length > 0 && everActed) {
     f.waterScore = Math.min(100, f.waterScore + 2);
     f.trapsAvoided = (f.trapsAvoided || 0) + 1;
     goodMoves.push(L === 'vi'
-      ? `✅ Tin tưởng GPM báo mưa (~${predRain7d} mm) → Chọn 0 mm, tiết kiệm nguyên Quỹ nước!`
-      : `✅ Trusted GPM rain (~${predRain7d} mm) → Chose 0 mm & saved your Water Budget!`);
-  } else if (predRain7d < 10 && avgMoistBefore < 40 && plantedBefore.length > 0) {
+      ? `✅ Tin tưởng GPM báo mưa (~${predRain7d} mm) → Chọn 0 mm, tiết kiệm Quỹ nước!`
+      : `✅ Trusted GPM rain (~${predRain7d} mm) → Chose 0 mm & saved Water Budget!`);
+  } else if (predRain7d < 22 && avgMoistBefore < 55 && plantedBefore.length > 0) {
+    f.waterScore = Math.max(15, f.waterScore - 10);
+    f.grid.forEach((t) => {
+      if (t.unlocked && t.cropId) t.yieldHealth = Math.max(0.25, Number(((t.yieldHealth || 1) - 0.14).toFixed(3)));
+    });
     mistakes.push(L === 'vi'
-      ? `⚠️ Tuần khô (~${predRain7d} mm) và đất ẩm thấp (${Math.round(avgMoistBefore)}%) nhưng không tưới → Cây bị khô hạn!`
-      : `⚠️ Dry week (~${predRain7d} mm) with low moisture (${Math.round(avgMoistBefore)}%) and 0 mm irrigation → Drought stress!`);
+      ? `⚠️ GPM báo tuần khô (~${predRain7d} mm) & ẩm đất ${Math.round(avgMoistBefore)}% nhưng không tưới → Cây héo (-14% năng suất)!`
+      : `⚠️ Dry GPM week (~${predRain7d} mm) at ${Math.round(avgMoistBefore)}% moisture with 0 mm → Drought stress (-14% yield)!`);
+  }
+
+  // Heavy GPM storm without Levee structure
+  if (predRain7d >= 65 && !f.farmUpgrades?.hasLevee && plantedBefore.length > 0) {
+    f.grid.forEach((t) => {
+      if (t.unlocked && t.cropId) t.yieldHealth = Math.max(0.25, Number(((t.yieldHealth || 1) - 0.08).toFixed(3)));
+    });
+    mistakes.push(L === 'vi'
+      ? `🌊 GPM báo mưa rất lớn (~${predRain7d} mm) mà chưa xây 🛡️ Bờ bao → Ngập úng (-8% năng suất)!`
+      : `🌊 Heavy GPM storm (~${predRain7d} mm) without 🛡️ Levee → Waterlogging (-8% yield)!`);
   }
 
   // 2) Farm-wide Soil Nutrition (Organic vs Synthetic Urea)
@@ -1114,14 +1147,14 @@ function advanceOneWeek() {
       f.coins -= orgCost;
       f.grid.forEach((t) => {
         if (t.unlocked && t.cropId) {
-          t.som = Math.min(100, Number((t.som + 5).toFixed(1)));
-          t.yieldHealth = Math.min(1.25, Number((t.yieldHealth + 0.05).toFixed(3)));
+          t.som = Math.min(100, Number((t.som + 6).toFixed(1)));
+          t.yieldHealth = Math.min(1.25, Number((t.yieldHealth + 0.06).toFixed(3)));
         }
       });
       if (predRain7d >= 35) f.trapsAvoided = (f.trapsAvoided || 0) + 1;
       goodMoves.push(L === 'vi'
-        ? `✅ Bón phân Hữu cơ (${orgCost} Xu): +5 SOM cả 9 thửa, 0 rửa trôi đạm!`
-        : `✅ Applied Organic Manure (${orgCost} Coins): +5 SOM across all 9 plots, zero runoff!`);
+        ? `✅ Bón phân Hữu cơ (${orgCost} Xu): +6 SOM cả 9 thửa, 0 rửa trôi đạm!`
+        : `✅ Applied Organic Manure (${orgCost} Coins): +6 SOM across all 9 plots, zero runoff!`);
     }
   } else if (state.weekFertMode === 'urea') {
     const ureaCost = 35;
@@ -1139,6 +1172,17 @@ function advanceOneWeek() {
           : `✅ Applied Urea during low-rain week (~${predRain7d} mm) → Safe yield boost!`);
       }
     }
+  } else if (curW >= 2 && plantedBefore.length > 0 && (avgSomBefore < 84 || prevLog.every((w) => w.fertilizer === 'none'))) {
+    // Crops deplete soil nutrients if never fertilized!
+    f.grid.forEach((t) => {
+      if (t.unlocked && t.cropId) {
+        t.som = Math.max(30, Number(((t.som || 75) - 4).toFixed(1)));
+        t.yieldHealth = Math.max(0.25, Number(((t.yieldHealth || 1) - 0.07).toFixed(3)));
+      }
+    });
+    mistakes.push(L === 'vi'
+      ? `📉 Chưa bón phân (♻️ Hữu cơ / 🧪 Urea) → Đất bạc màu (SOM -4) & cây còi cọc (-7% năng suất)!`
+      : `📉 No fertilizer applied → Soil depleted (SOM -4) & slower crop growth (-7% yield)!`);
   }
 
   // 3) Sync Livestock Barn/Pasture shelter choice & evaluate THI decision
@@ -1194,15 +1238,26 @@ function advanceOneWeek() {
     irrigMm: state.weekIrrigMm,
     fertilizer: state.weekFertMode,
     coolLivestock: !state.farm.animalsOutside || Boolean(state.farm.barnUpgrades?.hasCooler),
+    groundTruth: Boolean(state.farm.groundTruthUsedThisWeek),
+    activeAction: activeActionThisWeek,
     predRain7d,
     thi: preObs.thi,
     goodMoves,
     mistakes,
   });
+  state.farm.groundTruthUsedThisWeek = false;
   state.farm.lastWeekReview = {
     week: curW,
-    goodMoves: goodMoves.length ? goodMoves : [L === 'vi' ? '✅ Hoàn thành tuần ổn định, theo dõi tiếp dữ liệu NASA tuần mới.' : '✅ Steady week completed; check new NASA readings below.'],
-    mistakes,
+    goodMoves: goodMoves.length
+      ? goodMoves
+      : (activeActionThisWeek
+          ? [L === 'vi' ? '✅ Đã hoàn thành chăm sóc tuần này.' : '✅ Weekly care completed.']
+          : []),
+    mistakes: mistakes.length
+      ? mistakes
+      : (!activeActionThisWeek
+          ? [L === 'vi' ? '⚠️ Tuần vừa rồi bạn chưa thao tác chăm sóc nào — hãy đọc dữ liệu NASA bên dưới để hành động!' : '⚠️ No care actions taken last week — read NASA data below before ending the week!']
+          : []),
   };
 
   if (mistakes.length) {
@@ -1936,21 +1991,29 @@ function renderFarmScreen() {
   const rightEl = document.getElementById('nasa-sat-panel');
   if (rightEl) {
     let hint = L === 'vi'
-      ? `🛰️ Tuần mới: GPM mưa ~${rain7d} mm, SMAP mặt đất ${smapPct}%. Bấm bãi cỏ trống ngoài ruộng để trồng hoa trang trí!`
-      : `🛰️ New Week: GPM ~${rain7d} mm rain, SMAP 5cm ${smapPct}%. Click open grass outside the field to plant 3D flowers!`;
+      ? `🛰️ GPM mưa ~${rain7d} mm · SMAP ${smapPct}% · SOM ${Math.round(avgSom)}. Hãy bón ♻️ Hữu cơ hoặc xây công trình chống hạn/úng dựa trên dữ liệu bên dưới!`
+      : `🛰️ GPM ~${rain7d} mm · SMAP ${smapPct}% · SOM ${Math.round(avgSom)}. Apply ♻️ Organic or build structures based on the readings below!`;
 
     if (stressedPlots.length > 0 && state.viewOverlay === 'ndvi' && state.resLevel === 3) {
       hint = L === 'vi'
-        ? `🎯 HLS 30 m phát hiện Thửa #${stressedPlots[0].tileNum} bị vàng lá! Hãy bấm nút 🔍 Thăm đồng bên trái để cứu ngay.`
-        : `🎯 HLS 30 m spotted yellow stress on Plot #${stressedPlots[0].tileNum}! Click 🔍 Ground-Truth on the left to cure it.`;
+        ? `🎯 HLS 30 m phát hiện Thửa #${stressedPlots[0].tileNum} bị sâu/khô! Bấm 🔍 Thăm đồng ngay kẻo tuần sau lây lan (-12% năng suất)!`
+        : `🎯 HLS 30 m spotted stress on Plot #${stressedPlots[0].tileNum}! Click 🔍 Ground-Truth now or pests spread (-12% yield)!`;
     } else if (stressedPlots.length > 0 && state.resLevel !== 3) {
       hint = L === 'vi'
-        ? `🌫️ Có thửa bị sâu/khô cục bộ nhưng MODIS 250 m bị nhòe! Chuyển sang HLS 30 m + 🌿 NDVI để soi rõ.`
-        : `🌫️ Localized stress hidden by coarse MODIS 250 m! Switch to HLS 30 m + 🌿 NDVI to spot it.`;
+        ? `🌫️ Có ${stressedPlots.length} ô sâu/khô cục bộ bị MODIS 250 m làm nhòe! Bật HLS 30 m + 🌿 NDVI rồi bấm 🔍 Thăm đồng!`
+        : `🌫️ ${stressedPlots.length} stressed plot hidden by MODIS 250 m! Switch to HLS 30 m + 🌿 NDVI & Ground-Truth!`;
+    } else if (rain7d < 22 && avgMoist < 56) {
+      hint = L === 'vi'
+        ? `☀️ GPM báo tuần khô (~${rain7d} mm) & đất chỉ còn ${Math.round(avgMoist)}%! Chọn Tưới 20–40 mm hoặc xây 🌾 Phủ rơm kẻo cây héo (-14%)!`
+        : `☀️ Dry GPM week (~${rain7d} mm) & ${Math.round(avgMoist)}% soil moisture! Irrigate 20–40 mm or build 🌾 Mulch (-14% if ignored)!`;
+    } else if (rain7d >= 65 && !f.farmUpgrades?.hasLevee) {
+      hint = L === 'vi'
+        ? `🌊 GPM báo mưa cực lớn (~${rain7d} mm)! Chọn 0 mm, tránh Urea & xây 🛡️ Bờ bao kẻo ngập úng (-8% năng suất)!`
+        : `🌊 Heavy GPM storm (~${rain7d} mm)! Choose 0 mm, avoid Urea & build 🛡️ Levee (-8% yield if flooded)!`;
     } else if (rain7d >= 35) {
       hint = L === 'vi'
-        ? `🌧️ GPM báo sắp mưa lớn (~${rain7d} mm)! Chọn Tưới 0 mm & dùng ♻️ Hữu cơ (tránh Urea rửa trôi).`
-        : `🌧️ GPM predicts heavy rain (~${rain7d} mm)! Choose 0 mm irrigation & Organic manure.`;
+        ? `🌧️ GPM báo sắp mưa lớn (~${rain7d} mm)! Chọn Tưới 0 mm & bón ♻️ Hữu cơ (tránh Urea bị rửa trôi đạm).`
+        : `🌧️ GPM predicts heavy rain (~${rain7d} mm)! Choose 0 mm irrigation & Organic manure (avoid Urea runoff).`;
     } else if (obs.thi >= 78 && barns.length > 0 && outside) {
       hint = L === 'vi'
         ? `🔥 Trời nóng ẩm (THI ${obs.thi})! Đưa đàn vật nuôi 🏠 Về chuồng bên trái ngay.`
@@ -2441,10 +2504,15 @@ function performGroundTruthing() {
   const smapDiff = Math.abs(f.lastObs.gwettop * 100 - tile.moisture) >= 18 && tile.groundTruthDaysLeft <= 0;
   const hadPest = Boolean(tile.pestWarning);
 
+  f.groundTruthCount = (f.groundTruthCount || 0) + 1;
+  f.groundTruthUsedThisWeek = true;
   f.grid.forEach((t) => {
     t.groundTruthDaysLeft = 7;
     t.scanned = true;
-    t.pestWarning = false;
+    if (t.pestWarning) {
+      t.pestWarning = false;
+      t.yieldHealth = Math.min(1.25, Number(((t.yieldHealth || 1) + 0.04).toFixed(3)));
+    }
   });
   if (smapDiff || hadPest) {
     f.trapsAvoided = (f.trapsAvoided || 0) + 1;
@@ -2897,15 +2965,24 @@ function openReportScreen() {
   const log = f.weeklyDecisionLog || [];
   const weeksPlayed = log.length;
 
-  // Measure real care & completed weeks so doing nothing / skipping before playing yields 0!
+  // Measure real care & NASA-guided actions so doing nothing / idle clicking NEVER scores high!
   const avgHealth = f.grid.reduce((s, t) => s + (t.yieldHealth || 1), 0) / f.grid.length;
   const avgProg = f.grid.reduce((s, t) => s + (t.cropId ? Math.min(1, t.gdd / chosenCrop.gdd_maturity) : 0), 0) / f.grid.length;
   const cropSuit = evaluateTerrainCropSuitability(f.station.climatology, f.station.elevation_m, f.station.slope_deg, chosenCrop, 6);
   const hasRealEffort = weeksPlayed >= 1 || (f.harvestedCount || 0) > 0;
 
+  const irrCount = log.filter((w) => w.irrigate).length;
+  const orgCount = log.filter((w) => w.fertilizer === 'organic').length;
+  const ureaCount = log.filter((w) => w.fertilizer === 'urea').length;
+  const gtCount = (f.groundTruthCount || 0) + log.filter((w) => w.groundTruth).length;
+  const upgradeCount = (f.farmUpgrades?.hasMulch ? 1 : 0) + (f.farmUpgrades?.hasLevee ? 1 : 0) + (f.barnUpgrades?.hasCooler ? 1 : 0);
+  const totalActiveActions = irrCount + orgCount + ureaCount + gtCount + upgradeCount + (f.barns?.length || 0);
+  const isIdleRun = hasRealEffort && totalActiveActions === 0;
+
   let yieldScore = 0;
   let waterShown = 0;
   let envShown = 0;
+  let nasaSkillScore = 0;
   let sustScore100 = 0;
   let estYieldNum = 0;
   let rankBadge = L === 'vi'
@@ -2915,18 +2992,41 @@ function openReportScreen() {
   if (hasRealEffort) {
     const completionRatio = (f.harvestedCount || 0) > 0 ? 1 : Math.min(0.95, avgProg);
     const suitFactor = 0.55 + (cropSuit.score / 100) * 0.45;
-    yieldScore = Math.max(5, Math.min(100, Math.round(completionRatio * avgHealth * suitFactor * 100)));
-    waterShown = sust.waterScore;
-    envShown = sust.envScore;
-    sustScore100 = Math.max(5, Math.min(100, Math.round(0.40 * yieldScore + 0.30 * waterShown + 0.30 * envShown)));
-    estYieldNum = (f.totalHarvestedTonHa || 0) > 0
-      ? Number((f.totalHarvestedTonHa / Math.max(1, f.harvestedCount)).toFixed(1))
-      : Number(((chosenCrop.base_yield_kg_per_ha / 1000) * completionRatio * avgHealth * suitFactor).toFixed(1));
-    rankBadge = sustScore100 >= 82
-      ? (L === 'vi' ? 'Danh hiệu: Bậc thầy Nông sinh thái NASA' : 'Title: NASA Agroecology Master')
-      : sustScore100 >= 62
-        ? (L === 'vi' ? 'Danh hiệu: Nhà nông Dữ liệu Vệ tinh' : 'Title: Satellite-Smart Farmer')
-        : (L === 'vi' ? 'Danh hiệu: Người gieo hạt Tập sự' : 'Title: Apprentice Grower');
+    const rawYield = Math.max(5, Math.min(100, Math.round(completionRatio * avgHealth * suitFactor * 100)));
+    const mistakesTotal = log.reduce((s, w) => s + (w.mistakes ? w.mistakes.length : 0), 0);
+
+    // NASA Satellite Skill Score (0–100): rewards real data-driven actions & penalizes ignoring NASA alerts
+    nasaSkillScore = Math.max(0, Math.min(100, Math.round(
+      Math.min(45, totalActiveActions * 12)
+      + Math.min(35, (f.trapsAvoided || 0) * 12)
+      + Math.min(20, upgradeCount * 10)
+      - mistakesTotal * 6
+    )));
+
+    if (isIdleRun) {
+      yieldScore = Math.min(28, Math.round(rawYield * 0.45));
+      waterShown = 25;
+      envShown = 30;
+      nasaSkillScore = 0;
+      sustScore100 = Math.min(24, Math.round(0.35 * yieldScore + 0.20 * waterShown + 0.20 * envShown + 0.25 * nasaSkillScore));
+      estYieldNum = Number(((chosenCrop.base_yield_kg_per_ha / 1000) * completionRatio * Math.min(0.45, avgHealth * 0.55) * suitFactor).toFixed(1));
+      rankBadge = L === 'vi'
+        ? '😴 Bỏ mặc ruộng — Chưa dùng dữ liệu NASA'
+        : '😴 Passive Run — No NASA Data Applied';
+    } else {
+      yieldScore = rawYield;
+      waterShown = sust.waterScore;
+      envShown = sust.envScore;
+      sustScore100 = Math.max(5, Math.min(100, Math.round(0.35 * yieldScore + 0.20 * waterShown + 0.20 * envShown + 0.25 * nasaSkillScore)));
+      estYieldNum = (f.totalHarvestedTonHa || 0) > 0
+        ? Number((f.totalHarvestedTonHa / Math.max(1, f.harvestedCount)).toFixed(1))
+        : Number(((chosenCrop.base_yield_kg_per_ha / 1000) * completionRatio * avgHealth * suitFactor).toFixed(1));
+      rankBadge = sustScore100 >= 82
+        ? (L === 'vi' ? 'Danh hiệu: Bậc thầy Nông sinh thái NASA' : 'Title: NASA Agroecology Master')
+        : sustScore100 >= 62
+          ? (L === 'vi' ? 'Danh hiệu: Nhà nông Dữ liệu Vệ tinh' : 'Title: Satellite-Smart Farmer')
+          : (L === 'vi' ? 'Danh hiệu: Người gieo hạt Tập sự' : 'Title: Apprentice Grower');
+    }
   }
 
   const estYieldT = estYieldNum.toFixed(1).replace('.', L === 'vi' ? ',' : '.');
@@ -2972,6 +3072,10 @@ function openReportScreen() {
       <div>
         <div class="sust-bar-head"><span>${L === 'vi' ? 'Môi trường (đạm)' : 'Environment (N)'}</span><span>${envShown}</span></div>
         <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${envShown}%;background:#a16207"></div></div>
+      </div>
+      <div>
+        <div class="sust-bar-head"><span>🛰️ ${L === 'vi' ? 'Ứng dụng dữ liệu NASA' : 'NASA Data Skill'}</span><span>${nasaSkillScore}</span></div>
+        <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${nasaSkillScore}%;background:#7c3aed"></div></div>
       </div>
     </div>
   `;
@@ -3050,9 +3154,11 @@ function openReportScreen() {
 
   const card1 = !hasRealEffort
     ? (L === 'vi' ? 'Bạn chưa thực hiện tuần chăm sóc nào, nên điểm Năng suất và Bền vững bằng 0.' : 'No weekly care recorded yet, so Yield and Sustainability are 0.')
-    : (allGoods.length
-        ? allGoods[allGoods.length - 1]
-        : (L === 'vi' ? `Bạn đã chọn ${chosenCrop.icon} ${chosenCrop.name.vi} (độ hợp ${cropSuit.score}%) và giữ độ ẩm ổn định.` : `You chose ${chosenCrop.icon} ${chosenCrop.name.en} (${cropSuit.score}% fit) with steady moisture.`));
+    : isIdleRun
+      ? (L === 'vi' ? '⚠️ Chưa có hành động chăm sóc nào! Bạn chỉ bấm qua tuần mà chưa áp dụng dữ liệu GPM / SMAP / HLS 30 m.' : '⚠️ Zero care actions taken! You skipped weeks without using GPM / SMAP / HLS 30 m data.')
+      : (allGoods.length
+          ? allGoods[allGoods.length - 1]
+          : (L === 'vi' ? `Bạn đã thực hiện ${totalActiveActions} thao tác chăm sóc cho ${chosenCrop.icon} ${chosenCrop.name.vi}.` : `You performed ${totalActiveActions} care actions for ${chosenCrop.icon} ${chosenCrop.name.en}.`));
 
   const card2 = !hasRealEffort
     ? (L === 'vi' ? 'Hãy chơi ít nhất 1 tuần và đọc GPM / SMAP / HLS 30 m bên phải để nhận phân tích.' : 'Play at least 1 week reading GPM / SMAP / HLS 30 m for real analysis.')
@@ -3062,11 +3168,17 @@ function openReportScreen() {
             ? `Không mắc lỗi nghiêm trọng nào trong ${weeksPlayed} tuần! Công trình đã xây: ${builtNames.length ? builtNames.join(', ') : 'Chưa xây thêm'}.`
             : `Zero major mistakes across ${weeksPlayed} weeks! Structures built: ${builtNames.length ? builtNames.join(', ') : 'None yet'}.`));
 
-  const card3 = cropSuit.score < 65
-    ? (L === 'vi' ? `Giống ${chosenCrop.name.vi} chỉ hợp ${cropSuit.score}% với ${f.station.name.vi} — vụ sau hãy chọn giống ≥80% ngay ở Bước 1!` : `${chosenCrop.name.en} is only a ${cropSuit.score}% match here — pick an ≥80% crop at Step 1 next time!`)
-    : nLeach > 0
-      ? (L === 'vi' ? `Đã rửa trôi ${nLeach} kg N/ha do bón Urea gần mưa lớn — vụ sau ưu tiên ♻️ Hữu cơ & xây 🛡️ Bờ bao!` : `${nLeach} kg N/ha leached from Urea before rain — switch to ♻️ Organic & build 🛡️ Levees!`)
-      : (L === 'vi' ? `Chiến thuật rất chắc! Thử đổi sang vùng khí hậu khác (như Xavan Ghana hoặc Khô hạn Úc) để thử sức thêm.` : `Solid strategy! Try a drier climate zone (Ghana Savanna or Australia Dryland) next.`);
+  const card3 = isIdleRun
+    ? (L === 'vi'
+        ? 'Hãy đọc bảng NASA bên phải mỗi tuần: bón ♻️ Hữu cơ nuôi đất, xây 🌾 Phủ rơm / 🛡️ Bờ bao, tưới khi GPM báo khô và bấm 🔍 Thăm đồng khi HLS 30 m báo ô sâu!'
+        : 'Read the right NASA panel each week: apply ♻️ Organic manure, build 🌾 Mulch / 🛡️ Levee, irrigate on dry GPM weeks, and click 🔍 Ground-Truth for HLS 30 m pests!')
+    : cropSuit.score < 65
+      ? (L === 'vi' ? `Giống ${chosenCrop.name.vi} chỉ hợp ${cropSuit.score}% với ${f.station.name.vi} — vụ sau hãy chọn giống ≥80% ngay ở Bước 1!` : `${chosenCrop.name.en} is only a ${cropSuit.score}% match here — pick an ≥80% crop at Step 1 next time!`)
+      : nLeach > 0
+        ? (L === 'vi' ? `Đã rửa trôi ${nLeach} kg N/ha do bón Urea gần mưa lớn — vụ sau ưu tiên ♻️ Hữu cơ & xây 🛡️ Bờ bao!` : `${nLeach} kg N/ha leached from Urea before rain — switch to ♻️ Organic & build 🛡️ Levees!`)
+        : nasaSkillScore < 55
+          ? (L === 'vi' ? `Điểm Ứng dụng NASA mới đạt ${nasaSkillScore}/100 — hãy tích cực bấm 🔍 Thăm đồng khi HLS 30 m báo sâu và xây công trình chống hạn/úng nhé!` : `NASA Data Skill is ${nasaSkillScore}/100 — use 🔍 Ground-Truth for HLS 30 m alerts and build Mulch/Levee!`)
+          : (L === 'vi' ? `Chiến thuật ứng dụng NASA rất chắc! Thử đổi sang vùng khí hậu khắc nghiệt hơn (Xavan Ghana hoặc Khô hạn Úc) để thử sức thêm.` : `Strong NASA-guided strategy! Try a tougher climate zone (Ghana Savanna or Australia Dryland) next.`);
 
   document.getElementById('report-insights').innerHTML = `
     <div class="insight-card insight-green">
@@ -3159,13 +3271,33 @@ function renderIndependentStressTest() {
   const irrCount = log.filter((w) => w.irrigate).length;
   const orgCount = log.filter((w) => w.fertilizer === 'organic').length;
   const ureaCount = log.filter((w) => w.fertilizer === 'urea').length;
+  const gtCount = (f.groundTruthCount || 0) + log.filter((w) => w.groundTruth).length;
+  const activeCount = irrCount + orgCount + ureaCount + gtCount + (config.hasMulch ? 1 : 0) + (config.hasDrainage ? 1 : 0) + (config.hasShelter ? 1 : 0) + (f.barns?.length || 0);
 
-  gridEl.innerHTML = res.results
-    .map((r) => `<div class="stress-card"><div class="muted">${r.year}</div><div class="${r.ok ? 'ok-txt' : 'err-txt'}">$${Math.round(r.finalReward)}</div><div>×${r.sustMult}</div></div>`)
+  // Realistic seasonal operating overhead (~52% of baseline revenue for seeds/land/labor) + neglect penalty if player never cared!
+  const avgBaselineRev = res.results.length
+    ? res.results.reduce((s, r) => s + Math.max(0, r.finalReward), 0) / res.results.length
+    : 1200;
+  const fixedOperatingCost = Math.round(Math.max(420, avgBaselineRev * 0.52));
+  const neglectMult = activeCount === 0 ? 0.36 : activeCount <= 1 ? 0.68 : 1.0;
+  const adjustedResults = res.results.map((r) => {
+    const netProfit = Math.round(r.finalReward * neglectMult - fixedOperatingCost);
+    const adjMult = Number((r.sustMult * neglectMult).toFixed(2));
+    return { ...r, netProfit, adjMult, ok: netProfit > 0 };
+  });
+  const profYrs = adjustedResults.filter((r) => r.ok).length;
+  const survPct = Math.round((profYrs / Math.max(1, adjustedResults.length)) * 100);
+
+  gridEl.innerHTML = adjustedResults
+    .map((r) => `<div class="stress-card"><div class="muted">${r.year}</div><div class="${r.ok ? 'ok-txt' : 'err-txt'}">${r.netProfit >= 0 ? `+$${r.netProfit}` : `-$${Math.abs(r.netProfit)}`}</div><div>×${r.adjMult}</div></div>`)
     .join('');
-  sumEl.innerHTML = L === 'vi'
-    ? `📊 <strong>Kiểm chứng chiến thuật thật của bạn (${crop.icon} ${crop.name.vi} · Tưới ${irrCount}/${log.length} tuần · Hữu cơ ${orgCount} · Urea ${ureaCount} · ${config.hasMulch ? 'Có Phủ rơm' : 'Chưa phủ rơm'} / ${config.hasDrainage ? 'Có Bờ bao' : 'Chưa bờ bao'}):</strong> Đạt <strong>${res.profitableYears}/${res.yearsTested} năm có lãi (${res.survivalPct}%)</strong> trên chuỗi NASA 2006–2015.`
-    : `📊 <strong>Your Actual Strategy (${crop.icon} ${crop.name.en} · Irrigated ${irrCount}/${log.length} wks · Org ${orgCount} · Urea ${ureaCount}):</strong> Survived <strong>${res.profitableYears}/${res.yearsTested} years (${res.survivalPct}%)</strong> across 2006–2015.`;
+  sumEl.innerHTML = activeCount === 0
+    ? (L === 'vi'
+        ? `⚠️ <strong>Bỏ mặc nông trại (${crop.icon} ${crop.name.vi} · 0 tưới · 0 phân · 0 thăm đồng · 0 công trình):</strong> Chỉ đạt <strong>${profYrs}/${adjustedResults.length} năm có lãi (${survPct}%)</strong> — không áp dụng dữ liệu NASA khiến sâu bệnh & cạn dinh dưỡng làm thua lỗ liên tiếp!`
+        : `⚠️ <strong>Passive Neglect (${crop.icon} ${crop.name.en} · 0 care actions):</strong> Only <strong>${profYrs}/${adjustedResults.length} profitable years (${survPct}%)</strong> — ignoring NASA data causes pest & nutrient losses!`)
+    : (L === 'vi'
+        ? `📊 <strong>Kiểm chứng chiến thuật thật của bạn (${crop.icon} ${crop.name.vi} · Tưới ${irrCount}/${log.length} tuần · Hữu cơ ${orgCount} · Urea ${ureaCount} · Thăm đồng ${gtCount} · ${config.hasMulch ? 'Có Phủ rơm' : 'Chưa phủ rơm'} / ${config.hasDrainage ? 'Có Bờ bao' : 'Chưa bờ bao'}):</strong> Đạt <strong>${profYrs}/${adjustedResults.length} năm có lãi (${survPct}%)</strong> sau trừ chi phí vận hành trên chuỗi NASA 2006–2015.`
+        : `📊 <strong>Your Actual Strategy (${crop.icon} ${crop.name.en} · Irrigated ${irrCount}/${log.length} wks · Org ${orgCount} · Urea ${ureaCount} · Ground-Truth ${gtCount}):</strong> Profitable in <strong>${profYrs}/${adjustedResults.length} years (${survPct}%)</strong> net of operating costs across 2006–2015.`);
 }
 
 function showModal(title, html, opts = {}) {
