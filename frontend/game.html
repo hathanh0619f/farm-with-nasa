@@ -96,91 +96,51 @@
       </div>
     </section>
 
-    <!-- STEP 2: FULL-FRAME BRIGHT 2.5D FARM CANVAS + LEFT ICON TOOLBAR -->
+    <!-- STEP 2: KID-FRIENDLY 3-COLUMN NASA COCKPIT (DECISIONS LEFT + 3D FARM CENTER + FIXED NASA RIGHT) -->
     <section id="screen-farm" class="cozy-farm-wrap hidden">
-      <!-- Single Compact Status Pill Bar -->
       <div class="cozy-hud-strip" id="farm-hud"></div>
 
-      <div class="cozy-stage" id="canvas-stage">
-        <canvas id="farm-canvas" aria-label="Interactive 3D Cozy Farm"></canvas>
-        <div id="quick-mission-bar" class="quick-mission-bar"></div>
+      <div class="cockpit-grid">
+        <!-- LEFT: Weekly Decisions -->
+        <aside class="cockpit-panel" id="weekly-decision-panel" aria-label="Weekly Decisions"></aside>
 
-        <!-- Left Corner Iconic Toolbar + 3-Bar Collapse Toggle -->
-        <button id="btn-toggle-rail" class="rail-toggle-btn" type="button" title="Thu gọn / Mở bộ công cụ" aria-label="Toggle tools">
-          <span class="hamburger-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-        </button>
-        <nav class="left-icon-rail" id="left-icon-rail" aria-label="Farm Menu">
-          <button type="button" class="rail-btn" data-tab="sat"><span class="rail-ico">🛰️</span><span id="rail-lbl-sat">Vệ tinh</span></button>
-          <button type="button" class="rail-btn" data-tab="crops"><span class="rail-ico">🌱</span><span id="rail-lbl-crops">Giống &amp; Cây</span></button>
-          <button type="button" class="rail-btn" data-tab="livestock"><span class="rail-ico">🐾</span><span id="rail-lbl-live">Vật nuôi</span></button>
-          <button type="button" class="rail-btn" data-tab="defense"><span class="rail-ico">🛡️</span><span id="rail-lbl-def">Phòng thủ</span></button>
-          <button type="button" class="rail-btn" data-tab="story"><span class="rail-ico">📖</span><span id="rail-lbl-story">Cốt truyện</span></button>
-          <button type="button" class="rail-btn" data-tab="terrain"><span class="rail-ico">📍</span><span id="rail-lbl-site">Vị trí</span></button>
-          <button id="btn-open-tablet" class="rail-btn rail-map-btn" type="button">
-            <span class="rail-ico">🗺️</span><span id="rail-lbl-map">Bản đồ</span>
-            <span id="tablet-dot" class="alert-dot rail-dot hidden">!</span>
+        <!-- CENTER: 3D Farm Stage -->
+        <div class="cozy-stage" id="canvas-stage" style="min-height:480px">
+          <canvas id="farm-canvas" aria-label="Interactive 3D Cozy Farm"></canvas>
+          <div id="quick-mission-bar" class="quick-mission-bar hidden"></div>
+          <button id="farm-alerts" type="button" class="cozy-toast"></button>
+
+          <button id="ai-farmer-widget" type="button" class="ai-farmer-widget" title="Trợ lý Nông dân AI & Từ điển">
+            <span id="ai-hello-bubble" class="ai-hello-bubble">Xin chào! 👋</span>
+            <svg class="ai-farmer-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+              <defs>
+                <radialGradient id="hatGrad" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fde047" /><stop offset="100%" stop-color="#ca8a04" /></radialGradient>
+                <radialGradient id="faceGrad" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fef08a" /><stop offset="100%" stop-color="#eab308" /></radialGradient>
+                <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22c55e" /><stop offset="100%" stop-color="#15803d" /></linearGradient>
+              </defs>
+              <ellipse cx="32" cy="59" rx="16" ry="3.5" fill="rgba(15,23,42,0.22)" />
+              <rect x="20" y="37" width="24" height="20" rx="8" fill="url(#shirtGrad)" />
+              <rect x="24" y="42" width="16" height="14" rx="4" fill="#1d4ed8" />
+              <g class="farmer-wave-arm"><rect x="44" y="25" width="7" height="17" rx="3.5" fill="#22c55e" /><circle cx="47.5" cy="24" r="4" fill="#fde68a" /></g>
+              <rect x="13" y="38" width="7" height="15" rx="3.5" fill="#22c55e" />
+              <circle cx="32" cy="27" r="10.5" fill="url(#faceGrad)" />
+              <circle cx="28.5" cy="26.5" r="1.4" fill="#1e293b" />
+              <circle cx="35.5" cy="26.5" r="1.4" fill="#1e293b" />
+              <path d="M28.5 31 Q32 34 35.5 31" stroke="#92400e" stroke-width="1.6" fill="none" stroke-linecap="round" />
+              <ellipse cx="32" cy="18.5" rx="18" ry="4.5" fill="url(#hatGrad)" />
+              <path d="M21 18 C21 9 43 9 43 18 Z" fill="#eab308" />
+            </svg>
           </button>
-        </nav>
 
-        <!-- Collapsible Slide-Out Panel (Only shown when user clicks a Left Rail icon) -->
-        <aside id="cozy-drawer" class="cozy-drawer hidden" aria-live="polite">
-          <div class="cozy-panel-head">
-            <h2 id="drawer-title">Details</h2>
-            <button id="btn-close-drawer" class="cozy-chip-btn" type="button" aria-label="Close">✕</button>
-          </div>
-          <div id="drawer-body" class="cozy-drawer-body"></div>
-        </aside>
-
-        <!-- Top-Right Compact Notification Toast -->
-        <button id="farm-alerts" type="button" class="cozy-toast"></button>
-
-        <!-- 3D-Styled Waving Mini AI Farmer & Hello Bubble (Bottom-Right) -->
-        <button id="ai-farmer-widget" type="button" class="ai-farmer-widget" title="Trợ lý Nông dân AI & Từ điển">
-          <span id="ai-hello-bubble" class="ai-hello-bubble">Hello! 👋</span>
-          <svg class="ai-farmer-svg" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
-            <defs>
-              <radialGradient id="hatGrad" cx="40%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#fde047" />
-                <stop offset="100%" stop-color="#ca8a04" />
-              </radialGradient>
-              <radialGradient id="faceGrad" cx="40%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#fef08a" />
-                <stop offset="100%" stop-color="#eab308" />
-              </radialGradient>
-              <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#22c55e" />
-                <stop offset="100%" stop-color="#15803d" />
-              </linearGradient>
-            </defs>
-            <ellipse cx="32" cy="59" rx="16" ry="3.5" fill="rgba(15,23,42,0.22)" />
-            <rect x="20" y="37" width="24" height="20" rx="8" fill="url(#shirtGrad)" />
-            <rect x="24" y="42" width="16" height="14" rx="4" fill="#1d4ed8" />
-            <g class="farmer-wave-arm">
-              <rect x="44" y="25" width="7" height="17" rx="3.5" fill="#22c55e" />
-              <circle cx="47.5" cy="24" r="4" fill="#fde68a" />
-            </g>
-            <rect x="13" y="38" width="7" height="15" rx="3.5" fill="#22c55e" />
-            <circle cx="32" cy="27" r="10.5" fill="url(#faceGrad)" />
-            <circle cx="28.5" cy="26.5" r="1.4" fill="#1e293b" />
-            <circle cx="35.5" cy="26.5" r="1.4" fill="#1e293b" />
-            <path d="M28.5 31 Q32 34 35.5 31" stroke="#92400e" stroke-width="1.6" fill="none" stroke-linecap="round" />
-            <ellipse cx="32" cy="18.5" rx="18" ry="4.5" fill="url(#hatGrad)" />
-            <path d="M21 18 C21 9 43 9 43 18 Z" fill="#eab308" />
-          </svg>
-        </button>
-
-        <!-- Unified Compact Bottom Control Strip -->
-        <div class="cozy-bottom-bar">
-          <div id="bottom-plot-summary" class="cozy-bottom-plot"></div>
-          <div id="bottom-quick-actions" class="cozy-bottom-actions"></div>
-          <div class="cozy-bottom-turns">
-            <button id="btn-smart-skip" class="cozy-primary-btn" type="button">⏩ Tua >></button>
-          </div>
+          <div id="canvas-tooltip" class="canvas-tooltip hidden"></div>
         </div>
 
-        <!-- Hover Tooltip -->
-        <div id="canvas-tooltip" class="canvas-tooltip hidden"></div>
+        <!-- RIGHT: Fixed Read-Only NASA Satellite Data -->
+        <aside class="cockpit-panel" id="nasa-sat-panel" aria-label="NASA Satellite Data"></aside>
       </div>
+
+      <!-- BOTTOM: Weekly Crop Growth Timeline -->
+      <div id="weekly-timeline-bar" class="weekly-timeline-bar"></div>
     </section>
 
     <!-- SCREEN D: SEASON REPORT & INDEPENDENT 2006-2015 STRESS TEST -->

@@ -2547,6 +2547,120 @@ button:active {
 .qm-step.clickable {
   cursor: pointer;
 }
+
+/* Kid-Friendly 3-Column NASA Cockpit Layout */
+.cockpit-grid {
+  display: grid;
+  grid-template-columns: 270px 1fr 270px;
+  gap: 12px;
+  align-items: stretch;
+  min-height: 500px;
+}
+.cockpit-panel {
+  background: var(--glass-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+.cockpit-panel-head {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nasa-layer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.nasa-layer-btn {
+  padding: 7px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nasa-layer-btn.active {
+  background: var(--primary);
+  border-color: var(--primary-lip);
+  color: #ffffff;
+}
+.res-toggle-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.dec-seg-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.dec-seg-btn {
+  padding: 7px 4px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dec-seg-btn.active {
+  background: var(--primary);
+  border-color: var(--primary-lip);
+  color: #ffffff;
+}
+.weekly-timeline-bar {
+  background: var(--glass-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.week-pills-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.week-pill {
+  flex: 1 1 32px;
+  text-align: center;
+  padding: 4px 2px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.week-pill.done {
+  background: #bbf7d0;
+  border: 1px solid #22c55e;
+  color: #14532d;
+}
+.week-pill.current {
+  background: var(--primary);
+  border: 1.5px solid var(--primary-lip);
+  color: #ffffff;
+}
+@media (max-width: 1040px) {
+  .cockpit-grid { grid-template-columns: 1fr; }
+}
 .hero-visual-frame {
   position: relative;
   width: 100%;

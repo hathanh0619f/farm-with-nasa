@@ -159,7 +159,7 @@ const VI_TEXT = {
   searchLangPlaceholder: 'Tìm theo tên nước hoặc ngôn ngữ...',
   heroTag: 'Thử thách NASA Space Apps — Farm Navigators',
   heroOverview:
-    'Farm with NASA là web game chiến thuật – mô phỏng nông nghiệp bền vững 3D, sử dụng dữ liệu quan sát Trái Đất thật giai đoạn 2016–2025 của NASA, kết hợp Thăm đồng thực tế và quản lý sinh thái.',
+    'Cùng vệ tinh NASA làm nông trại 3D! Quan sát nắng, mưa, độ ẩm đất từ không gian để tưới nước vừa đủ, bảo vệ cây trồng và chăm sóc đàn vật nuôi khỏe mạnh.',
   heroPlay: '🚀 Chơi Web Game',
   heroNote: 'Chạy trên trình duyệt • Dữ liệu NASA POWER 2016–2025 thật • Stress-Test 2006–2015 • Đa ngôn ngữ',
   stat1: 'Nhóm Khí hậu Toàn cầu',
@@ -167,11 +167,11 @@ const VI_TEXT = {
   stat3: 'Thửa ruộng 3D (57 ha)',
   stat4: 'Hệ số Thưởng Bền vững',
 
-  purposeTitle: 'Giới thiệu Web Game & Mục đích',
+  purposeTitle: 'Giới thiệu Trò chơi',
   purposeCards: [
-    ['🎯 Mục đích cốt lõi', 'Giúp người chơi hiểu song song “vệ tinh làm được gì” và “vệ tinh KHÔNG làm được gì” (lưới 50 km vs từng thửa đất, SMAP chỉ đo 5 cm lớp mặt, độ trễ quan trắc), buộc kết hợp viễn thám với Thăm đồng thực tế.'],
-    ['🌱 Bảo tồn & Đa dạng sinh học', 'Khuyến khích giữ nước, nuôi dưỡng chất hữu cơ đất (SOM), trồng hoa sinh thái (cúc vạn thọ, hướng dương, vành đai thụ phấn) và ngăn rửa trôi đạm thay vì chạy theo sản lượng ngắn hạn.'],
-    ['🗺️ Bản đồ 2 tầng (5° → 0.5°)', 'Kết nối lưới khí hậu toàn cầu theo 5 nhóm khí hậu với nông trại 3D thích ứng địa hình thực tế và hệ thống phòng thủ thiên tai.'],
+    ['🛰️ Học cách đọc Vệ tinh NASA', 'Vệ tinh giúp bạn nhìn thấy mưa, nắng và độ xanh của cây từ vũ trụ, nhưng vẫn cần bạn ra tận ruộng kiểm tra để tránh đoán nhầm!'],
+    ['🌱 Yêu thiên nhiên & Đất sạch', 'Tiết kiệm từng giọt nước trong quỹ nước mùa vụ, hạn chế bón phân hóa học trước khi trời mưa để giữ đất luôn màu mỡ.'],
+    ['🌍 Khám phá Nông trại 3D', 'Chọn bất kỳ vùng đất nào trên bản đồ thế giới và trải nghiệm nông trại 3D biến đổi theo thời tiết thật của NASA.'],
   ],
 
   howTitle: 'Hướng dẫn Chơi Game',

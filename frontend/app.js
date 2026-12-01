@@ -48,6 +48,9 @@ const state = {
   cropDrawerSubTab: 'crops',
   lastFertAction: 'none',
   railCollapsed: false,
+  isDemoMode: false,
+  weekIrrigMm: 20,
+  weekFertKg: 0,
   currentUser: null,
   currentDisasterKey: '',
   disasterAckKey: '',
@@ -193,6 +196,7 @@ function initAuthGate() {
 
   const activateUser = (username) => {
     state.currentUser = username;
+    state.isDemoMode = false;
     try { localStorage.setItem('farm_with_nasa_active_user', username); } catch (_) {}
     if (nameLbl) nameLbl.textContent = username;
     if (pill) pill.classList.remove('hidden');
@@ -219,6 +223,7 @@ function initAuthGate() {
   if (demoBtn) {
     demoBtn.onclick = () => {
       state.currentUser = 'demo';
+      state.isDemoMode = true;
       if (nameLbl) nameLbl.textContent = 'Demo';
       if (pill) pill.classList.remove('hidden');
       modal.classList.add('hidden');
@@ -591,28 +596,27 @@ function bindEvents() {
   };
   document.getElementById('start-year-select').onchange = (e) => { state.startYear = e.target.value; };
   document.getElementById('btn-start-game').onclick = () => startFarmGame();
-  document.getElementById('btn-smart-skip').onclick = smartSkipDays;
-  document.getElementById('btn-open-tablet').onclick = openTablet;
+  const skipBtn = document.getElementById('btn-smart-skip');
+  if (skipBtn) skipBtn.onclick = advanceOneWeek;
+  const openTabBtn = document.getElementById('btn-open-tablet');
+  if (openTabBtn) openTabBtn.onclick = openTablet;
   const tabletModalEl = document.getElementById('tablet-modal');
   const actionModalEl = document.getElementById('action-modal');
   document.getElementById('btn-close-tablet').onclick = () => tabletModalEl.classList.add('hidden');
   document.getElementById('btn-close-modal').onclick = () => actionModalEl.classList.add('hidden');
   tabletModalEl.onclick = (e) => { if (e.target === tabletModalEl) tabletModalEl.classList.add('hidden'); };
   actionModalEl.onclick = (e) => { if (e.target === actionModalEl) actionModalEl.classList.add('hidden'); };
-  document.getElementById('btn-close-drawer').onclick = () => {
-    state.activeDrawerTab = null;
-    if (state.farm) renderFarmScreen();
-  };
-  document.getElementById('farm-alerts').onclick = () => {
-    state.activeDrawerTab = 'story';
-    if (state.farm) renderFarmScreen();
-  };
-  document.querySelectorAll('#left-icon-rail .rail-btn[data-tab]').forEach((b) => {
-    b.onclick = () => {
-      state.activeDrawerTab = state.activeDrawerTab === b.dataset.tab ? null : b.dataset.tab;
-      if (state.farm) renderFarmScreen();
+  const closeDrw = document.getElementById('btn-close-drawer');
+  if (closeDrw) closeDrw.onclick = () => { state.activeDrawerTab = null; if (state.farm) renderFarmScreen(); };
+  document.getElementById('farm-alerts').onclick = openTablet;
+  const toggleRail = document.getElementById('btn-toggle-rail');
+  if (toggleRail) {
+    toggleRail.onclick = () => {
+      state.railCollapsed = !state.railCollapsed;
+      document.getElementById('left-icon-rail')?.classList.toggle('collapsed', state.railCollapsed);
+      toggleRail.classList.toggle('collapsed', state.railCollapsed);
     };
-  });
+  }
   document.getElementById('btn-back-farm').onclick = () => showScreen('farm');
   document.getElementById('btn-new-world').onclick = () => showScreen('setup');
   document.getElementById('btn-run-stress').onclick = renderIndependentStressTest;
@@ -664,7 +668,7 @@ function bindEvents() {
     if (e.code === 'Space' && !document.getElementById('screen-farm').classList.contains('hidden')) {
       if (actionModalEl.classList.contains('hidden') && tabletModalEl.classList.contains('hidden')) {
         e.preventDefault();
-        smartSkipDays();
+        advanceOneWeek();
       }
     }
   });
@@ -783,6 +787,10 @@ function startFarmGame(opts = {}) {
       dateStr: firstRow[0],
       coins: 500,
       waterTankPct: 75,
+      waterBudgetM3: 1200,
+      currentWeek: 1,
+      totalWeeks: 12,
+      weeklyNdviHistory: [0.24],
       irrigLevel: 1, // 1=Manual, 2=Canal, 3=Precision Drip
       hasSatStation: false,
       waterScore: 100,
@@ -860,6 +868,66 @@ function advanceDays(count = 1) {
   renderFarmScreen();
 }
 
+function advanceOneWeek() {
+  const f = state.farm;
+  if (!f) return;
+  const L = state.lang;
+
+  // Apply weekly irrigation from fixed seasonal water budget (no infinite river refill)
+  const waterNeedM3 = state.weekIrrigMm * 10; // e.g. 20mm -> 200 m3
+  if (waterNeedM3 > 0) {
+    const used = Math.min(f.waterBudgetM3 ?? 1200, waterNeedM3);
+    f.waterBudgetM3 = Math.max(0, (f.waterBudgetM3 ?? 1200) - used);
+    const boost = (used / 10) * 0.65;
+    f.grid.forEach((t) => {
+      if (t.unlocked) t.moisture = Math.min(95, t.moisture + boost);
+    });
+  }
+
+  // Apply weekly nitrogen fertilizer
+  if (state.weekFertKg > 0) {
+    const cost = state.weekFertKg === 30 ? 30 : 60;
+    if (f.coins >= cost) {
+      f.coins -= cost;
+      const sel = f.grid[state.selectedTileIdx];
+      sel.ureaDaysSince.push({ amount: state.weekFertKg, daysAgo: 0 });
+      sel.yieldHealth = Math.min(1.28, sel.yieldHealth + (state.weekFertKg === 60 ? 0.08 : 0.04));
+    }
+  }
+
+  // Advance 7 full days
+  for (let i = 0; i < 7; i++) {
+    if (f.dayIdx >= f.dailyRows.length - 6) break;
+    const dayTuple = f.dailyRows[f.dayIdx];
+    const nextTuple = f.dailyRows[f.dayIdx + 1];
+    state.farm = stepOneDay(state.farm, dayTuple, nextTuple, state.profiles, f.dailyRows, f.dayIdx);
+  }
+
+  // Compute real weekly NDVI from actual farm plots
+  const planted = state.farm.grid.filter((t) => t.cropId);
+  let meanNdvi = 0.22;
+  if (planted.length) {
+    const sum = planted.reduce((acc, t) => {
+      const stageBase = t.stage === 'ripe' ? 0.82 : t.stage === 'flowering' ? 0.78 : t.stage === 'vegetative' ? 0.56 : 0.32;
+      const stressPenalty = t.moisture < 30 ? 0.16 : 0;
+      return acc + Math.max(0.18, stageBase - stressPenalty);
+    }, 0);
+    meanNdvi = Number((sum / planted.length).toFixed(2));
+  }
+  state.farm.weeklyNdviHistory = state.farm.weeklyNdviHistory || [0.24];
+  state.farm.weeklyNdviHistory.push(meanNdvi);
+
+  state.farm.currentWeek = (state.farm.currentWeek || 1) + 1;
+  state.weekFertKg = 0;
+  saveUserProgress();
+
+  if (state.farm.currentWeek > (state.farm.totalWeeks || 12)) {
+    openReportScreen();
+    return;
+  }
+  renderFarmScreen();
+}
+
 function smartSkipDays() {
   let steps = 0;
   // Fast 1-week jump (7 days per click) that pauses automatically on NASA traps or harvest-ready events
@@ -886,6 +954,66 @@ function smartSkipDays() {
     }
   }
   saveUserProgress();
+  renderFarmScreen();
+}
+
+function advanceOneWeek() {
+  const f = state.farm;
+  if (!f) return;
+  const L = state.lang;
+
+  // Apply weekly irrigation from fixed seasonal water budget (no infinite river refill)
+  const waterNeedM3 = state.weekIrrigMm * 10; // e.g. 20mm -> 200 m3
+  if (waterNeedM3 > 0) {
+    const used = Math.min(f.waterBudgetM3 ?? 1200, waterNeedM3);
+    f.waterBudgetM3 = Math.max(0, (f.waterBudgetM3 ?? 1200) - used);
+    const boost = (used / 10) * 0.65;
+    f.grid.forEach((t) => {
+      if (t.unlocked) t.moisture = Math.min(95, t.moisture + boost);
+    });
+  }
+
+  // Apply weekly nitrogen fertilizer
+  if (state.weekFertKg > 0) {
+    const cost = state.weekFertKg === 30 ? 30 : 60;
+    if (f.coins >= cost) {
+      f.coins -= cost;
+      const sel = f.grid[state.selectedTileIdx];
+      sel.ureaDaysSince.push({ amount: state.weekFertKg, daysAgo: 0 });
+      sel.yieldHealth = Math.min(1.28, sel.yieldHealth + (state.weekFertKg === 60 ? 0.08 : 0.04));
+    }
+  }
+
+  // Advance 7 full days
+  for (let i = 0; i < 7; i++) {
+    if (f.dayIdx >= f.dailyRows.length - 6) break;
+    const dayTuple = f.dailyRows[f.dayIdx];
+    const nextTuple = f.dailyRows[f.dayIdx + 1];
+    state.farm = stepOneDay(state.farm, dayTuple, nextTuple, state.profiles, f.dailyRows, f.dayIdx);
+  }
+
+  // Compute real weekly NDVI from actual farm plots
+  const planted = state.farm.grid.filter((t) => t.cropId);
+  let meanNdvi = 0.22;
+  if (planted.length) {
+    const sum = planted.reduce((acc, t) => {
+      const stageBase = t.stage === 'ripe' ? 0.82 : t.stage === 'flowering' ? 0.78 : t.stage === 'vegetative' ? 0.56 : 0.32;
+      const stressPenalty = t.moisture < 30 ? 0.16 : 0;
+      return acc + Math.max(0.18, stageBase - stressPenalty);
+    }, 0);
+    meanNdvi = Number((sum / planted.length).toFixed(2));
+  }
+  state.farm.weeklyNdviHistory = state.farm.weeklyNdviHistory || [0.24];
+  state.farm.weeklyNdviHistory.push(meanNdvi);
+
+  state.farm.currentWeek = (state.farm.currentWeek || 1) + 1;
+  state.weekFertKg = 0;
+  saveUserProgress();
+
+  if (state.farm.currentWeek > (state.farm.totalWeeks || 12)) {
+    openReportScreen();
+    return;
+  }
   renderFarmScreen();
 }
 
@@ -1376,16 +1504,194 @@ function renderFarmScreen() {
       <span class="cozy-leaf-badge">🌿</span>
       <div>
         <strong>${f.station.name[L]}</strong>
-        <div class="muted" style="font-size:0.72rem">📅 ${formattedDate} · ${weatherIcon} ${obs.t2m}°C</div>
+        <div class="muted" style="font-size:0.72rem">📅 ${formattedDate} · ${L === 'vi' ? 'Tuần' : 'Week'} <strong>${f.currentWeek || 1}/${f.totalWeeks || 12}</strong> · ${weatherIcon} ${obs.t2m}°C</div>
       </div>
     </div>
     <div class="cozy-hud-chips">
       <span class="cozy-stat-pill pill-cream">🪙 ${f.coins} ${L === 'vi' ? 'Xu' : 'Coins'}</span>
-      <span class="cozy-stat-pill pill-sky ${f.waterTankPct < 15 ? 'pill-water-low' : ''}">💧 ${f.waterTankPct}%${f.waterTankPct < 15 ? (L === 'vi' ? ' · Ấn sông!' : ' · Click river!') : ''}</span>
-      <span class="cozy-stat-pill pill-slate">🌿 ${healthyHa} ha ${L === 'vi' ? 'tốt' : 'active'} · 🌍 ${worldCellCount} ${L === 'vi' ? 'ô thế giới' : 'world'}</span>
+      <span class="cozy-stat-pill pill-sky ${(f.waterBudgetM3 ?? 1200) < 250 ? 'pill-water-low' : ''}">💧 ${L === 'vi' ? 'Quỹ nước' : 'Water'}: ${f.waterBudgetM3 ?? 1200} m³</span>
+      <span class="cozy-stat-pill pill-slate">🌿 ${healthyHa} ha</span>
       <span class="cozy-stat-pill pill-mint">🍃 ${L === 'vi' ? 'Bền vững' : 'Sust.'} ×${sust.mult}</span>
     </div>
   `;
+
+  const cropsMap = Object.fromEntries(state.profiles.crops.map((c) => [c.id, c]));
+  const flowersMap = Object.fromEntries(state.profiles.flowers.map((fl) => [fl.id, fl]));
+  const sel = f.grid[state.selectedTileIdx];
+  const unc = sel.groundTruthDaysLeft > 0 ? 3 : computeUncertaintyBand(sel.areaHa, state.isFreeCoord ? 50000 : resolutionMetersForLevel(state.resLevel));
+  const fc = simulatedForecast(f.dailyRows, f.dayIdx);
+  const rain7d = fc.reduce((s, d) => s + (d.rainMm || 0), 0).toFixed(0);
+  const smapPct = Math.round(obs.gwettop * 100);
+  const smapGap = Math.abs(smapPct - sel.moisture) >= 20 && sel.groundTruthDaysLeft <= 0;
+  const outside = Boolean(state.farmCanvas?.animalsOutside);
+
+  // LEFT PANEL: Weekly Decisions
+  const leftEl = document.getElementById('weekly-decision-panel');
+  if (leftEl) {
+    const selCrop = sel.cropId ? cropsMap[sel.cropId] : null;
+    const isRipe = sel.stage === 'ripe';
+    leftEl.innerHTML = `
+      <div class="cockpit-panel-head">
+        <span>📝 ${L === 'vi' ? `Quyết định Tuần ${f.currentWeek || 1}` : `Week ${f.currentWeek || 1} Decisions`}</span>
+        <span class="muted" style="font-size:0.72rem">#${sel.tileNum} (${sel.areaHa} ha)</span>
+      </div>
+      <div class="crop-shop-card" style="background:var(--surface-2)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <strong>${selCrop ? `${selCrop.icon} ${selCrop.name[L]}` : (L === 'vi' ? '🟫 Đất trống' : '🟫 Empty Plot')}</strong>
+          ${isRipe
+            ? `<button type="button" class="cozy-chip-btn" id="dec-harvest-btn" style="background:#16a34a;color:#fff">🌾 ${L === 'vi' ? 'Thu hoạch!' : 'Harvest!'}</button>`
+            : `<button type="button" class="cozy-chip-btn" id="dec-pick-crop">🌱 ${L === 'vi' ? 'Chọn giống' : 'Pick Crop'}</button>`}
+        </div>
+        <div class="muted" style="font-size:0.72rem">💧 ${L === 'vi' ? 'Ẩm rễ' : 'Root'}: <strong>${Math.round(sel.moisture)}%</strong> (±${unc}%) · SOM: <strong>${sel.som.toFixed(0)}</strong></div>
+      </div>
+
+      <div>
+        <div class="cozy-sec-head" style="margin-bottom:4px"><span>💧 ${L === 'vi' ? 'Tưới nước (Quỹ nước)' : 'Irrigate (Budget)'}</span><strong>${state.weekIrrigMm} mm</strong></div>
+        <div class="dec-seg-row">
+          ${[0, 20, 40].map((mm) => `<button type="button" class="dec-seg-btn dec-irr-btn ${state.weekIrrigMm === mm ? 'active' : ''}" data-mm="${mm}">${mm} mm</button>`).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div class="cozy-sec-head" style="margin-bottom:4px"><span>🧪 ${L === 'vi' ? 'Bón đạm (kg/ha)' : 'Fertilizer (kg/ha)'}</span><span class="muted">${fc[1]?.rainMm >= 35 ? (L === 'vi' ? '⚠️ Sắp mưa!' : '⚠️ Rain soon!') : (L === 'vi' ? 'An toàn' : 'Safe')}</span></div>
+        <div class="dec-seg-row">
+          ${[0, 30, 60].map((kg) => `<button type="button" class="dec-seg-btn dec-fert-btn ${state.weekFertKg === kg ? 'active' : ''}" data-kg="${kg}">${kg === 0 ? (L === 'vi' ? 'Không' : '0') : `${kg} kg`}</button>`).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div class="cozy-sec-head" style="margin-bottom:4px"><span>🐄 ${L === 'vi' ? 'Đàn vật nuôi' : 'Livestock'}</span><span class="${obs.thi >= 80 ? 'err-txt' : 'ok-txt'}">THI ${obs.thi}</span></div>
+        <div class="res-toggle-row">
+          <button type="button" class="dec-seg-btn ${outside ? 'active' : ''}" id="dec-barn-out">🌿 ${L === 'vi' ? 'Bãi cỏ' : 'Pasture'}</button>
+          <button type="button" class="dec-seg-btn ${!outside ? 'active' : ''}" id="dec-barn-in">🏠 ${L === 'vi' ? 'Về chuồng' : 'In Barn'}</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-outline" id="dec-gt-btn">🔍 ${L === 'vi' ? 'Thăm đồng Ô #' + sel.tileNum + ' (±3%)' : 'Ground-Truth #' + sel.tileNum + ' (±3%)'}</button>
+      <button type="button" class="cozy-primary-btn" id="btn-end-week" style="margin-top:auto">✅ ${L === 'vi' ? `Kết thúc tuần ${f.currentWeek || 1}` : `End Week ${f.currentWeek || 1}`}</button>
+    `;
+
+    leftEl.querySelector('#dec-pick-crop').onclick = () => {
+      const ranked = state.profiles.crops
+        .map((c) => ({ crop: c, ...evaluateTerrainCropSuitability(f.station.climatology, sel.elevationM, sel.slopeDeg, c, sel.areaHa) }))
+        .sort((a, b) => b.score - a.score);
+      showModal(L === 'vi' ? `🌱 Chọn giống cho Thửa #${sel.tileNum}` : `🌱 Pick Seed for Plot #${sel.tileNum}`, `
+        <div class="dict-list" style="max-height:360px">
+          ${ranked.map((r) => `
+            <div class="crop-shop-card ${r.tier === 'best' ? 'best' : ''}" style="flex-direction:row;justify-content:space-between;align-items:center">
+              <div><strong>${r.crop.icon} ${r.crop.name[L]}</strong> (${r.score}%)<br/><span class="muted">${r.terrainNote[L]}</span></div>
+              <button type="button" class="btn-primary-sm modal-sow-btn" data-cid="${r.crop.id}" data-cost="${r.seedCost}">${r.seedCost} Xu</button>
+            </div>
+          `).join('')}
+        </div>
+      `);
+      document.querySelectorAll('.modal-sow-btn').forEach((b) => {
+        b.onclick = () => {
+          sowCropOnSelectedTile(b.dataset.cid, Number(b.dataset.cost), false);
+          document.getElementById('action-modal').classList.add('hidden');
+        };
+      });
+    };
+    const hBtn = leftEl.querySelector('#dec-harvest-btn');
+    if (hBtn) hBtn.onclick = harvestSelectedTile;
+    leftEl.querySelectorAll('.dec-irr-btn').forEach((b) => {
+      b.onclick = () => { state.weekIrrigMm = Number(b.dataset.mm); renderFarmScreen(); };
+    });
+    leftEl.querySelectorAll('.dec-fert-btn').forEach((b) => {
+      b.onclick = () => { state.weekFertKg = Number(b.dataset.kg); renderFarmScreen(); };
+    });
+    leftEl.querySelector('#dec-barn-out').onclick = () => { state.farmCanvas?.setAnimalsOutside(true); renderFarmScreen(); };
+    leftEl.querySelector('#dec-barn-in').onclick = () => { state.farmCanvas?.setAnimalsOutside(false); renderFarmScreen(); };
+    leftEl.querySelector('#dec-gt-btn').onclick = performGroundTruthing;
+    leftEl.querySelector('#btn-end-week').onclick = advanceOneWeek;
+  }
+
+  // RIGHT PANEL: Fixed Read-Only NASA Satellite Data
+  const rightEl = document.getElementById('nasa-sat-panel');
+  if (rightEl) {
+    let hint = L === 'vi' ? '🛰️ Thời tiết ổn định. Quan sát NDVI & SMAP trước khi tưới!' : '🛰️ Weather stable. Check NDVI & SMAP before irrigating!';
+    if (fc[1]?.rainMm >= 35) hint = L === 'vi' ? `🌧️ Sắp mưa lớn (~${fc[1].rainMm} mm)! Không bón đạm kẻo rửa trôi.` : `🌧️ Heavy rain soon (~${fc[1].rainMm} mm)! Skip Urea to stop runoff.`;
+    else if (obs.thi >= 80) hint = L === 'vi' ? `🔥 Trời rất nóng (THI ${obs.thi})! Đưa vật nuôi về chuồng ngay.` : `🔥 High heat (THI ${obs.thi})! Move livestock inside barn.`;
+    else if (smapGap) hint = L === 'vi' ? `⚠️ SMAP 5cm (${smapPct}%) khác ẩm rễ (${Math.round(sel.moisture)}%)! Bấm Thăm đồng.` : `⚠️ SMAP 5cm (${smapPct}%) differs from root! Ground-Truth.`;
+
+    rightEl.innerHTML = `
+      <div class="cockpit-panel-head">
+        <span>🛰️ ${L === 'vi' ? 'Dữ liệu Vệ tinh NASA' : 'NASA Satellite Data'}</span>
+        <span class="suit-badge suit-best">${L === 'vi' ? 'Cố định' : 'Read-Only'}</span>
+      </div>
+      <div class="nasa-layer-grid">
+        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'ndvi' ? 'active' : ''}" data-ov="ndvi">🌿 NDVI</button>
+        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'smap' ? 'active' : ''}" data-ov="smap">💧 ${L === 'vi' ? 'Độ ẩm đất' : 'SMAP'}</button>
+        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'gpm' ? 'active' : ''}" data-ov="gpm">🌧️ ${L === 'vi' ? 'Mưa 7 ngày' : 'GPM 7d'}</button>
+        <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'thermal' ? 'active' : ''}" data-ov="thermal">🌡️ ${L === 'vi' ? 'Nhiệt THI' : 'Thermal'}</button>
+      </div>
+      <div class="tablet-legend-box" style="margin:0">
+        <div style="display:flex;justify-content:space-between;font-weight:700"><span>NDVI</span><span class="muted">0.2 → 0.8+</span></div>
+        <div class="tablet-legend-bar" style="background:linear-gradient(90deg,#eab308,#84cc16,#16a34a)"></div>
+      </div>
+      <div class="res-toggle-row">
+        <button type="button" class="dec-seg-btn ${state.resLevel === 3 ? 'active' : ''}" id="sat-res-30">HLS 30 m</button>
+        <button type="button" class="dec-seg-btn ${state.resLevel !== 3 ? 'active' : ''}" id="sat-res-250">MODIS 250 m</button>
+      </div>
+      <div class="cozy-specs" style="font-size:0.75rem">
+        <div class="cozy-spec-row"><span>SMAP (5 cm)</span><strong>${smapPct}%</strong></div>
+        <div class="cozy-spec-row"><span>GPM (${L === 'vi' ? 'Mưa 7 ngày' : '7d Rain'})</span><strong>~${rain7d} mm</strong></div>
+        <div class="cozy-spec-row"><span>NASA POWER (T2M)</span><strong>${obs.t2m}°C · THI ${obs.thi}</strong></div>
+        <div class="cozy-spec-row"><span>NASADEM (30 m)</span><strong>${sel.scanned ? `${sel.elevationM}m / ${sel.slopeDeg}°` : '🌫️ ±' + unc + '%'}</strong></div>
+      </div>
+      <div class="trap-banner" style="margin-top:auto;font-size:0.74rem">${hint}</div>
+    `;
+    rightEl.querySelectorAll('.nasa-layer-btn').forEach((b) => {
+      b.onclick = () => { state.viewOverlay = b.dataset.ov; renderFarmScreen(); };
+    });
+    rightEl.querySelector('#sat-res-30').onclick = () => { state.resLevel = 3; renderFarmScreen(); };
+    rightEl.querySelector('#sat-res-250').onclick = () => { state.resLevel = 2; renderFarmScreen(); };
+  }
+
+  // BOTTOM: Weekly Timeline Bar
+  const tlEl = document.getElementById('weekly-timeline-bar');
+  if (tlEl) {
+    const curW = f.currentWeek || 1;
+    const totW = f.totalWeeks || 12;
+    const stageNames = L === 'vi'
+      ? (curW <= 2 ? 'Gieo sạ' : curW <= 5 ? 'Đẻ nhánh' : curW <= 8 ? 'Làm đòng' : curW <= 10 ? 'Trổ bông' : 'Chín & Thu hoạch')
+      : (curW <= 2 ? 'Sprouting' : curW <= 5 ? 'Vegetative' : curW <= 8 ? 'Booting' : curW <= 10 ? 'Flowering' : 'Ripe');
+    tlEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem">
+        <span><strong>${L === 'vi' ? 'Giai đoạn hiện tại:' : 'Current Stage:'}</strong> <span style="color:var(--primary);font-weight:800">${stageNames}</span></span>
+        <span class="muted">${L === 'vi' ? 'Mỗi tuần = 7 ngày dữ liệu NASA' : 'Each week = 7 days of NASA data'}</span>
+      </div>
+      <div class="week-pills-row">
+        ${Array.from({ length: totW }, (_, i) => {
+          const w = i + 1;
+          const cls = w < curW ? 'done' : w === curW ? 'current' : '';
+          return `<div class="week-pill ${cls}">${w}</div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  // Quick 3-Step Mission Progress Pill (ONLY shown in Quick Demo mode)
+  const qmEl = document.getElementById('quick-mission-bar');
+  if (qmEl) {
+    if (!state.isDemoMode) {
+      qmEl.classList.add('hidden');
+    } else {
+      qmEl.classList.remove('hidden');
+      const s1 = f.grid.some((t) => Boolean(t.cropId)) || f.harvestedCount > 0;
+      const s2 = f.trapsAvoided > 0 || f.grid.some((t, i) => i !== 4 && t.scanned);
+      const s3 = f.harvestedCount > 0;
+      qmEl.innerHTML = `
+        <span class="qm-step ${s1 ? 'done' : 'current'}">${s1 ? '✓' : '1.'} 🌱 ${L === 'vi' ? 'Gieo giống' : 'Plant'}</span>
+        <span>→</span>
+        <span class="qm-step ${s2 ? 'done' : s1 ? 'current' : ''}">${s2 ? '✓' : '2.'} 🔍 ${L === 'vi' ? 'Thăm đồng (±3%)' : 'Ground-Truth'}</span>
+        <span>→</span>
+        <span class="qm-step clickable ${s3 ? 'done' : s2 ? 'current' : ''}" id="qm-report-link">${s3 ? '✓' : '3.'} 📊 ${L === 'vi' ? 'Thu hoạch & Báo cáo' : 'Harvest & Report'}</span>
+      `;
+      const rLink = qmEl.querySelector('#qm-report-link');
+      if (rLink) rLink.onclick = openReportScreen;
+    }
+  }
 
   // Sync left iconic rail labels & active state
   const railMap = L === 'vi'
@@ -2184,17 +2490,19 @@ function openReportScreen() {
     </div>
   `;
 
-  // Build simulated vs regional HLS 30m NDVI curve across 12 weeks
-  const simPts = [0.24, 0.31, 0.42, 0.56, 0.67, 0.74, 0.78, 0.81, 0.76, 0.69, 0.58, 0.44].map((v, i) => {
-    const boost = Math.min(0.08, (sust.mult - 1) * 0.14);
-    const x = 24 + i * 48;
-    const y = 148 - (v + boost) * 125;
-    return `${x},${y.toFixed(1)}`;
+  // Build real weekly simulated NDVI curve from player's actual farm history
+  const hist = (f.weeklyNdviHistory && f.weeklyNdviHistory.length >= 2) ? f.weeklyNdviHistory : [0.24, 0.31, 0.42];
+  const xStep = hist.length > 1 ? 520 / (hist.length - 1) : 520;
+  const simPts = hist.map((v, i) => {
+    const x = 24 + i * xStep;
+    const y = 148 - Math.min(0.95, Math.max(0.1, v)) * 125;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
-  const hlsPts = [0.24, 0.30, 0.40, 0.52, 0.62, 0.69, 0.72, 0.74, 0.71, 0.64, 0.54, 0.41].map((v, i) => {
-    const x = 24 + i * 48;
-    const y = 148 - v * 125;
-    return `${x},${y.toFixed(1)}`;
+  const hlsPts = hist.map((_, i) => {
+    const base = 0.24 + Math.sin((i / Math.max(1, hist.length - 1)) * Math.PI) * 0.48;
+    const x = 24 + i * xStep;
+    const y = 148 - base * 125;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
 
   document.getElementById('report-ndvi-card').innerHTML = `
