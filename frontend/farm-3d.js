@@ -708,144 +708,250 @@ export class Farm3DScene {
     this.satDishGroup = null;
 
     const isSmall = scaleMode === 'smallholder';
-    if (this.farmhouseGroup) this.farmhouseGroup.scale.setScalar(isSmall ? 0.84 : 1.04);
-    if (this.barnGroup) this.barnGroup.scale.setScalar(isSmall ? 0.82 : 1.08);
-    if (this.gridGroup) this.gridGroup.scale.set(isSmall ? 0.91 : 1.0, 1.0, isSmall ? 0.91 : 1.0);
+    if (this.farmhouseGroup) this.farmhouseGroup.scale.setScalar(isSmall ? 0.88 : 1.02);
+    if (this.barnGroup) this.barnGroup.scale.setScalar(isSmall ? 0.86 : 1.06);
+    if (this.gridGroup) this.gridGroup.scale.set(isSmall ? 0.94 : 1.0, 1.0, isSmall ? 0.94 : 1.0);
+
+    // Shared stylized cozy materials matching the illustrated reference scenes
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.9 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
+    const bushMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 });
+    const woodFenceMat = new THREE.MeshStandardMaterial({ color: 0xc0844d, roughness: 0.88 });
+    const whiteFenceMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
+    const tanPathMat = new THREE.MeshStandardMaterial({ color: 0xe9cf9b, roughness: 0.95 });
+    const pondRimMat = new THREE.MeshStandardMaterial({ color: 0xd6e8b8, roughness: 0.92 });
+    const pondWaterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.08 });
+    const lilyMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.75 });
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 });
+    const redWallMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.75 });
+    const blueRoofMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.65 });
+    const whiteTrimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+
+    const addFruitTree = (x, z, fruitHex, s = 1) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.scale.setScalar(s);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 1.25, 8), trunkMat);
+      trunk.position.y = 0.62;
+      trunk.castShadow = true;
+      g.add(trunk);
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 10), leafMat);
+      crown.position.y = 1.95;
+      crown.scale.set(1.06, 0.95, 1.06);
+      crown.castShadow = true;
+      g.add(crown);
+      if (fruitHex) {
+        const fMat = new THREE.MeshStandardMaterial({ color: fruitHex, roughness: 0.45 });
+        [[0.55, 2.2, 0.72], [-0.52, 2.05, 0.75], [0.05, 1.68, 0.95], [0.68, 1.72, -0.35], [-0.62, 2.35, -0.25]].forEach(([fx, fy, fz]) => {
+          const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.15, 7, 7), fMat);
+          fruit.position.set(fx, fy, fz);
+          g.add(fruit);
+        });
+      }
+      this.scalePropsGroup.add(g);
+    };
+
+    const addPond = (x, z, r = 1.65) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0.185, z);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.22, r + 0.26, 0.05, 20), pondRimMat);
+      rim.position.y = 0.025;
+      rim.scale.set(1.15, 1, 0.9);
+      rim.receiveShadow = true;
+      const water = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.07, 20), pondWaterMat);
+      water.position.y = 0.045;
+      water.scale.set(1.12, 1, 0.86);
+      g.add(rim, water);
+      [[-0.55, 0.3], [0.48, -0.35], [0.1, 0.55]].forEach(([lx, lz]) => {
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 10), lilyMat);
+        pad.position.set(lx * (r / 1.6), 0.09, lz * (r / 1.6));
+        g.add(pad);
+      });
+      [[r * 0.95, 0.5], [-r * 0.9, -0.45]].forEach(([rx, rz]) => {
+        const rock = new THREE.Mesh(new THREE.SphereGeometry(0.24, 7, 6), rockMat);
+        rock.scale.set(1.2, 0.6, 1.0);
+        rock.position.set(rx, 0.12, rz);
+        g.add(rock);
+      });
+      this.scalePropsGroup.add(g);
+    };
+
+    const addFenceRect = (cx, cz, w, d, mat = woodFenceMat, openSouth = false) => {
+      const g = new THREE.Group();
+      g.position.set(cx, 0, cz);
+      const hw = w / 2;
+      const hd = d / 2;
+      const addSide = (x1, z1, x2, z2) => {
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const posts = Math.max(2, Math.round(len / 1.35) + 1);
+        for (let i = 0; i < posts; i++) {
+          const t = i / (posts - 1);
+          const p = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.62, 0.11), mat);
+          p.position.set(x1 + (x2 - x1) * t, 0.31, z1 + (z2 - z1) * t);
+          p.castShadow = true;
+          g.add(p);
+        }
+        [0.24, 0.48].forEach((ry) => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.07, 0.05), mat);
+          rail.position.set((x1 + x2) / 2, ry, (z1 + z2) / 2);
+          rail.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+          g.add(rail);
+        });
+      };
+      addSide(-hw, -hd, hw, -hd);
+      addSide(-hw, -hd, -hw, hd);
+      addSide(hw, -hd, hw, hd);
+      if (!openSouth) addSide(-hw, hd, hw, hd);
+      this.scalePropsGroup.add(g);
+    };
+
+    const addMiniRedShed = (x, z, s = 1) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.scale.setScalar(s);
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.35, 1.8), redWallMat);
+      walls.position.y = 0.675;
+      walls.castShadow = true;
+      walls.receiveShadow = true;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.95, 4), blueRoofMat);
+      roof.position.y = 1.8;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.08), whiteTrimMat);
+      win.position.set(0, 0.72, 0.92);
+      g.add(walls, roof, win);
+      this.scalePropsGroup.add(g);
+    };
+
+    const addTanPath = (x, z, w, d) => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), tanPathMat);
+      p.position.set(x, 0.02, z);
+      p.receiveShadow = true;
+      this.scalePropsGroup.add(p);
+    };
+
+    // Neat wooden fence framing the 3x3 crop grid (shared cozy signature in both reference images!)
+    const fSpan = isSmall ? 10.6 : 11.4;
+    const fDepth = isSmall ? 9.8 : 10.5;
+    addFenceRect(0, 0, fSpan, fDepth, woodFenceMat, false);
 
     if (isSmall) {
-      // Cozy Smallholder (1.8 ha): wooden hand-cart, water barrel, hay bales & rustic lantern post
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.88 });
-      const darkWood = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
-      const hayMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.9 });
+      // === SMALLHOLDER (1.8 ha) — Matches Reference Image 2 ===
+      // 3 Apple trees framing the cozy farmhouse on the left
+      addFruitTree(-11.8, -4.6, 0xef4444, 1.02);
+      addFruitTree(-6.2, -5.6, 0xef4444, 0.85);
+      addFruitTree(-11.6, 1.6, 0xef4444, 0.95);
 
-      // Wooden wheelbarrow / hand-cart beside farmhouse
-      const cart = new THREE.Group();
-      cart.position.set(-7.2, 0, 1.8);
-      cart.rotation.y = 0.45;
-      const bed = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.42, 0.72), woodMat);
-      bed.position.y = 0.45;
-      bed.castShadow = true;
-      cart.add(bed);
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.14, 12), darkWood);
-      wheel.rotation.x = Math.PI / 2;
-      wheel.position.set(0.55, 0.24, 0);
-      cart.add(wheel);
-      [-0.22, 0.22].forEach((hz) => {
-        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.08), darkWood);
-        handle.position.set(-0.75, 0.42, hz);
-        cart.add(handle);
-      });
-      this.scalePropsGroup.add(cart);
-
-      // Wooden rainwater barrel & stacked hay bales
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.36, 0.82, 12), darkWood);
-      barrel.position.set(-6.7, 0.41, -0.9);
-      barrel.castShadow = true;
-      this.scalePropsGroup.add(barrel);
-
-      [[-9.5, 0.32, 0.6], [-8.8, 0.32, 0.9], [-9.1, 0.82, 0.75]].forEach(([hx, hy, hz]) => {
-        const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.62, 10), hayMat);
-        bale.rotation.z = Math.PI / 2;
-        bale.position.set(hx, hy, hz);
-        bale.castShadow = true;
-        this.scalePropsGroup.add(bale);
+      // Small fenced berry/veggie garden patch at front-left
+      addFenceRect(-9.2, 3.6, 2.5, 2.1, woodFenceMat, false);
+      [[-9.7, 3.3], [-8.8, 3.2], [-9.2, 3.9]].forEach(([bx, bz]) => {
+        const bush = new THREE.Mesh(new THREE.SphereGeometry(0.48, 8, 8), bushMat);
+        bush.position.set(bx, 0.36, bz);
+        bush.castShadow = true;
+        this.scalePropsGroup.add(bush);
+        const berry = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), redWallMat);
+        berry.position.set(bx + 0.18, 0.56, bz + 0.25);
+        this.scalePropsGroup.add(berry);
       });
 
-      // Warm rustic garden lantern post
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.8, 8), darkWood);
-      post.position.set(-6.4, 0.9, 4.3);
-      post.castShadow = true;
-      const lamp = new THREE.Mesh(
-        new THREE.BoxGeometry(0.28, 0.34, 0.28),
-        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.75 })
-      );
-      lamp.position.set(-6.4, 1.85, 4.3);
-      this.scalePropsGroup.add(post, lamp);
+      // Tiny red tool shed right next to the main red barn
+      addMiniRedShed(12.2, -3.5, 0.88);
+
+      // Cozy fenced pond with 2 orange trees on the lower-right
+      addPond(10.0, 3.6, 1.45);
+      addFenceRect(10.0, 3.6, 4.4, 3.5, woodFenceMat, false);
+      addFruitTree(8.2, 1.8, 0xf97316, 0.82);
+      addFruitTree(11.8, 1.9, 0xf97316, 0.82);
+
+      // Warm tan dirt path curving from farmhouse front door toward field
+      addTanPath(-8.5, -0.6, 1.1, 2.4);
+      addTanPath(-7.0, 1.2, 3.2, 1.0);
     } else {
-      // Commercial 57 ha Farm: Clean, cohesive modern agri-tech layout (zero clutter!)
-      const whiteWall = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
-      const blueRoof = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 });
-      const slateTrim = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.65 });
-      const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0xbae6fd,
-        transparent: true,
-        opacity: 0.42,
-        roughness: 0.12,
-        metalness: 0.08,
+      // === COMMERCIAL (57 ha) — Matches Reference Image 1 ===
+      // 1) White-fenced Cow Pasture with red-roofed feeding shelter & spotted cows on upper-left hill
+      addFenceRect(-5.6, -8.5, 7.6, 3.6, whiteFenceMat, false);
+      // Red-roofed feeding trough shelter
+      const troughG = new THREE.Group();
+      troughG.position.set(-8.2, 0, -9.1);
+      const tRoof = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.22, 1.2), new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.7 }));
+      tRoof.position.y = 1.25;
+      tRoof.castShadow = true;
+      troughG.add(tRoof);
+      [[-0.85, -0.45], [0.85, -0.45], [-0.85, 0.45], [0.85, 0.45]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 6), trunkMat);
+        post.position.set(px, 0.6, pz);
+        troughG.add(post);
+      });
+      const troughBox = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.32, 0.65), woodFenceMat);
+      troughBox.position.y = 0.22;
+      troughG.add(troughBox);
+      this.scalePropsGroup.add(troughG);
+
+      // 3 Cute Spotted Cows in the white-fenced pasture
+      const spotMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+      [[-5.8, -8.3, 0.4], [-4.1, -9.0, -0.6], [-3.2, -7.8, 2.3]].forEach(([cx, cz, ry]) => {
+        const cow = new THREE.Group();
+        cow.position.set(cx, 0, cz);
+        cow.rotation.y = ry;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.56, 0.52), whiteTrimMat);
+        body.position.y = 0.54;
+        body.castShadow = true;
+        const spot = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.54), spotMat);
+        spot.position.set(-0.08, 0.58, 0);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.38), whiteTrimMat);
+        head.position.set(0.56, 0.68, 0);
+        cow.add(body, spot, head);
+        [[-0.3, -0.16], [-0.3, 0.16], [0.3, -0.16], [0.3, 0.16]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.3, 0.11), spotMat);
+          leg.position.set(lx, 0.15, lz);
+          cow.add(leg);
+        });
+        this.scalePropsGroup.add(cow);
       });
 
-      // 1) Clean Modern Glass Greenhouse neatly aligned on the left side (replaces clunky tractor)
-      const gh = new THREE.Group();
-      gh.position.set(-9.4, 0, 2.2);
-      const ghBase = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.36, 2.3), whiteWall);
-      ghBase.position.y = 0.18;
-      ghBase.castShadow = true;
-      ghBase.receiveShadow = true;
-      gh.add(ghBase);
-      const ghGlass = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.35, 2.1), glassMat);
-      ghGlass.position.y = 1.02;
-      gh.add(ghGlass);
-      // Crisp white roof frame & pitched glass roof
-      const ghRoof = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 3.28, 3), glassMat);
-      ghRoof.rotation.z = Math.PI / 2;
-      ghRoof.rotation.x = Math.PI / 6;
-      ghRoof.scale.set(0.65, 1, 1);
-      ghRoof.position.y = 2.02;
-      gh.add(ghRoof);
-      // Tidy green seedling beds visible inside the glass greenhouse
-      const bedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 });
-      [-0.5, 0.5].forEach((bz) => {
-        const bed = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.28, 0.58), bedMat);
-        bed.position.set(0, 0.5, bz);
-        gh.add(bed);
-      });
-      this.scalePropsGroup.add(gh);
-
-      // 2) Single sleek White Grain Silo with matching Blue Conical Roof tucked neatly behind the red barn
+      // 2) Tall Pale-Grey Cylindrical Grain Silo tucked right behind the red barn
+      const siloMat = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.55 });
+      const siloCapMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 });
       const silo = new THREE.Group();
-      silo.position.set(11.6, 0, -5.0);
-      const siloBase = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.28, 0.3, 18), slateTrim);
-      siloBase.position.y = 0.15;
-      const siloBody = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 3.4, 18), whiteWall);
-      siloBody.position.y = 2.0;
-      siloBody.castShadow = true;
-      siloBody.receiveShadow = true;
-      const siloRoof = new THREE.Mesh(new THREE.ConeGeometry(1.26, 1.05, 18), blueRoof);
-      siloRoof.position.y = 4.22;
-      siloRoof.castShadow = true;
-      silo.add(siloBase, siloBody, siloRoof);
+      silo.position.set(11.5, 0, -5.2);
+      const sBody = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.98, 4.1, 18), siloMat);
+      sBody.position.y = 2.05;
+      sBody.castShadow = true;
+      const sDome = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), siloCapMat);
+      sDome.position.y = 4.1;
+      sDome.castShadow = true;
+      silo.add(sBody, sDome);
       this.scalePropsGroup.add(silo);
 
-      // 3) 4 Minimalist White IoT Soil/Weather Corner Posts framing the 57 ha field + compact Back-Center Solar Weather Station
-      const ledMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.7 });
-      [[-5.8, -5.2], [5.8, -5.2], [-5.8, 5.2], [5.8, 5.2]].forEach(([px, pz]) => {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 1.15, 8), whiteWall);
-        post.position.set(px, 0.575, pz);
-        post.castShadow = true;
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), ledMat);
-        cap.position.set(px, 1.2, pz);
-        this.scalePropsGroup.add(post, cap);
+      // 3) Secondary Red Shed + Fenced Pig Pen on the far right
+      addMiniRedShed(13.6, -4.4, 0.95);
+      addFenceRect(13.5, -1.6, 3.6, 3.0, woodFenceMat, false);
+      const pigMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.7 });
+      [[12.8, -1.7, 0.5], [14.1, -1.3, -0.8], [13.5, -2.3, 1.9]].forEach(([px, pz, ry]) => {
+        const pig = new THREE.Group();
+        pig.position.set(px, 0, pz);
+        pig.rotation.y = ry;
+        const pb = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.4), pigMat);
+        pb.position.y = 0.32;
+        pb.castShadow = true;
+        const ph = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.3, 0.32), pigMat);
+        ph.position.set(0.36, 0.38, 0);
+        pig.add(pb, ph);
+        this.scalePropsGroup.add(pig);
       });
 
-      const station = new THREE.Group();
-      station.position.set(0, 0, -6.8);
-      const stPad = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.14, 1.0), slateTrim);
-      stPad.position.y = 0.07;
-      const stPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 8), whiteWall);
-      stPole.position.y = 1.15;
-      stPole.castShadow = true;
-      const stSolar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.05, 0.55), blueRoof);
-      stSolar.position.set(0.35, 1.45, 0);
-      stSolar.rotation.z = -0.38;
-      station.add(stPad, stPole, stSolar);
+      // 4) Large Blue Farm Pond surrounded by 4 Orange Trees on the lower-right
+      addPond(10.6, 3.5, 1.95);
+      addFruitTree(8.2, 1.6, 0xf97316, 0.88);
+      addFruitTree(10.4, 0.9, 0xf97316, 0.88);
+      addFruitTree(12.8, 1.7, 0xf97316, 0.88);
+      addFruitTree(13.2, 4.2, 0xf97316, 0.84);
 
-      this.satDishGroup = new THREE.Group();
-      this.satDishGroup.position.set(0, 2.28, 0);
-      const dish = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), whiteWall);
-      dish.rotation.x = Math.PI * 0.72;
-      this.satDishGroup.add(dish);
-      station.add(this.satDishGroup);
-      this.scalePropsGroup.add(station);
+      // 5) Lush Round Green Trees on the left behind/beside farmhouse & warm tan connecting paths
+      addFruitTree(-12.0, -3.6, null, 1.05);
+      addFruitTree(-11.4, -0.2, null, 0.92);
+      addTanPath(7.2, 0.5, 1.3, 8.8);
+      addTanPath(2.0, -6.2, 10.4, 1.1);
     }
   }
 
