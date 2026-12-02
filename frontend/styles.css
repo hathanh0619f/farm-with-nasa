@@ -2979,6 +2979,10 @@ button:active {
   border-top: 3px solid #0284c7;
 }
 
+/* Sync How-to-Play guide screenshots with Day / Night theme */
+[data-theme="day"] .how-shot-dark { display: none !important; }
+[data-theme="night"] .how-shot-light { display: none !important; }
+
 @media print {
   .sky-backdrop, .topbar, .report-header-actions, #btn-back-farm, #btn-run-stress, #btn-new-world {
     display: none !important;
