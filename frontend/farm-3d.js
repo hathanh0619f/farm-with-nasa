@@ -762,86 +762,90 @@ export class Farm3DScene {
       lamp.position.set(-6.4, 1.85, 4.3);
       this.scalePropsGroup.add(post, lamp);
     } else {
-      // Commercial 57 ha Farm: 2 Tall Metallic Grain Silos, 3D Tractor & NASA Precision Ag Telemetry Dish
-      const siloMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.45, roughness: 0.35 });
-      const hoopMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.55, roughness: 0.4 });
-      [[12.5, -4.4], [12.5, -1.6]].forEach(([sx, sz]) => {
-        const silo = new THREE.Group();
-        silo.position.set(sx, 0, sz);
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.18, 4.4, 18), siloMat);
-        body.position.y = 2.2;
-        body.castShadow = true;
-        body.receiveShadow = true;
-        silo.add(body);
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), hoopMat);
-        dome.position.y = 4.4;
-        dome.castShadow = true;
-        silo.add(dome);
-        [1.1, 2.2, 3.3].forEach((hy) => {
-          const hoop = new THREE.Mesh(new THREE.TorusGeometry(1.17, 0.045, 6, 20), hoopMat);
-          hoop.rotation.x = Math.PI / 2;
-          hoop.position.y = hy;
-          silo.add(hoop);
-        });
-        this.scalePropsGroup.add(silo);
+      // Commercial 57 ha Farm: Clean, cohesive modern agri-tech layout (zero clutter!)
+      const whiteWall = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+      const blueRoof = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 });
+      const slateTrim = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.65 });
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xbae6fd,
+        transparent: true,
+        opacity: 0.42,
+        roughness: 0.12,
+        metalness: 0.08,
       });
 
-      // Stylized 3D Commercial Tractor parked on the left meadow
-      const tractor = new THREE.Group();
-      tractor.position.set(-8.6, 0, 2.5);
-      tractor.rotation.y = 0.55;
-      const greenBody = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 });
-      const yellowRim = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
-      const tireMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.2, metalness: 0.2 });
-
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.72, 0.88), greenBody);
-      hood.position.set(0.35, 0.85, 0);
-      hood.castShadow = true;
-      tractor.add(hood);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 0.96), glassMat);
-      cab.position.set(-0.55, 1.38, 0);
-      cab.castShadow = true;
-      tractor.add(cab);
-      const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 1.06), greenBody);
-      cabRoof.position.set(-0.55, 1.94, 0);
-      tractor.add(cabRoof);
-      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.75, 8), tireMat);
-      exhaust.position.set(0.75, 1.48, 0.3);
-      tractor.add(exhaust);
-
-      // Rear big wheels & front small wheels
-      [[-0.55, 0.52, 0.58, 0.52], [-0.55, 0.52, -0.58, 0.52], [0.78, 0.34, 0.52, 0.34], [0.78, 0.34, -0.52, 0.34]].forEach(([wx, wy, wz, rad]) => {
-        const tire = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 0.28, 14), tireMat);
-        tire.rotation.x = Math.PI / 2;
-        tire.position.set(wx, wy, wz);
-        tire.castShadow = true;
-        const rim = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.5, rad * 0.5, 0.3, 10), yellowRim);
-        rim.rotation.x = Math.PI / 2;
-        rim.position.set(wx, wy, wz);
-        tractor.add(tire, rim);
+      // 1) Clean Modern Glass Greenhouse neatly aligned on the left side (replaces clunky tractor)
+      const gh = new THREE.Group();
+      gh.position.set(-9.4, 0, 2.2);
+      const ghBase = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.36, 2.3), whiteWall);
+      ghBase.position.y = 0.18;
+      ghBase.castShadow = true;
+      ghBase.receiveShadow = true;
+      gh.add(ghBase);
+      const ghGlass = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.35, 2.1), glassMat);
+      ghGlass.position.y = 1.02;
+      gh.add(ghGlass);
+      // Crisp white roof frame & pitched glass roof
+      const ghRoof = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 3.28, 3), glassMat);
+      ghRoof.rotation.z = Math.PI / 2;
+      ghRoof.rotation.x = Math.PI / 6;
+      ghRoof.scale.set(0.65, 1, 1);
+      ghRoof.position.y = 2.02;
+      gh.add(ghRoof);
+      // Tidy green seedling beds visible inside the glass greenhouse
+      const bedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 });
+      [-0.5, 0.5].forEach((bz) => {
+        const bed = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.28, 0.58), bedMat);
+        bed.position.set(0, 0.5, bz);
+        gh.add(bed);
       });
-      this.scalePropsGroup.add(tractor);
+      this.scalePropsGroup.add(gh);
 
-      // NASA Precision Ag Telemetry Mast & Rotating Dish
-      const mastGroup = new THREE.Group();
-      mastGroup.position.set(-7.6, 0, 5.2);
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.2, 8), siloMat);
-      pole.position.y = 1.6;
-      pole.castShadow = true;
-      mastGroup.add(pole);
-      const solar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.65), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4, roughness: 0.25 }));
-      solar.position.set(0.45, 2.0, 0);
-      solar.rotation.z = -0.45;
-      mastGroup.add(solar);
+      // 2) Single sleek White Grain Silo with matching Blue Conical Roof tucked neatly behind the red barn
+      const silo = new THREE.Group();
+      silo.position.set(11.6, 0, -5.0);
+      const siloBase = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.28, 0.3, 18), slateTrim);
+      siloBase.position.y = 0.15;
+      const siloBody = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 3.4, 18), whiteWall);
+      siloBody.position.y = 2.0;
+      siloBody.castShadow = true;
+      siloBody.receiveShadow = true;
+      const siloRoof = new THREE.Mesh(new THREE.ConeGeometry(1.26, 1.05, 18), blueRoof);
+      siloRoof.position.y = 4.22;
+      siloRoof.castShadow = true;
+      silo.add(siloBase, siloBody, siloRoof);
+      this.scalePropsGroup.add(silo);
+
+      // 3) 4 Minimalist White IoT Soil/Weather Corner Posts framing the 57 ha field + compact Back-Center Solar Weather Station
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.7 });
+      [[-5.8, -5.2], [5.8, -5.2], [-5.8, 5.2], [5.8, 5.2]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 1.15, 8), whiteWall);
+        post.position.set(px, 0.575, pz);
+        post.castShadow = true;
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), ledMat);
+        cap.position.set(px, 1.2, pz);
+        this.scalePropsGroup.add(post, cap);
+      });
+
+      const station = new THREE.Group();
+      station.position.set(0, 0, -6.8);
+      const stPad = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.14, 1.0), slateTrim);
+      stPad.position.y = 0.07;
+      const stPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 8), whiteWall);
+      stPole.position.y = 1.15;
+      stPole.castShadow = true;
+      const stSolar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.05, 0.55), blueRoof);
+      stSolar.position.set(0.35, 1.45, 0);
+      stSolar.rotation.z = -0.38;
+      station.add(stPad, stPole, stSolar);
 
       this.satDishGroup = new THREE.Group();
-      this.satDishGroup.position.set(0, 3.25, 0);
-      const dish = new THREE.Mesh(new THREE.SphereGeometry(0.65, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), siloMat);
+      this.satDishGroup.position.set(0, 2.28, 0);
+      const dish = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), whiteWall);
       dish.rotation.x = Math.PI * 0.72;
       this.satDishGroup.add(dish);
-      mastGroup.add(this.satDishGroup);
-      this.scalePropsGroup.add(mastGroup);
+      station.add(this.satDishGroup);
+      this.scalePropsGroup.add(station);
     }
   }
 

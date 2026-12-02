@@ -1,4 +1,4 @@
-import { Farm3DScene } from './farm-3d.js?v=20261202d';
+import { Farm3DScene } from './farm-3d.js?v=20261202e';
 import {
   attachAutoAnimate,
   bindThemeToggle,
