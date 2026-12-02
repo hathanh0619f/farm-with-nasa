@@ -887,27 +887,7 @@ export class Farm3DScene {
       troughG.add(troughBox);
       this.scalePropsGroup.add(troughG);
 
-      // 3 Cute Spotted Cows in the white-fenced pasture
-      const spotMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-      [[-5.8, -8.3, 0.4], [-4.1, -9.0, -0.6], [-3.2, -7.8, 2.3]].forEach(([cx, cz, ry]) => {
-        const cow = new THREE.Group();
-        cow.position.set(cx, 0, cz);
-        cow.rotation.y = ry;
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.56, 0.52), whiteTrimMat);
-        body.position.y = 0.54;
-        body.castShadow = true;
-        const spot = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.54), spotMat);
-        spot.position.set(-0.08, 0.58, 0);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.38), whiteTrimMat);
-        head.position.set(0.56, 0.68, 0);
-        cow.add(body, spot, head);
-        [[-0.3, -0.16], [-0.3, 0.16], [0.3, -0.16], [0.3, 0.16]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.3, 0.11), spotMat);
-          leg.position.set(lx, 0.15, lz);
-          cow.add(leg);
-        });
-        this.scalePropsGroup.add(cow);
-      });
+      // (Purchased livestock appear here automatically when player buys animals & lets them graze!)
 
       // 2) Tall Pale-Grey Cylindrical Grain Silo tucked right behind the red barn
       const siloMat = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.55 });
@@ -923,22 +903,9 @@ export class Farm3DScene {
       silo.add(sBody, sDome);
       this.scalePropsGroup.add(silo);
 
-      // 3) Secondary Red Shed + Fenced Pig Pen on the far right
+      // 3) Secondary Red Shed + Fenced Enclosure on the far right (purchased animals graze here!)
       addMiniRedShed(13.6, -4.4, 0.95);
       addFenceRect(13.5, -1.6, 3.6, 3.0, woodFenceMat, false);
-      const pigMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.7 });
-      [[12.8, -1.7, 0.5], [14.1, -1.3, -0.8], [13.5, -2.3, 1.9]].forEach(([px, pz, ry]) => {
-        const pig = new THREE.Group();
-        pig.position.set(px, 0, pz);
-        pig.rotation.y = ry;
-        const pb = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.4), pigMat);
-        pb.position.y = 0.32;
-        pb.castShadow = true;
-        const ph = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.3, 0.32), pigMat);
-        ph.position.set(0.36, 0.38, 0);
-        pig.add(pb, ph);
-        this.scalePropsGroup.add(pig);
-      });
 
       // 4) Large Blue Farm Pond surrounded by 4 Orange Trees on the lower-right
       addPond(10.6, 3.5, 1.95);
@@ -1596,59 +1563,30 @@ export class Farm3DScene {
       }
     });
 
-    // Rebuild Built Livestock Barns & Animals (toggle inside barn vs outside pasture)
+    // Rebuild Purchased Livestock ONLY (sheltered inside roofed red barn vs grazing outside in fenced pastures)
     while (this.barnAnimalsGroup.children.length) {
       this.barnAnimalsGroup.remove(this.barnAnimalsGroup.children[0]);
     }
     this.animalEntries = [];
 
     const builtBarns = this.farm.barns || [];
-    const mainAnimals = builtBarns.slice(0, 3).map((b) => b.livestockId);
-    mainAnimals.forEach((lid, i) => {
-      const a = this._createMiniAnimal(lid);
-      const homePos = new THREE.Vector3(9.2 + i * 0.9, 0, -1.6 + (i % 2) * 0.6);
-      const pasturePos = new THREE.Vector3(9.0 + i * 1.1, 0.2, 2.2 + (i % 2) * 1.4);
-      a.position.copy(this.animalsOutside ? pasturePos : homePos);
-      this.barnAnimalsGroup.add(a);
-      this.animalEntries.push({ mesh: a, homePos, pasturePos });
-    });
-
-    const extraSlots = [
-      [13.8, -3.5],
-      [13.8, 0.1],
-      [7.4, -6.8],
-      [11.2, -6.8],
-      [13.8, 3.8],
+    const isComm = (this.farm.scaleMode || 'commercial') !== 'smallholder';
+    const commSpots = [
+      [-5.6, -8.3], [13.3, -1.6], [-3.8, -8.8], [14.1, -2.2], [-2.8, -7.8], [8.8, 3.2],
     ];
-    builtBarns.slice(1, 6).forEach((b, idx) => {
-      const [bx, bz] = extraSlots[idx];
-      const coop = new THREE.Group();
-      coop.position.set(bx, 0, bz);
-      const wallCol = b.livestockId === 'duck' ? 0xf59e0b : 0x991b1b;
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(2.1, 1.35, 1.8),
-        new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.85 })
-      );
-      body.position.y = 0.68;
-      body.castShadow = true;
-      body.receiveShadow = true;
-      body.userData = { kind: 'barn' };
-      const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(1.7, 0.95, 4),
-        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78 })
-      );
-      roof.position.y = 1.82;
-      roof.rotation.y = Math.PI / 4;
-      roof.castShadow = true;
-      roof.userData = { kind: 'barn' };
-      coop.add(body, roof);
-      this.clickables.push(body, roof);
-      this.gridGroup.add(coop);
+    const smallSpots = [
+      [9.0, 2.1], [10.8, 2.0], [8.5, 3.8], [11.5, 3.6], [9.6, 4.7], [11.0, 4.6],
+    ];
+    const spots = isComm ? commSpots : smallSpots;
 
+    builtBarns.slice(0, 6).forEach((b, idx) => {
       const animal = this._createMiniAnimal(b.livestockId);
-      const homePos = new THREE.Vector3(bx, 0, bz + 1.35);
-      const pasturePos = new THREE.Vector3(9.4 + (idx % 2) * 1.6, 0.2, 3.6 + (idx % 3) * 0.9);
+      // Home is strictly INSIDE the roofed red barn (8.8, 0.1, -3.4)
+      const homePos = new THREE.Vector3(8.8, 0.1, -3.4);
+      const [px, pz] = spots[idx % spots.length];
+      const pasturePos = new THREE.Vector3(px, 0.2, pz);
       animal.position.copy(this.animalsOutside ? pasturePos : homePos);
+      animal.visible = Boolean(this.animalsOutside);
       this.barnAnimalsGroup.add(animal);
       this.animalEntries.push({ mesh: animal, homePos, pasturePos });
     });
@@ -2049,11 +1987,13 @@ export class Farm3DScene {
       this.snowParticles.visible = false;
     }
 
-    // Smoothly animate barn animals between inside-barn and pasture
+    // Smoothly animate purchased livestock between roofed barn (hidden inside) and outside pasture
     this.animalEntries.forEach(({ mesh, homePos, pasturePos }) => {
       const target = this.animalsOutside ? pasturePos : homePos;
-      mesh.position.x += (target.x - mesh.position.x) * Math.min(1, dt * 3.5);
-      mesh.position.z += (target.z - mesh.position.z) * Math.min(1, dt * 3.5);
+      mesh.position.x += (target.x - mesh.position.x) * Math.min(1, dt * 4.5);
+      mesh.position.z += (target.z - mesh.position.z) * Math.min(1, dt * 4.5);
+      const distHome = Math.hypot(mesh.position.x - homePos.x, mesh.position.z - homePos.z);
+      mesh.visible = Boolean(this.animalsOutside) || distHome > 1.3;
       const ph = mesh.userData.phase || 0;
       mesh.position.y = target.y + Math.max(0, Math.sin(this.time * 3 + ph) * 0.04);
     });

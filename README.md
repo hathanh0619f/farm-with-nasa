@@ -13,21 +13,20 @@ An interactive, kid-friendly, multi-language 3D educational farming simulation p
 | 📚 Scientific & Design Docs | [`docs/SPEC_v3.0.md`](docs/SPEC_v3.0.md) · [`docs/METHOD.md`](docs/METHOD.md) · [`docs/VALIDATION.md`](docs/VALIDATION.md) · [`docs/CREDITS.md`](docs/CREDITS.md) · [`docs/AI_DISCLOSURE.md`](docs/AI_DISCLOSURE.md) |
 | 🏆 Submission & Team SIRIUS | [`docs/SUBMISSION_SUMMARY.md`](docs/SUBMISSION_SUMMARY.md) · [`docs/TEAM.md`](docs/TEAM.md) · [**Preparation Repo**](https://github.com/hathanh0619f/farm-with-nasa-preparation) |
 
-## Key Features (v3.0 Final)
+## Key Features (v3.1 Final)
 
-- **Real Satellite World Map + 5 Global Climate Zones:** Uses `Esri World Imagery` + `World Boundaries & Places` (zoom 2 shows all 5 color-coded climate zones globally; zoom 8–18 reveals real houses, roads, and farm plots) plus 5 curated stations (*Mekong Delta, Tamale Sahel Ghana, Mildura Australia, Bordeaux France, Iowa USA*) and GPS lookup.
-- **Interactive Cozy 3D Farm (`Three.js`, bundled locally):**
-  - Starts with **9 empty plots (57 ha)** and **500 Coins** (no login wall). Players pick **1 crop** in-game to sow across all 9 plots (6–11 week maturity cycle). Leaving all 9 plots empty warns on Week-End and scores **0 / 100** after 7 weeks.
-  - **Visible 3D Farm Structures:** Building `🌾 Mulch` renders golden straw rows (`-22%` evaporation), `🛡️ Levee` wraps raised stone-and-grass walls around the 9 plots (flood protection), and `❄️ Barn Cooler` mounts a spinning fan on the red barn roof!
-  - **3D Meadow Flowers:** Click open meadow grass outside the field (never the farmhouse!) to plant 3D marigolds, sunflowers, or native blooms.
-- **NASA Satellite Feed & Weekly Water-Balance Gameplay:**
-  - **MOD16 ETc vs GPM 7-day Forecast (±15%)** against a **fixed 900 m³ seasonal water budget** — over-irrigating during rain causes root hypoxia (`-8%` yield); skipping dry weeks causes drought stress (`-14%`).
-  - **HLS 30 m vs MODIS 250 m & SMAP 5 cm Ground-Truthing:** Switch from blurred 250 m to sharp 30 m NDVI to spot localized stressed plots and cure them before pests spread (`-12%` yield/wk).
-  - **Satellite Detective Bonus (`+10 Coins`):** Actively inspecting satellite layers before ending the week earns research coins and boosts the **NASA Data Skill** score.
-  - **Last-Week Review & Alerts:** Every week shows concrete `✅` good decisions and `⚠️` mistakes at the top of the right NASA panel.
-- **Honest 4-Pillar Scoring, 5 Badges, Climate Twin & Real 10-Year Stress-Test:**
+- **Real Satellite World Map, Polygon Land Mask & Live NASA APIs:** Uses `Esri World Imagery` + `World Boundaries & Places` (zoom 2 shows 5 color-coded climate zones filtered cleanly to landmasses; zoom 8–18 reveals real houses, roads, and farm plots), 5 curated stations (*Mekong Delta, Tamale Sahel Ghana, Mildura Australia, Bordeaux France, Iowa USA*), live **NASA POWER Climatology & Daily API** for custom coordinates/GPS, and live **NASA GIBS WMTS** tiles (`MODIS_Terra_NDVI_8Day`, `IMERG_Precipitation_Rate`, `SMAP_L4_Analyzed_Root_Zone_Soil_Moisture`) with offline fallback.
+- **Smallholder (1.8 ha) vs. Commercial (57 ha) Distinct 3D Farms (`Three.js`, bundled locally):**
+  - **Smallholder (1.8 ha · 420 Coins · 450 m³ water):** Cozy orchard with 3 apple trees, fenced garden patch, small red tool shed, fenced pond with 2 orange trees; higher coarse-satellite uncertainty requiring Ground-Truthing (`±3%`), `1.0×` runoff penalty.
+  - **Commercial (57 ha · 500 Coins · 900 m³ water):** White-fenced cow pasture with red-roofed feeding shelter, pale-grey grain silo, secondary red shed & fenced yard, large blue pond with 4 orange trees; `1.6×` nitrogen runoff & over-irrigation penalty.
+  - **Purchased-Only Livestock & Roofed Barn Shelter:** Starts at `0/6` with zero animals outside (`?demo=1` starts with `2/6` grazing). Clicking **🏠 In Barn** shelters every animal inside the roofed red barn; clicking **🌿 Pasture** lets them graze outside.
+  - **Visible 3D Farm Structures & Meadow Flowers:** Building `🌾 Mulch` renders straw rows (`-22%` evaporation), `🛡️ Levee` wraps stone-and-grass walls around the 9 plots, `❄️ Barn Cooler` mounts a spinning fan on the barn roof, and clicking open grass plants 3D flowers.
+- **Honest NASA Satellite Feed & Non-Spoiler Discovery:**
+  - Transparent separation of **Real NASA API observations** (`NASA POWER`, `GIBS WMTS`) vs. **Educational Simulation Models** (modeled `ETc*`, 7-day rain forecast* `±15%`, `MODIS 250 m` vs `HLS 30 m` contrast).
+  - **True MODIS 250 m vs HLS 30 m Discovery:** Coarse 250 m blurs all 9 plots without spoiling which plot is stressed — switch to sharp 30 m HLS + NDVI (`+10 Coins` Satellite Detective bonus) and Ground-Truth (`±3%`) before pests spread (`-12%` yield/wk).
+- **4-Pillar Score, Same-Season Benchmark, Reflection Mini-Quiz & 10-Year Stress-Test:**
   - Sustainability Score (`0–100`): **Actual Yield (35%) + Water Saving (20%) + Clean Env (20%) + NASA Data Skill (25%)**. Idle or empty runs cannot farm fake points.
-  - Unlocks **5 NASA Space Farmer Badges**, shows your **NASA Climate Twin** (`findClimateTwin`), and replays **your exact chosen crop, structures, and weekly decisions** across 10 independent NASA POWER years (**2006–2015**).
+  - **Same-Season Counterfactual Benchmark:** Compares your NASA-guided run directly against **Traditional Blind Farming** on the exact same NASA weather season, plus a **1-Question NASA Reflection Mini-Quiz**, **Replay Same Year**, **Print / PDF Export**, 5 Badges, **Climate Twin**, and **10-Year Independent Stress-Test (2006–2015)** using real `ALLSKY_SFC_SW_DWN` solar radiation.
 - **Dual-Mode Web Audio & Full Local Bundling:**
   - Unified `🔊 / 🔇` toggle beside the Day/Night button on all pages (`ambient` space pad on Intro/Home/Data/Setup/Report; cozy upbeat `farm` soundtrack + SFX inside the 3D farm).
   - `Three.js` and `Leaflet` bundled locally in `frontend/vendor/` for instant cross-browser loading and zero CDN failures.

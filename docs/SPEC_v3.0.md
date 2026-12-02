@@ -1,6 +1,6 @@
 # FARM WITH NASA — NHÓM SIRIUS
 
-**TÀI LIỆU THIẾT KẾ & ĐẶC TẢ HỆ THỐNG WEB GAME GIÁO DỤC 3D (PHIÊN BẢN CHÍNH THỨC v3.0)**
+**TÀI LIỆU THIẾT KẾ & ĐẶC TẢ HỆ THỐNG WEB GAME GIÁO DỤC 3D (PHIÊN BẢN CHÍNH THỨC v3.1)**
 
 *Nhóm thực hiện:* Nhóm SIRIUS · Thử thách NASA Space Apps Challenge: **NASA Farm Navigators** · Trường Đại học Công nghệ - ĐHQGHN (VNU-UET) & Viện Công nghệ Hàng không Vũ trụ (SAE)
 
@@ -8,7 +8,7 @@
 
 **Tóm tắt nhanh cho Ban Giám khảo & Người đọc (Đọc 30 giây là hiểu toàn bộ game)**
 
-**SIRIUS — Farm with NASA** là web game mô phỏng nông nghiệp bền vững 3D chạy trực tiếp trên trình duyệt (không cần cài đặt, không cần đăng nhập), sử dụng 20 năm dữ liệu vệ tinh thật của NASA POWER (2006–2025). Người chơi chọn bất kỳ vùng đất nào trên bản đồ vệ tinh thực tế (chia rõ màu 5 vùng khí hậu toàn cầu), vào nông trại 3D với 9 thửa ruộng (57 ha) & 500 Xu, chọn 1 giống cây trồng phù hợp, đọc Trạm Vệ tinh NASA cố định bên phải mỗi tuần (nhu cầu nước MOD16 ETc vs mưa GPM ±15%, ẩm đất SMAP 5 cm, ảnh nét HLS 30 m vs MODIS 250 m, nhiệt THI) để ra quyết định tưới/bón phân/chăn nuôi/xây công trình ở bên trái, nhận chấm điểm công bằng 4 trụ cột (0–100) và kiểm chứng chính chiến thuật của mình qua 10 năm dữ liệu NASA độc lập (2006–2015).
+**SIRIUS — Farm with NASA** là web game mô phỏng nông nghiệp bền vững 3D chạy trực tiếp trên trình duyệt (không cần cài đặt, không cần đăng nhập), sử dụng 20 năm dữ liệu vệ tinh thật của **NASA POWER (2006–2025)** và lớp bản đồ **NASA GIBS WMTS**. Người chơi chọn bất kỳ vùng đất liền nào trên bản đồ vệ tinh thực tế (lọc chuẩn theo đa giác lục địa, gọi trực tiếp NASA POWER Daily cho tọa độ tự do), chọn năm (2016–2024) và chọn **Quy mô Canh tác** (**Nông hộ nhỏ 1.8 ha** vs. **Trang trại lớn 57 ha** với 2 bối cảnh 3D riêng biệt), gieo 1 giống cây cho 9 thửa, quản lý vật nuôi (chỉ xuất hiện ngoài bãi khi đã mua và cho thả, ấn Về chuồng sẽ trú kín trong chuồng có mái), đọc Trạm Vệ tinh NASA cố định bên phải mỗi tuần (nhu cầu nước ETc* mô hình vs dự báo mưa 7d* ±15%, ẩm đất SMAP 5 cm, tự khám phá MODIS 250 m vs HLS 30 m không lộ đáp án, nhiệt THI), nhận chấm điểm 4 trụ cột (0–100), **Đối chứng trực tiếp với Canh tác mù cùng mùa vụ**, trả lời **Câu hỏi Phản tư NASA**, xuất **PDF minh chứng** và kiểm chứng chính chiến thuật của mình qua **10 năm dữ liệu NASA độc lập (2006–2015)** dùng bức xạ mặt trời thật (`ALLSKY_SFC_SW_DWN`).
 
 ---
 

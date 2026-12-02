@@ -1,4 +1,4 @@
-import { Farm3DScene } from './farm-3d.js?v=20261202f';
+import { Farm3DScene } from './farm-3d.js?v=20261202g';
 import {
   attachAutoAnimate,
   bindThemeToggle,
@@ -345,7 +345,12 @@ function initAuthGate() {
       goodMoves: [state.lang === 'vi' ? '✅ Tận dụng mưa GPM tốt, giữ Quỹ nước ổn định!' : '✅ Used GPM rain wisely to protect Water Budget!'],
       mistakes: [state.lang === 'vi' ? '⚠️ Thửa #6 xuất hiện đốm vàng cục bộ — bật 🌿 NDVI + HLS 30 m để soi và bấm 🔍 Thăm đồng!' : '⚠️ Plot #6 has localized stress — toggle 🌿 NDVI + HLS 30 m and Ground-Truth!'],
     };
-    state.farm.barns = [{ id: 'demo_duck', livestockId: 'duck', hasCooler: false, health: 1.0 }];
+    state.farm.barns = [
+      { id: 'demo_cow', livestockId: 'dairy_cow', hasCooler: false, health: 1.0 },
+      { id: 'demo_duck', livestockId: 'duck', hasCooler: false, health: 1.0 },
+    ];
+    state.farm.animalsOutside = true;
+    if (state.farmCanvas) state.farmCanvas.setAnimalsOutside(true);
     state.farm.grid.forEach((t, i) => {
       t.cropId = 'rice';
       t.gdd = 1240;

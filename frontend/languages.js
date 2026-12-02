@@ -81,18 +81,18 @@ const EN_BASE = {
 
   howTitle: 'How to Play (4 Easy Steps)',
   howSteps: [
-    ['Step 1 · Pick Your Land on Real Satellite Map', 'Explore the real Esri World Imagery satellite map (color-coded into 5 global climate zones, zoomable down to real houses and fields) to inspect rainfall, temperature, and matching crops.'],
-    ['Step 2 · Choose 1 Crop for All 9 Plots (57 ha)', 'Enter your 3D farm with 500 Coins and 9 empty plots! Pick 1 crop to sow across all 9 plots, raise circular livestock, build 3D Mulch / Levees / Barn Cooler, and click open grass to plant 3D flowers.'],
-    ['Step 3 · Read NASA Satellites Weekly (+10 Coins)', 'Inspect the fixed right-hand NASA panel each week (MOD16 ETc vs GPM ±15% rain, SMAP 5 cm, sharp HLS 30 m vs MODIS 250 m, THI heat, and Last-Week Review) before acting on the left!'],
-    ['Step 4 · Harvest, Badges & 10-Yr Stress-Test', 'Track your bottom Harvest Progress Bar, unlock 5 NASA Space Farmer Badges, compare your Climate Twin, and stress-test YOUR actual decisions across 10 NASA years (2006–2015).'],
+    ['Step 1 · Pick Your Land & Farm Scale (1.8 ha vs 57 ha)', 'Explore the real Esri World Imagery satellite map (5 color-coded climate zones, live NASA POWER Climatology & Daily API for custom coordinates), pick a year (2016–2024), and choose Smallholder (1.8 ha) or Commercial (57 ha) scale.'],
+    ['Step 2 · Enter Your Distinct 3D Farm & Sow 9 Plots', 'Smallholder features a cozy orchard & garden (420 Coins · 450 m³); Commercial features a silo, fenced pastures & orange pond (500 Coins · 900 m³). Sow 1 crop across all 9 plots, buy livestock (0–6) and shelter them inside the roofed barn when THI is high!'],
+    ['Step 3 · Inspect NASA Satellites Weekly (+10 Coins)', 'Compare modeled crop water need (ETc*) vs 7-day rain forecast* (±15%), check SMAP 5 cm, switch from blurred MODIS 250 m to sharp HLS 30 m to spot stressed plots, open live NASA GIBS WMTS tiles, and Ground-Truth (±3%).'],
+    ['Step 4 · Benchmark, Mini-Quiz & 10-Yr Stress-Test', 'Compare your NASA-guided run directly against Traditional Blind Farming on the same season, answer a 1-question NASA Reflection Mini-Quiz, export a PDF report, and stress-test your strategy across 10 independent years (2006–2015).'],
   ],
 
   mechTitle: 'How NASA Data Shapes Your Farm',
   mechCards: [
-    ['💧 900 m³ Water Budget, MOD16 ETc & GPM Rain', 'Your farm has a fixed 900 m³ seasonal water budget! Compare crop water need (MOD16 ETc) against GPM 7-day rain (±15%): skip watering before heavy rain, or irrigate on dry weeks so crops never wilt.'],
-    ['🔍 HLS 30 m vs MODIS 250 m & Ground-Truthing', 'Coarse 250 m pixels blur all 9 plots together, while sharp 30 m HLS reveals localized pest/drought spots! Inspect satellite layers (+10 Coins) and Ground-Truth (±3%) before pests spread (-12% yield/wk).'],
-    ['🐾 Livestock, 3D Structures & Heat THI', 'Livestock earn weekly Coins and free Organic Manure (zero runoff!). Build visible 3D Mulch (-22% evaporation), Levees (storm protection), and Barn Cooler when NASA THI ≥ 78.'],
-    ['🏆 Honest 4-Pillar Score (0–100)', 'Scored on Actual Yield (35%) + Water Saving (20%) + Clean Env (20%) + NASA Data Skill (25%). Leaving fields empty scores 0 and loses 0/10 years — smart NASA farming wins 8–10/10 years!'],
+    ['💧 Water Budget, Crop ETc* & Rain Forecast*', 'Your farm has a fixed seasonal water budget (450 m³ Smallholder / 900 m³ Commercial)! Compare modeled crop ETc* against 7-day rain forecast* (±15%): skip watering before heavy rain, or irrigate on dry weeks so crops never wilt.'],
+    ['🔍 True MODIS 250 m vs HLS 30 m Discovery', 'Coarse 250 m pixels blur all 9 plots without spoiling which plot is stressed — switch to sharp 30 m HLS + NDVI (+10 Coins) and Ground-Truth (±3%) before pests spread (-12% yield/wk).'],
+    ['🐾 Scale Modes, Livestock Shelter & 3D Defenses', 'Smallholder (1.8 ha) relies heavily on Ground-Truthing, while Commercial (57 ha) faces 1.6× nitrogen runoff penalties. Buy livestock (0–6), move them inside the roofed barn at THI ≥ 78, and build visible 3D Mulch / Levees / Barn Cooler.'],
+    ['🏆 4-Pillar Score, Same-Season Benchmark & Mini-Quiz', 'Scored on Actual Yield (35%) + Water (20%) + Clean Env (20%) + NASA Skill (25%), benchmarked directly against Blind Routine farming, plus a NASA Reflection Mini-Quiz & 10-year Stress-Test (2006–2015)!'],
   ],
 
   dataTitle: 'Selected NASA Resources Used',
@@ -174,18 +174,18 @@ const VI_TEXT = {
 
   howTitle: 'Cách chơi thật dễ (4 bước)',
   howSteps: [
-    ['Bước 1 · Chọn Vùng đất trên Bản đồ Vệ tinh thật', 'Khám phá bản đồ vệ tinh thực tế Esri World Imagery (chia rõ màu 5 vùng khí hậu toàn cầu, phóng to thấy rõ nhà và thửa ruộng) để xem nhiệt độ, lượng mưa và gợi ý cây trồng.'],
-    ['Bước 2 · Vào Nông trại 3D & Gieo 1 giống cho 9 thửa', 'Bắt đầu với 500 Xu và 9 thửa ruộng trống (57 ha)! Chọn 1 giống cây gieo đồng loạt cả 9 thửa, nuôi vật nuôi tuần hoàn, xây Phủ rơm / Bờ bao / Làm mát 3D và bấm bãi cỏ trống để trồng hoa trang trí.'],
-    ['Bước 3 · Soi Vệ tinh NASA mỗi tuần (+10 Xu)', 'Mỗi tuần xem Trạm Vệ tinh cố định bên phải (nhu cầu nước MOD16 ETc vs mưa GPM ±15%, ẩm đất SMAP 5 cm, ảnh nét HLS 30 m, nhiệt THI & Đánh giá tuần trước) rồi ra quyết định bên trái!'],
-    ['Bước 4 · Thu hoạch, Huy hiệu & Kiểm chứng 10 năm', 'Theo dõi thanh tiến trình thu hoạch, mở khóa 5 Huy hiệu Nông dân Vũ trụ, đối chiếu Bản sao Khí hậu NASA và kiểm chứng chính chiến thuật của bạn qua 10 năm thật (2006–2015).'],
+    ['Bước 1 · Chọn Vùng đất & Quy mô (1.8 ha vs 57 ha)', 'Khám phá bản đồ vệ tinh Esri (5 vùng khí hậu lọc chuẩn theo đất liền, gọi trực tiếp NASA POWER Daily khi bấm tọa độ bất kỳ), chọn năm 2016–2024 và chọn quy mô Nông hộ nhỏ (1.8 ha) hoặc Trang trại lớn (57 ha).'],
+    ['Bước 2 · Vào Nông trại 3D riêng biệt & Gieo 9 thửa', 'Nông hộ nhỏ có vườn táo & ao rào ấm cúng (420 Xu · 450 m³); Trang trại lớn có Silo, bãi bò rào trắng & ao cam (500 Xu · 900 m³). Gieo 1 giống cho 9 thửa, mua vật nuôi (0–6) và đưa vào chuồng có mái khi nắng nóng THI cao!'],
+    ['Bước 3 · Soi Vệ tinh NASA & Ảnh thật GIBS (+10 Xu)', 'Đối chiếu nhu cầu nước ETc* với dự báo mưa 7d* (±15%), xem SMAP 5 cm, chuyển từ MODIS 250 m (gộp mờ không lộ đáp án) sang HLS 30 m, mở ảnh vệ tinh thật NASA GIBS WMTS và bấm Thăm đồng (±3%).'],
+    ['Bước 4 · Đối chứng, Mini-Quiz & Kiểm chứng 10 năm', 'So sánh trực tiếp kết quả của bạn với Canh tác truyền thống trên cùng mùa vụ, trả lời 1 câu hỏi phản tư NASA, bấm Xuất PDF minh chứng hoặc Chơi lại cùng năm này, và Stress-Test 10 năm (2006–2015).'],
   ],
 
   mechTitle: 'Bí kíp Dùng Dữ liệu NASA & Tính điểm',
   mechCards: [
-    ['💧 Quỹ nước 900 m³, MOD16 ETc & Mưa GPM', 'Nông trại chỉ có Quỹ nước cố định 900 m³ cả mùa! So sánh nhu cầu cây (MOD16 ETc) với dự báo mưa GPM (±15%): sắp mưa lớn thì tưới 0 mm tránh ngộp rễ, tuần khô hạn thì tưới cứu cây kịp thời.'],
-    ['🔍 Ảnh nét HLS 30 m, Thăm đồng & Thưởng +10 Xu', 'MODIS 250 m làm nhòe cả 9 ô, còn HLS 30 m soi rõ từng ô bị sâu/khô! Bấm soi ảnh vệ tinh (+10 Xu nghiên cứu) và bấm Thăm đồng (±3%) trước khi sâu bệnh lây lan (-12% năng suất/tuần).'],
-    ['🐾 Vật nuôi tuần hoàn, Công trình 3D & Nhiệt THI', 'Nuôi vật nuôi có thêm Xu mỗi tuần và Phân hữu cơ miễn phí (0 rửa trôi!). Xây Phủ rơm (giảm 22% bốc hơi), Bờ bao (chống úng) và Quạt làm mát chuồng hiện 3D ngay trên ruộng khi THI ≥ 78!'],
-    ['🏆 Chấm điểm công bằng 4 trụ cột (0 – 100 điểm)', 'Tính từ Năng suất thật (35%) + Tiết kiệm nước (20%) + Môi trường sạch (20%) + Ứng dụng dữ liệu NASA (25%). Bỏ ruộng trống 7 tuần = 0 điểm & thua lỗ 0/10 năm; làm nông cùng NASA đạt 8–10/10 năm lãi xanh!'],
+    ['💧 Quỹ nước cố định, Nhu cầu ETc* & Dự báo mưa*', 'Quỹ nước mùa vụ giới hạn (450 m³ Nông hộ nhỏ / 900 m³ Trang trại lớn)! So sánh ETc* (mô hình từ T2M) với dự báo mưa 7d* (±15%) để tưới đúng lúc, tránh ngộp rễ hay khô hạn.'],
+    ['🔍 Tự khám phá MODIS 250 m vs HLS 30 m & Thăm đồng', 'MODIS 250 m làm nhòe cả 9 ô và không báo lộ ô bệnh — bạn phải tự bật HLS 30 m + NDVI (+10 Xu nghiên cứu) và bấm Thăm đồng (±3%) trước khi sâu bệnh lây lan (-12% năng suất/tuần).'],
+    ['🐾 Quy mô 1.8 ha vs 57 ha, Chuồng có mái & Công trình 3D', 'Nông hộ nhỏ phụ thuộc Thăm đồng; Trang trại lớn chịu phạt rửa trôi đạm 1.6×. Vật nuôi chỉ xuất hiện ngoài bãi cỏ khi bạn mua và cho ra bãi, ấn Về chuồng sẽ trú kín trong chuồng có mái khi THI ≥ 78!'],
+    ['🏆 Chấm điểm 4 trụ cột, Đối chứng Baseline & Mini-Quiz', 'Chấm công bằng 4 trụ cột (35/20/20/25%), đối chứng trực tiếp với Canh tác mù trên cùng mùa thời tiết, kèm Câu hỏi phản tư NASA, nút Xuất PDF và kiểm chứng 10 năm (2006–2015)!'],
   ],
 
   dataTitle: 'Tài liệu NASA Tiêu biểu Đã dùng',
