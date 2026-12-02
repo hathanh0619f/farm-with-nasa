@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261201d" />
+  <link rel="stylesheet" href="./styles.css?v=20261203a" />
 </head>
 <body>
   <header class="topbar topbar-glass">
@@ -71,8 +71,8 @@
   </main>
 
   <script type="module">
-    import { resolveHomeTranslation } from './languages.js?v=20261202a';
-    import { applyDocumentLang, bindThemeToggle, getSavedLangCode } from './ui-shell.js?v=20261202a';
+    import { resolveHomeTranslation } from './languages.js?v=20261203a';
+    import { applyDocumentLang, bindThemeToggle, getSavedLangCode } from './ui-shell.js?v=20261203a';
 
     bindThemeToggle({ defaultMode: 'auto' });
     const lang = getSavedLangCode();
@@ -108,18 +108,25 @@
 
     const out = document.getElementById('api-test-output');
     document.getElementById('btn-test-power').onclick = async () => {
-      out.textContent = 'Querying NASA POWER API...';
+      out.textContent = 'Querying NASA POWER + Open-Meteo DEM Elevation APIs...';
       try {
-        const url = 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,RH2M&community=AG&longitude=105.15&latitude=9.18&format=JSON';
-        const res = await fetch(url);
-        const data = await res.json();
+        const powerUrl = 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,RH2M,WS2M,ALLSKY_SFC_SW_DWN&community=AG&longitude=105.15&latitude=9.18&format=JSON';
+        const demUrl = 'https://api.open-meteo.com/v1/elevation?latitude=9.18&longitude=105.15';
+        const [powerRes, demRes] = await Promise.all([
+          fetch(powerUrl).then((r) => r.json()),
+          fetch(demUrl).then((r) => r.json()).catch(() => null),
+        ]);
+        const p = powerRes.properties.parameter;
         out.textContent = JSON.stringify({
-          source: 'NASA POWER API (AG)',
+          source: 'NASA POWER API (AG) + Open-Meteo DEM',
           station: 'Mekong Delta (Ca Mau), Vietnam',
           coords: [9.18, 105.15],
-          T2M_ANN_C: data.properties.parameter.T2M.ANN,
-          PRECTOTCORR_ANN_mm_day: data.properties.parameter.PRECTOTCORR.ANN,
-          RH2M_ANN_pct: data.properties.parameter.RH2M.ANN,
+          T2M_ANN_C: p.T2M.ANN,
+          PRECTOTCORR_ANN_mm_day: p.PRECTOTCORR.ANN,
+          RH2M_ANN_pct: p.RH2M.ANN,
+          WS2M_ANN_ms: p.WS2M?.ANN,
+          SOLAR_ANN_MJ_m2: p.ALLSKY_SFC_SW_DWN?.ANN,
+          DEM_elevation_m: demRes?.elevation?.[0] ?? null,
         }, null, 2);
       } catch (err) {
         out.textContent = 'Live request failed or offline: ' + err.message;

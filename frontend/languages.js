@@ -104,11 +104,11 @@ const EN_BASE = {
   ],
 
   apiTitle: 'API & Technical Architecture',
-  apiDesc: 'The web game runs 100% client-side with live NASA POWER & GIBS WMTS API integration plus pre-fetched 2006–2025 JSON baselines for guaranteed offline/demo reliability:',
+  apiDesc: 'The web game runs 100% client-side with live NASA POWER, NASA GIBS WMTS, and Open-Meteo DEM Elevation API integration plus pre-fetched 2006–2025 JSON baselines for 10 global stations:',
   apiItems: [
-    ['NASA POWER Climatology & Daily REST API', 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG&longitude=105.15&latitude=9.18&format=JSON', 'Called live for both 20-year climatology and daily weather when clicking custom coordinates on the world map, cached in localStorage.'],
-    ['NASA GIBS WMTS Tile Service', 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/', 'Streams real MODIS TrueColor/NDVI, GPM IMERG precipitation, and SMAP soil moisture tiles directly onto the Leaflet Satellite Tablet (with offline fallback).'],
-    ['Deterministic Parity Core (sim-core.js ↔ engine.py)', './game.html', 'Client-side ES Module simulation validated against Python unit tests (qa/verify_repo.py) and bundled with pre-fetched 2006–2025 JSON datasets.'],
+    ['NASA POWER Climatology & Daily REST API', 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M&community=AG&longitude=105.15&latitude=9.18&format=JSON', 'Called live for 20-year climatology & daily weather (incl. WS2M 2m wind & daily solar) when clicking custom coordinates or GPS on the world map, cached in localStorage.'],
+    ['Open-Meteo DEM / Open-Elevation API', 'https://api.open-meteo.com/v1/elevation?latitude=9.18&longitude=105.15', 'Queries real elevation (m) & 5-point terrain slope (°) at any custom coordinate or GPS location, with Open-Elevation fallback and localStorage caching.'],
+    ['NASA GIBS WMTS & Deterministic Core (sim-core.js ↔ engine.py)', 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/', 'Streams real MODIS NDVI, GPM IMERG & SMAP tiles into Leaflet alongside our Python-verified simulation core (8/8 QA tests) and 10-station 2006–2025 datasets.'],
   ],
 
   devTitle: 'Members of SIRIUS (VNU-UET & SAE)',
@@ -197,11 +197,11 @@ const VI_TEXT = {
   ],
 
   apiTitle: 'API & Kiến trúc Kỹ thuật',
-  apiDesc: 'Web game chạy hoàn toàn phía trình duyệt, kết hợp gọi API NASA POWER & GIBS WMTS trực tiếp và bộ dữ liệu JSON thật 2006–2025 tải sẵn:',
+  apiDesc: 'Web game chạy hoàn toàn phía trình duyệt, kết hợp gọi trực tiếp NASA POWER, NASA GIBS WMTS, Open-Meteo DEM (địa hình) và bộ dữ liệu JSON thật 2006–2025 cho 10 trạm toàn cầu:',
   apiItems: [
-    ['NASA POWER Climatology & Daily REST API', 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG&longitude=105.15&latitude=9.18&format=JSON', 'Gọi trực tiếp cả khí hậu nhiều năm và dữ liệu ngày thật khi người chơi bấm tọa độ tùy chọn trên bản đồ thế giới, lưu đệm vào localStorage.'],
-    ['NASA GIBS WMTS Tile Service', 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/', 'Truyền trực tiếp lớp phủ bản đồ MODIS NDVI, lượng mưa GPM IMERG và độ ẩm đất SMAP lên Thiết bị Vệ tinh Leaflet (kèm dự phòng offline).'],
-    ['Lõi Mô phỏng Đối chứng (sim-core.js ↔ engine.py)', './game.html', 'Module JS chạy phía trình duyệt, được kiểm tra khớp 100% với engine Python (qa/verify_repo.py) và dự phòng offline qua bộ dữ liệu 2006–2025.'],
+    ['NASA POWER Climatology & Daily REST API', 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M&community=AG&longitude=105.15&latitude=9.18&format=JSON', 'Gọi trực tiếp cả khí hậu nhiều năm và dữ liệu ngày thật (gồm cả gió WS2M & bức xạ ngày) khi người chơi chấm tọa độ hoặc bật GPS, lưu đệm vào localStorage.'],
+    ['Open-Meteo DEM / Open-Elevation API', 'https://api.open-meteo.com/v1/elevation?latitude=9.18&longitude=105.15', 'Truy vấn độ cao thực tế (m) và độ dốc địa hình 5 điểm (°) tại đúng tọa độ tự do/GPS người chơi chọn, kèm dự phòng Open-Elevation và cache cục bộ.'],
+    ['NASA GIBS WMTS & Lõi Đối chứng (sim-core.js ↔ engine.py)', 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/', 'Truyền trực tiếp lớp phủ bản đồ MODIS NDVI, GPM IMERG & SMAP lên Thiết bị Vệ tinh cùng lõi mô phỏng khớp 100% Python (qa/verify_repo.py) và 10 trạm 2006–2025.'],
   ],
 
   devTitle: 'Thành viên của SIRIUS (VNU-UET & SAE)',

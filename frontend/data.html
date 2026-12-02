@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261201d" />
+  <link rel="stylesheet" href="./styles.css?v=20261203a" />
 </head>
 <body class="home-body">
   <div id="sky-backdrop" class="sky-backdrop" aria-hidden="true">
@@ -103,8 +103,8 @@
   </main>
 
   <script type="module">
-    import { resolveHomeTranslation } from './languages.js?v=20261202a';
-    import { bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261202a';
+    import { resolveHomeTranslation } from './languages.js?v=20261203a';
+    import { bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261203a';
 
     bindThemeToggle();
     populateStars('data-stars', 65);
@@ -119,7 +119,7 @@
         secNasa: '1. NASA Earth Observation Datasets & Portals',
         secAgro: '2. Agronomic Baselines, Livestock & Interactive Mapping',
         nasaItems: [
-          ['NASA POWER Project (Agroclimatology)', 'https://power.larc.nasa.gov/', '[Real NASA API] 0.5° × 0.5° (~50 km) daily & climatology time series (2006–2025): T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT, ALLSKY_SFC_SW_DWN.'],
+          ['NASA POWER Project (Agroclimatology)', 'https://power.larc.nasa.gov/', '[Real NASA API] 0.5° × 0.5° (~50 km) daily & climatology time series (2006–2025, 10 global stations): T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT, WS2M (2m wind), ALLSKY_SFC_SW_DWN.'],
           ['NASA Worldview / GIBS WMTS', 'https://worldview.earthdata.nasa.gov/', '[Real Tile API] Global Imagery Browse Services streaming MODIS TrueColor, GPM IMERG precipitation, and SMAP soil moisture tiles into the Leaflet Satellite Tablet.'],
           ['GPM IMERG Precipitation', 'https://gpm.nasa.gov/data/imerg', '[Real Observation + Modeled Forecast] Satellite precipitation (~4 h latency) used for rain-runoff alerts; 7-day forecast in-game adds ±15% modeled noise for risk training.'],
           ['SMAP L3 / Root-Zone Moisture', 'https://smap.jpl.nasa.gov/', '[Real NASA POWER GWETTOP/GWETROOT] Soil Moisture Active Passive top ~5 cm surface moisture vs deeper root-zone moisture, illustrating why Ground-Truthing (±3%) is needed.'],
@@ -144,7 +144,7 @@
         secNasa: '1. Bộ dữ liệu & Cổng Quan sát Trái Đất của NASA',
         secAgro: '2. Chuẩn Nông học, Vật nuôi & Bản đồ Tương tác',
         nasaItems: [
-          ['NASA POWER Project (Khí tượng Nông nghiệp)', 'https://power.larc.nasa.gov/', '[Dữ liệu thật API] Chuỗi dữ liệu ngày & khí hậu nhiều năm 2006–2025 lưới 0.5° × 0.5° (~50 km): T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT, ALLSKY_SFC_SW_DWN.'],
+          ['NASA POWER Project (Khí tượng Nông nghiệp)', 'https://power.larc.nasa.gov/', '[Dữ liệu thật API] Chuỗi dữ liệu ngày & khí hậu nhiều năm 2006–2025 (10 trạm toàn cầu) lưới 0.5° × 0.5°: T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, GWETTOP, GWETROOT, WS2M (gió 2m), ALLSKY_SFC_SW_DWN.'],
           ['NASA Worldview / GIBS WMTS', 'https://worldview.earthdata.nasa.gov/', '[Lớp ảnh thật WMTS] Truyền trực tiếp ảnh vệ tinh MODIS TrueColor, mưa GPM IMERG và độ ẩm đất SMAP lên bản đồ Thiết bị Vệ tinh Leaflet.'],
           ['GPM IMERG (Lượng mưa Toàn cầu)', 'https://gpm.nasa.gov/data/imerg', '[Quan trắc thật + Dự báo mô phỏng] Quan trắc mưa vệ tinh (độ trễ ~4 giờ); bản tin dự báo 7 ngày trong game là lớp mô phỏng thêm nhiễu ±15% để rèn quản trị rủi ro.'],
           ['SMAP L3 / Độ ẩm Đất (5 cm & Vùng rễ)', 'https://smap.jpl.nasa.gov/', '[Dữ liệu thật GWETTOP/GWETROOT] Vệ tinh SMAP đo lớp đất mặt 0–5 cm và tầng rễ, minh họa rõ giới hạn độ sâu và vai trò Thăm đồng (±3%).'],

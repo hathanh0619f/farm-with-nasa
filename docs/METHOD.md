@@ -33,7 +33,8 @@
 ## 2. Real NASA Data vs. Educational Simulation Boundaries (Explicitly Disclosed)
 
 - **Real NASA Data (Direct API & Pre-fetched 2006–2025):**
-  - `NASA POWER API (AG)`: 20 years of real daily records (`T2M`, `T2M_MAX`, `T2M_MIN`, `PRECTOTCORR`, `RH2M`, `GWETTOP`, `GWETROOT`) + 20-year climatology (`ALLSKY_SFC_SW_DWN`), split into `2016–2025` (gameplay) and `2006–2015` (independent stress-test). Custom map clicks also query live NASA POWER climatology and daily series.
+  - `NASA POWER API (AG)`: 20 years of real daily records across **10 global stations** (`T2M`, `T2M_MAX`, `T2M_MIN`, `PRECTOTCORR`, `RH2M`, `GWETTOP`, `GWETROOT`, `WS2M` 2m wind speed, `ALLSKY_SFC_SW_DWN` solar radiation), split into `2016–2025` (gameplay & multi-season rotation) and `2006–2015` (independent stress-test). Custom map clicks also query live NASA POWER climatology and daily series.
+  - `Open-Meteo DEM / Open-Elevation`: Real elevation (m) and 5-point terrain slope (°) queried live for custom coordinates and GPS.
   - `NASA GIBS WMTS`: Real MODIS, GPM IMERG, and SMAP map tiles streamed into the Satellite Tablet (with automatic offline canvas fallback).
 - **Educational Game Simulation Rules (Not official field advice):**
   - Short-term 7-day rain forecasts are **modeled approximations** with $\pm 10\%$–$\pm 40\%$ synthetic noise (GPM/POWER are historical observations with ~4 h to 2–3 day latency, not future weather forecasts).
