@@ -20,13 +20,14 @@ def verify_data_files() -> tuple[dict, dict]:
     assert len(profiles["crops"]) >= 8, "Expected at least 8 crops"
     assert len(profiles["flowers"]) >= 3, "Expected at least 3 ecological flowers"
     assert len(profiles["livestock"]) >= 6, "Expected at least 6 livestock profiles"
-    assert len(regions["regions"]) == 5, "Expected 5 Climate Group stations"
+    assert len(regions["regions"]) >= 10, f"Expected at least 10 global stations, got {len(regions['regions'])}"
     for r in regions["regions"]:
         assert len(r["seasons_by_year"]) == 10, f"Expected 10 years for {r['id']}"
         assert len(daily["stations"][r["id"]]) == 7305, f"Expected 7305 daily records (2006-2025) for {r['id']}"
+        assert len(daily["stations"][r["id"]][0]) >= 10, f"Expected 10-tuple (incl. WS2M & Solar) for {r['id']}"
         for yr, weeks in r["seasons_by_year"].items():
             assert len(weeks) == 12, f"Expected 12 weeks for {r['id']} {yr}"
-    print("[OK] JSON data integrity verified (5 climate groups x 7,305 daily NASA POWER records).")
+    print(f"[OK] JSON data integrity verified ({len(regions['regions'])} global stations x 7,305 daily NASA POWER records incl. WS2M & Solar).")
     return profiles, regions
 
 
@@ -78,10 +79,40 @@ def verify_python_js_parity(profiles: dict, regions: dict) -> None:
     print(f"[OK] Python vs JS parity verified (crop_kg={py_res['crop_kg']}, reward=${py_res['final_reward_usd']}, group={py_group}, grid={py_total_ha}ha).")
 
 
+def verify_v2_modules() -> None:
+    js_test = """
+    import { TutorialEngine } from './frontend/tutorial-engine.js';
+    import { CAMPAIGN_STAGES } from './frontend/campaign-config.js';
+    import { buildClimatePassport } from './frontend/climate-passport.js';
+    const tut = new TutorialEngine();
+    const wrong = tut.submitAction('KEEP_MODIS');
+    if (wrong.ok) throw new Error('Expected wrong action to fail');
+    for (const act of ['SOI_HLS_30M', 'THAM_DONG', 'TUOI_0MM', 'VE_CHUONG', 'HOAN_THANH']) {
+      const r = tut.submitAction(act);
+      if (!r.ok) throw new Error('Expected action ' + act + ' to succeed');
+    }
+    if (!tut.completed || tut.resources.coins !== 430) throw new Error('Tutorial state mismatch');
+    if (CAMPAIGN_STAGES.length !== 5) throw new Error('Expected 5 campaign stages');
+    const pp = buildClimatePassport({ t2m_annual: 27.5, rain_annual_mm: 1900, ws2m_annual_ms: 3.6, rh_monthly: [80] }, 5, 0.5, { crops: [] });
+    if (pp.hazards.length < 2) throw new Error('Expected multiple hazards detected');
+    console.log('V2_MODULES_OK');
+    """
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", js_test],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "V2_MODULES_OK" in proc.stdout, proc.stdout
+    print("[OK] Edition 2 JS modules verified (TutorialEngine 5 steps, 5-Continent Campaign, Climate Passport).")
+
+
 def main() -> None:
     profiles, regions = verify_data_files()
     subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "farm-nav/tests", "-v"], cwd=ROOT, check=True)
     verify_python_js_parity(profiles, regions)
+    verify_v2_modules()
     print("[PASS] All QA checks passed.")
 
 

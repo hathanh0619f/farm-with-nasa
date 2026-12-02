@@ -163,8 +163,10 @@ export function computeFarmSustainability(farmState) {
 }
 
 export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRows, dayIdx) {
-  // dayTuple: [YYYYMMDD, t2m, tmax, tmin, rain_mm, rh_pct, gwettop, gwetroot]
-  const [dateStr, t2m, tmax, tmin, rainMm, rhPct, gwettop, gwetroot] = dayTuple;
+  // dayTuple: [YYYYMMDD, t2m, tmax, tmin, rain_mm, rh_pct, gwettop, gwetroot, ws2m_ms?, solar_mj?]
+  const [dateStr, t2m, tmax, tmin, rainMm, rhPct, gwettop, gwetroot, ws2mRaw, solarRaw] = dayTuple;
+  const ws2m = Number.isFinite(ws2mRaw) ? ws2mRaw : 2.2;
+  const solarMj = Number.isFinite(solarRaw) ? solarRaw : 18.0;
   const thi = computeTHI(t2m, rhPct);
   const cropsMap = Object.fromEntries(profiles.crops.map((c) => [c.id, c]));
   const flowersMap = Object.fromEntries(profiles.flowers.map((f) => [f.id, f]));
@@ -174,7 +176,7 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
     ...farmState,
     dayIdx: dayIdx + 1,
     dateStr,
-    lastObs: { dateStr, t2m, tmax, tmin, rainMm, rhPct, gwettop, gwetroot, thi },
+    lastObs: { dateStr, t2m, tmax, tmin, rainMm, rhPct, gwettop, gwetroot, ws2m, solarMj, thi },
     alerts: [],
   };
 
@@ -189,9 +191,11 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
     const t = { ...tile, ureaDaysSince: tile.ureaDaysSince.map((u) => ({ ...u, daysAgo: u.daysAgo + 1 })).filter((u) => u.daysAgo <= 3) };
     if (t.groundTruthDaysLeft > 0) t.groundTruthDaysLeft--;
 
-    // Primary & Secondary (Intercrop) Daily Water Synergy
+    // Primary & Secondary (Intercrop) Daily Water Synergy (includes real NASA WS2M wind & solar)
     const hasIntercrop = Boolean(t.cropId && t.intercropId);
-    let evap = Math.max(1.2, (t2m - 8) * 0.14 + (100 - rhPct) * 0.04);
+    const windFactor = 1 + Math.max(0, ws2m - 2.0) * 0.08;
+    const solarFactor = 0.85 + Math.max(0, Math.min(30, solarMj)) / 120;
+    let evap = Math.max(1.2, ((t2m - 8) * 0.14 + (100 - rhPct) * 0.04) * windFactor * solarFactor);
     if (t.hasMulch) evap *= 0.78;
     if (hasIntercrop) evap *= 0.88; // Canopy shading saves 12% soil moisture
     const slopeRunoff = rainMm * Math.min(0.35, t.slopeDeg * 0.04) * (t.hasLevee ? 0.35 : 1) * (hasIntercrop ? 0.85 : 1);

@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./vendor/leaflet.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261202d" />
+  <link rel="stylesheet" href="./styles.css?v=20261202k" />
 </head>
 <body class="home-body game-body">
   <!-- Animated Sky Backdrop shared with Homepage -->
@@ -41,7 +41,8 @@
       <a href="./home.html" id="btn-home-link" class="btn-outline nav-link" title="Trang chủ / Home" aria-label="Home">🏠</a>
     </div>
     <nav class="topbar-actions">
-      <button id="user-pill" class="btn-outline hidden" type="button" title="Tài khoản / Đăng xuất">👨‍🌾 <span id="user-name-label"></span></button>
+      <button id="btn-tutorial" class="btn-outline" type="button">🎓 Huấn luyện 5 bước</button>
+      <button id="btn-leaderboard" class="btn-outline" type="button">🏆 Hồ sơ &amp; Xếp hạng</button>
       <button id="btn-dict" class="btn-outline" type="button">📖 Từ điển</button>
       <button id="btn-limits" class="btn-outline" type="button">🛰️ Data &amp; Model Limits</button>
       <div class="lang-picker" id="lang-picker">
@@ -80,8 +81,19 @@
           </div>
           <div id="setup-map" class="map-box cozy-setup-map"></div>
           <div class="station-grid cozy-station-grid" id="station-buttons"></div>
+          <div id="climate-group-banner" class="info-banner cozy-banner-sm" style="margin-top:6px"></div>
         </div>
-        <div id="climate-group-banner" class="info-banner cozy-banner-sm"></div>
+        <div id="mode-picker-wrap" class="scale-picker-wrap" style="margin-top:8px">
+          <div class="small-label cozy-lbl-sm" id="lbl-game-mode" style="margin:0 0 4px">🎮 Chế độ chơi:</div>
+          <div class="res-toggle-row mode-4col" id="mode-picker-row">
+            <button type="button" class="dec-seg-btn" data-mode="demo" id="btn-mode-demo">⚡ Chơi thử</button>
+            <button type="button" class="dec-seg-btn" data-mode="campaign" id="btn-mode-campaign">🏆 Chiến dịch</button>
+            <button type="button" class="dec-seg-btn active" data-mode="sandbox" id="btn-mode-sandbox">🌍 Tự do</button>
+            <button type="button" class="dec-seg-btn" data-mode="dynasty" id="btn-mode-dynasty">📅 Luân canh 2016–2025</button>
+          </div>
+          <div id="campaign-stage-picker" class="campaign-stage-picker hidden"></div>
+          <div id="mode-desc-note" class="muted" style="font-size:0.72rem;margin-top:4px;line-height:1.35"></div>
+        </div>
       </div>
 
       <div class="card col-5 cozy-setup-card flex-col-between">
@@ -108,6 +120,7 @@
             <div id="scale-mode-note" class="muted" style="font-size:0.7rem;margin-top:3px;line-height:1.35"></div>
           </div>
         </div>
+        <div id="resume-saved-banner" class="info-banner cozy-banner-sm hidden" style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px"></div>
         <button id="btn-start-game" class="cozy-primary-btn" type="button" style="width:100%;margin-top:8px">
           🌱 Choose Plot &amp; Start Farming (Plot #1 · 500 Coins) →
         </button>
@@ -178,6 +191,8 @@
           <button id="btn-next-season" class="btn-primary-sm" type="button">Mùa vụ tiếp theo</button>
         </div>
       </div>
+
+      <div id="report-v2-banner" class="info-banner hidden" style="margin-bottom:10px"></div>
 
       <div class="report-main-grid">
         <div class="card report-sust-card" id="report-sust-card"></div>
@@ -260,30 +275,7 @@
     </div>
   </div>
 
-  <!-- Player Login / Save Progress Gate -->
-  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card auth-card">
-      <div class="card-head">
-        <h2 id="auth-title">👤 Đăng nhập / Tạo tài khoản Nông trại</h2>
-      </div>
-      <p id="auth-desc" class="muted">Nhập tên người dùng và mật khẩu để lưu lại toàn bộ tiến độ canh tác, Xu và các ô đã mở khóa khi thoát ra và quay lại.</p>
-      <form id="auth-form" class="auth-form">
-        <label class="auth-label">
-          <span id="auth-lbl-user">Tên người dùng</span>
-          <input id="auth-username" class="ai-chat-input" type="text" required minlength="2" maxlength="32" autocomplete="username" />
-        </label>
-        <label class="auth-label">
-          <span id="auth-lbl-pass">Mật khẩu</span>
-          <input id="auth-password" class="ai-chat-input" type="password" required minlength="3" maxlength="64" autocomplete="current-password" />
-        </label>
-        <div id="auth-error" class="err-txt hidden" style="font-size:0.8rem"></div>
-        <button id="auth-submit-btn" type="submit" class="btn-primary">🚀 Vào chơi &amp; Lưu tiến độ</button>
-      </form>
-      <button id="auth-demo-btn" type="button" class="btn-outline" style="width:100%;margin-top:10px">⚡ Chơi thử nhanh 1 phút (Không cần mật khẩu)</button>
-    </div>
-  </div>
-
   <script src="./vendor/leaflet.js"></script>
-  <script type="module" src="./app.js?v=20261202g"></script>
+  <script type="module" src="./app.js?v=20261202h"></script>
 </body>
 </html>

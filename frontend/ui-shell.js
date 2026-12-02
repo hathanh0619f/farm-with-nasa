@@ -54,6 +54,18 @@ export function bindThemeToggle({
       applyTheme({ defaultMode, iconId });
     };
   }
+  // Real-time Day/Night synchronization across all open tabs and pages
+  if (typeof window !== 'undefined' && !window.__siriusThemeSyncBound) {
+    window.__siriusThemeSyncBound = true;
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === THEME_STORAGE_KEY) {
+        applyTheme({ defaultMode, iconId });
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) applyTheme({ defaultMode, iconId });
+    });
+  }
   if (defaultMode === 'auto') {
     setInterval(() => {
       if (!safeGetStorage(THEME_STORAGE_KEY)) applyTheme({ defaultMode, iconId });

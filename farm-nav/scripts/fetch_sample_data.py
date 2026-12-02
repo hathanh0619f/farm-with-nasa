@@ -113,7 +113,117 @@ STATIONS = [
         "recommended_livestock": ["beef_cattle", "duck"],
         "summary": {
             "en": "Group 5 Cold Continental plains (Tmin<0C, Rain>=500mm) with strict spring planting windows and 30m vs 375m NDVI resolution.",
-            "vi": "Nhom 5 Luc dia lanh (Tmin<0C, Mua>=500mm) co cua so gieo vu xuan va so sanh NDVI 30m vs 375m."
+            "vi": "Nhóm 5 Lục địa lạnh (Tmin<0°C, Mưa>=500mm) có cửa sổ gieo vụ xuân và so sánh NDVI 30m vs 375m."
+        },
+    },
+    {
+        "id": "vietnam_central_highlands",
+        "climate_group": 1,
+        "climate_group_name": {"en": "Group 1 · Tropical Wet", "vi": "Nhóm 1 · Nhiệt đới ẩm"},
+        "continent": {"en": "Asia", "vi": "Châu Á"},
+        "name": {"en": "Central Highlands (Dak Lak), Vietnam", "vi": "Tây Nguyên (Đắk Lắk), Việt Nam"},
+        "lat": 12.68,
+        "lon": 108.05,
+        "elevation_m": 536,
+        "slope_deg": 4.2,
+        "focus_datasets": ["NASA POWER", "GPM IMERG", "NASADEM", "SMAP L3"],
+        "season_start_mmdd": "0501",
+        "season_weeks": 12,
+        "primary_risk": {"en": "Slope Erosion & Dry-Season Coffee Stress", "vi": "Xói mòn đất dốc & Hạn mùa khô cà phê"},
+        "recommended_crops": ["coffee", "cacao"],
+        "recommended_flowers": ["pollinator_belt", "marigold"],
+        "recommended_livestock": ["goat", "beef_cattle"],
+        "summary": {
+            "en": "Group 1 Tropical highland basalt plateau with high slope erosion risk during monsoon and strong dry-season wind evaporation.",
+            "vi": "Nhóm 1 Cao nguyên bazan nhiệt đới, độ dốc lớn dễ rửa trôi mùa mưa và gió khô mạnh đầu vụ."
+        },
+    },
+    {
+        "id": "vietnam_red_river_delta",
+        "climate_group": 4,
+        "climate_group_name": {"en": "Group 4 · Temperate & Subtropical Humid", "vi": "Nhóm 4 · Cận nhiệt ẩm & Ôn đới"},
+        "continent": {"en": "Asia", "vi": "Châu Á"},
+        "name": {"en": "Red River Delta (Hanoi), Vietnam", "vi": "Đồng bằng sông Hồng (Hà Nội), Việt Nam"},
+        "lat": 21.03,
+        "lon": 105.85,
+        "elevation_m": 12,
+        "slope_deg": 0.6,
+        "focus_datasets": ["NASA POWER", "GPM IMERG", "HLS 30m", "SMAP L3"],
+        "season_start_mmdd": "0301",
+        "season_weeks": 12,
+        "primary_risk": {"en": "Monsoon Flooding & Spring Cold Snaps", "vi": "Mưa lớn úng ngập & Rét muộn đầu xuân"},
+        "recommended_crops": ["rice", "maize"],
+        "recommended_flowers": ["marigold", "sunflower"],
+        "recommended_livestock": ["duck", "dairy_cow"],
+        "summary": {
+            "en": "Group 4 Subtropical humid river delta with cool spring planting windows and intense summer monsoon downpours.",
+            "vi": "Nhóm 4 Đồng bằng cận nhiệt ẩm có vụ xuân mát mẻ và mưa lớn tập trung cuối vụ."
+        },
+    },
+    {
+        "id": "south_america_cerrado",
+        "climate_group": 2,
+        "climate_group_name": {"en": "Group 2 · Tropical Savanna & Hot Semi-Arid", "vi": "Nhóm 2 · Xavan & Nóng bán khô"},
+        "continent": {"en": "South America", "vi": "Nam Mỹ"},
+        "name": {"en": "Cerrado Plateau (Goiás), Brazil", "vi": "Cao nguyên Cerrado (Goiás), Brazil"},
+        "lat": -16.68,
+        "lon": -49.26,
+        "elevation_m": 749,
+        "slope_deg": 2.4,
+        "focus_datasets": ["NASA POWER", "MODIS NDVI", "SMAP L3", "GIBS"],
+        "season_start_mmdd": "1015",
+        "season_weeks": 12,
+        "primary_risk": {"en": "Savanna Dry Spells & Soil Carbon Loss", "vi": "Hạn giữa vụ Xavan & Suy giảm mùn đất"},
+        "recommended_crops": ["soybean", "maize"],
+        "recommended_flowers": ["sunflower", "pollinator_belt"],
+        "recommended_livestock": ["beef_cattle", "zebu"],
+        "summary": {
+            "en": "Group 2 Tropical Savanna breadbasket in the Southern Hemisphere where soybean rotation restores soil organic matter.",
+            "vi": "Nhóm 2 Vựa nông sản Xavan Nam bán cầu, nơi luân canh đậu tương giúp phục hồi chất hữu cơ đất."
+        },
+    },
+    {
+        "id": "africa_nile_delta",
+        "climate_group": 3,
+        "climate_group_name": {"en": "Group 3 · Temperate & Subtropical Dryland", "vi": "Nhóm 3 · Khô hạn ôn hòa & Cận nhiệt khô"},
+        "continent": {"en": "Africa", "vi": "Châu Phi"},
+        "name": {"en": "Nile Delta (Tanta), Egypt", "vi": "Đồng bằng sông Nile (Tanta), Ai Cập"},
+        "lat": 30.79,
+        "lon": 31.00,
+        "elevation_m": 11,
+        "slope_deg": 0.3,
+        "focus_datasets": ["NASA POWER", "OpenET / MOD16", "SMAP L3", "MODIS LST"],
+        "season_start_mmdd": "0401",
+        "season_weeks": 12,
+        "primary_risk": {"en": "Extreme Aridity & Irrigation Salinity", "vi": "Khô hạn cực đoan & Mặn hóa do tưới tràn"},
+        "recommended_crops": ["cotton", "wheat"],
+        "recommended_flowers": ["sunflower", "pollinator_belt"],
+        "recommended_livestock": ["sheep", "goat"],
+        "summary": {
+            "en": "Group 3 Hyper-arid irrigated river delta where almost zero rain makes ETc-guided drip irrigation essential.",
+            "vi": "Nhóm 3 Đồng bằng khô hạn gần như không mưa, bắt buộc quản lý quỹ nước theo nhu cầu bốc thoát hơi ETc."
+        },
+    },
+    {
+        "id": "asia_hokkaido",
+        "climate_group": 5,
+        "climate_group_name": {"en": "Group 5 · Cold Continental & Highland", "vi": "Nhóm 5 · Lục địa lạnh & Núi cao"},
+        "continent": {"en": "Asia", "vi": "Châu Á"},
+        "name": {"en": "Tokachi Plains, Hokkaido, Japan", "vi": "Đồng bằng Tokachi, Hokkaido, Nhật Bản"},
+        "lat": 42.92,
+        "lon": 143.20,
+        "elevation_m": 45,
+        "slope_deg": 1.3,
+        "focus_datasets": ["NASA POWER", "HLS 30m", "SMAP L3", "GPM IMERG"],
+        "season_start_mmdd": "0515",
+        "season_weeks": 12,
+        "primary_risk": {"en": "Short GDD Window & Cool-Season Frost", "vi": "Cửa sổ tích ôn GDD ngắn & Sương giá lạnh"},
+        "recommended_crops": ["potato", "wheat"],
+        "recommended_flowers": ["pollinator_belt", "marigold"],
+        "recommended_livestock": ["dairy_cow", "sheep"],
+        "summary": {
+            "en": "Group 5 Cool northern plain with short growing degree-day windows requiring frost-tolerant crops and dairy circularity.",
+            "vi": "Nhóm 5 Đồng bằng phương Bắc lạnh có tích ôn ngắn, phù hợp khoai tây, lúa mì và bò sữa tuần hoàn."
         },
     }
 ]
@@ -145,15 +255,18 @@ def aggregate_weeks(daily_params: dict, year: int, mmdd: str, weeks: int) -> lis
         rain_vals = [daily_params["PRECTOTCORR"][d] for d in chunk if daily_params["PRECTOTCORR"][d] > -900]
         rh_vals = [daily_params["RH2M"][d] for d in chunk if daily_params["RH2M"][d] > -900]
         gwet_vals = [daily_params["GWETROOT"][d] for d in chunk if daily_params["GWETROOT"][d] > -900]
+        ws_vals = [daily_params["WS2M"][d] for d in chunk if "WS2M" in daily_params and daily_params["WS2M"][d] > -900]
+        solar_vals = [daily_params["ALLSKY_SFC_SW_DWN"][d] for d in chunk if "ALLSKY_SFC_SW_DWN" in daily_params and daily_params["ALLSKY_SFC_SW_DWN"][d] > -900]
 
         weekly.append({
             "week": w + 1,
             "start_date": chunk[0],
             "t2m_c": round(sum(t2m_vals) / len(t2m_vals), 2) if t2m_vals else 25.0,
             "rain_mm": round(sum(rain_vals), 1) if rain_vals else 0.0,
-            "solar_mj_m2": 18.0,
+            "solar_mj_m2": round(sum(solar_vals) / len(solar_vals), 2) if solar_vals else 18.0,
             "rh_pct": round(sum(rh_vals) / len(rh_vals), 1) if rh_vals else 65.0,
             "gwetroot": round(sum(gwet_vals) / len(gwet_vals), 3) if gwet_vals else 0.55,
+            "ws2m_ms": round(sum(ws_vals) / len(ws_vals), 2) if ws_vals else 2.2,
         })
     return weekly
 
@@ -178,7 +291,7 @@ def main() -> None:
         print(f"Fetching {st['id']}...")
         clim_url = (
             "https://power.larc.nasa.gov/api/temporal/climatology/point"
-            f"?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M&community=AG"
+            f"?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M&community=AG"
             f"&longitude={st['lon']}&latitude={st['lat']}&format=JSON"
         )
         clim_raw = fetch_json(clim_url)["properties"]["parameter"]
@@ -190,13 +303,15 @@ def main() -> None:
             "rain_monthly_mm_day": [round(clim_raw["PRECTOTCORR"][m], 2) for m in MONTH_KEYS],
             "solar_monthly": [round(clim_raw["ALLSKY_SFC_SW_DWN"][m], 2) for m in MONTH_KEYS],
             "rh_monthly": [round(clim_raw["RH2M"][m], 1) for m in MONTH_KEYS],
+            "ws2m_monthly": [round(clim_raw["WS2M"][m], 2) for m in MONTH_KEYS],
             "t2m_annual": round(clim_raw["T2M"]["ANN"], 2),
             "rain_annual_mm": round(clim_raw["PRECTOTCORR"]["ANN"] * 365.0, 1),
+            "ws2m_annual_ms": round(clim_raw["WS2M"]["ANN"], 2),
         }
 
         daily_url = (
             "https://power.larc.nasa.gov/api/temporal/daily/point"
-            f"?parameters=T2M,T2M_MAX,T2M_MIN,PRECTOTCORR,RH2M,GWETTOP,GWETROOT&community=AG"
+            f"?parameters=T2M,T2M_MAX,T2M_MIN,PRECTOTCORR,RH2M,GWETTOP,GWETROOT,WS2M,ALLSKY_SFC_SW_DWN&community=AG"
             f"&longitude={st['lon']}&latitude={st['lat']}&start=20060101&end=20251231&format=JSON"
         )
         dp = fetch_json(daily_url)["properties"]["parameter"]
@@ -206,7 +321,7 @@ def main() -> None:
             seasons_by_year[str(yr)] = aggregate_weeks(dp, yr, st["season_start_mmdd"], st["season_weeks"])
 
         dates = sorted(dp["T2M"].keys())
-        # Compact daily tuple: [YYYYMMDD, t2m, tmax, tmin, rain_mm, rh_pct, gwettop, gwetroot]
+        # Compact daily tuple: [YYYYMMDD, t2m, tmax, tmin, rain_mm, rh_pct, gwettop, gwetroot, ws2m_ms, solar_mj]
         compact_days = [
             [
                 d,
@@ -217,6 +332,8 @@ def main() -> None:
                 clean_val(dp["RH2M"][d], 65.0),
                 clean_val(dp["GWETTOP"][d], 0.5),
                 clean_val(dp["GWETROOT"][d], 0.55),
+                clean_val(dp["WS2M"][d], 2.2),
+                clean_val(dp["ALLSKY_SFC_SW_DWN"][d], 18.0),
             ]
             for d in dates
         ]

@@ -33,7 +33,7 @@ class FarmWithNasaEngineTests(unittest.TestCase):
         cls.reg_map = {r["id"]: r for r in cls.regions}
 
     def test_regions_and_20_year_daily_nasa_power_data(self) -> None:
-        self.assertEqual(len(self.regions), 5)
+        self.assertGreaterEqual(len(self.regions), 10)
         for reg in self.regions:
             self.assertEqual(len(reg["climatology"]["t2m_monthly"]), 12)
             self.assertEqual(len(reg["seasons_by_year"]), 10)

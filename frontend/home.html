@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261202h" />
+  <link rel="stylesheet" href="./styles.css?v=20261202l" />
 </head>
 <body class="home-body">
   <!-- Animated Real-Time Day/Night Sky Backdrop with Morph Transitions -->
@@ -187,13 +187,32 @@
     </footer>
   </main>
 
+  <!-- Guide Image Lightbox Modal -->
+  <div id="home-img-lightbox" class="modal hidden" role="dialog" aria-modal="true" aria-label="Image preview">
+    <div class="modal-card home-lightbox-card">
+      <div class="card-head">
+        <strong id="home-lightbox-caption" style="font-size:0.95rem"></strong>
+        <button id="home-lightbox-close" class="btn-outline" type="button" aria-label="Close">✕</button>
+      </div>
+      <img id="home-lightbox-img" class="home-lightbox-img" src="" alt="" />
+    </div>
+  </div>
+
   <script type="module">
-    import { resolveHomeTranslation } from './languages.js?v=20261202h';
-    import { attachAutoAnimate, bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261201p';
+    import { resolveHomeTranslation } from './languages.js?v=20261202j';
+    import { attachAutoAnimate, bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261202j';
 
     bindThemeToggle({ defaultMode: 'auto' });
     populateStars('stars-layer', 65);
     attachAutoAnimate(['purpose-cards', 'how-cards', 'mech-cards', 'data-cards', 'dev-cards']);
+
+    const lbModal = document.getElementById('home-img-lightbox');
+    const lbClose = document.getElementById('home-lightbox-close');
+    if (lbClose && lbModal) lbClose.onclick = () => lbModal.classList.add('hidden');
+    if (lbModal) lbModal.onclick = (e) => { if (e.target === lbModal) lbModal.classList.add('hidden'); };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lbModal) lbModal.classList.add('hidden');
+    });
 
     function renderHome(code) {
       const { dict: t } = resolveHomeTranslation(code);
@@ -221,15 +240,32 @@
         .join('');
 
       const howImages = [
-        `<img class="how-game-shot how-shot-light" src="./assets/guide_step1_map_light.png?v=20261202h" alt="Step 1: World Map & Scale" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step1_map_dark.png?v=20261202h" alt="Step 1: World Map & Scale (Dark)" loading="lazy" />`,
-        `<img class="how-game-shot how-shot-light" src="./assets/guide_step2_farm3d_light.png?v=20261202h" alt="Step 2: 3D Farm" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step2_farm3d_dark.png?v=20261202h" alt="Step 2: 3D Farm (Dark)" loading="lazy" />`,
-        `<img class="how-game-shot how-shot-light" src="./assets/guide_step3_satellite_light.png?v=20261202h" alt="Step 3: NASA Satellite Feed" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step3_satellite_dark.png?v=20261202h" alt="Step 3: NASA Satellite Feed (Dark)" loading="lazy" />`,
-        `<img class="how-game-shot how-shot-light" src="./assets/guide_step4_report_light.png?v=20261202h" alt="Step 4: Season Report & Stress-Test" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step4_report_dark.png?v=20261202h" alt="Step 4: Season Report & Stress-Test (Dark)" loading="lazy" />`,
+        `<img class="how-game-shot how-shot-light" src="./assets/guide_step1_map_light.png?v=20261202l" alt="Step 1: World Map & Scale" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step1_map_dark.png?v=20261202l" alt="Step 1: World Map & Scale (Dark)" loading="lazy" />`,
+        `<img class="how-game-shot how-shot-light" src="./assets/guide_step2_farm3d_light.png?v=20261202l" alt="Step 2: 3D Farm" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step2_farm3d_dark.png?v=20261202l" alt="Step 2: 3D Farm (Dark)" loading="lazy" />`,
+        `<img class="how-game-shot how-shot-light" src="./assets/guide_step3_satellite_light.png?v=20261202l" alt="Step 3: NASA Satellite Feed" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step3_satellite_dark.png?v=20261202l" alt="Step 3: NASA Satellite Feed (Dark)" loading="lazy" />`,
+        `<img class="how-game-shot how-shot-light" src="./assets/guide_step4_report_light.png?v=20261202l" alt="Step 4: Season Report & Stress-Test" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step4_report_dark.png?v=20261202l" alt="Step 4: Season Report & Stress-Test (Dark)" loading="lazy" />`,
       ];
       document.getElementById('sec-how-title').textContent = t.howTitle;
       document.getElementById('how-cards').innerHTML = t.howSteps
         .map(([h, b], idx) => `<div class="card">${howImages[idx] || ''}<h3>${h}</h3><p class="muted">${b}</p></div>`)
         .join('');
+
+      // Click-to-enlarge Lightbox for guide images
+      document.querySelectorAll('#how-cards .how-game-shot').forEach((img) => {
+        img.title = code === 'vi' ? 'Bấm để phóng to ảnh' : 'Click to enlarge image';
+        img.onclick = () => {
+          const cardTitle = img.closest('.card')?.querySelector('h3')?.textContent || img.alt || '';
+          const lbModal = document.getElementById('home-img-lightbox');
+          const lbImg = document.getElementById('home-lightbox-img');
+          const lbCap = document.getElementById('home-lightbox-caption');
+          if (lbModal && lbImg) {
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            if (lbCap) lbCap.textContent = cardTitle;
+            lbModal.classList.remove('hidden');
+          }
+        };
+      });
 
       document.getElementById('sec-mech-title').textContent = t.mechTitle;
       document.getElementById('mech-cards').innerHTML = t.mechCards
@@ -284,6 +320,17 @@
     });
     renderHome(getSavedLangCode());
   </script>
+
+  <!-- Guide Image Lightbox Modal -->
+  <div id="home-img-lightbox" class="modal hidden" role="dialog" aria-modal="true" aria-label="Image preview">
+    <div class="modal-card home-lightbox-card">
+      <div class="card-head">
+        <strong id="home-lightbox-caption" style="font-size:0.95rem"></strong>
+        <button id="home-lightbox-close" class="btn-outline" type="button" aria-label="Close">✕</button>
+      </div>
+      <img id="home-lightbox-img" class="home-lightbox-img" src="" alt="" />
+    </div>
+  </div>
 
   <script type="module">
     import * as THREE from './vendor/three.module.js';
