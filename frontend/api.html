@@ -45,7 +45,7 @@
         <button id="btn-test-power" class="btn-primary-sm" type="button">Test Live Query</button>
       </div>
       <p id="api-test-desc" class="muted"></p>
-      <pre id="api-test-output" class="mini-log" style="max-height:220px">Click "Test Live Query" to fetch real 20-year climatology from power.larc.nasa.gov for Mekong Delta (10.03°N, 105.78°E).</pre>
+      <pre id="api-test-output" class="mini-log" style="max-height:220px">Click "Test Live Query" to fetch real 20-year climatology from power.larc.nasa.gov for Mekong Delta — Ca Mau (9.18°N, 105.15°E).</pre>
     </section>
 
     <footer class="site-footer">
@@ -110,12 +110,13 @@
     document.getElementById('btn-test-power').onclick = async () => {
       out.textContent = 'Querying NASA POWER API...';
       try {
-        const url = 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,RH2M&community=AG&longitude=105.78&latitude=10.03&format=JSON';
+        const url = 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,RH2M&community=AG&longitude=105.15&latitude=9.18&format=JSON';
         const res = await fetch(url);
         const data = await res.json();
         out.textContent = JSON.stringify({
           source: 'NASA POWER API (AG)',
-          coords: [10.03, 105.78],
+          station: 'Mekong Delta (Ca Mau), Vietnam',
+          coords: [9.18, 105.15],
           T2M_ANN_C: data.properties.parameter.T2M.ANN,
           PRECTOTCORR_ANN_mm_day: data.properties.parameter.PRECTOTCORR.ANN,
           RH2M_ANN_pct: data.properties.parameter.RH2M.ANN,

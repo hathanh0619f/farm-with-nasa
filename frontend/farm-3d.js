@@ -272,19 +272,14 @@ export class Farm3DScene {
       this.mistSprites.push(sp);
     }
 
-    // Stone footpaths
+    // Stone footpath from farmhouse to field
     const pathMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.95 });
     const path1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.05, 1.0), pathMat);
     path1.position.set(-7.5, 0.025, -2.5);
     path1.receiveShadow = true;
     this.scene.add(path1);
 
-    const path2 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 6.2), pathMat);
-    path2.position.set(-3.4, 0.025, 5.8);
-    path2.receiveShadow = true;
-    this.scene.add(path2);
-
-    this._buildRiver();
+    this._buildRiver(pathMat);
     this._buildFarmhouse();
     this.tankWaterMesh = null;
     this._buildBarn();
@@ -301,6 +296,11 @@ export class Farm3DScene {
 
     this.meadowFlowersGroup = new THREE.Group();
     this.scene.add(this.meadowFlowersGroup);
+
+    this.scalePropsGroup = new THREE.Group();
+    this.scene.add(this.scalePropsGroup);
+    this._lastScaleMode = '';
+    this.satDishGroup = null;
 
     // Click target ring
     const ringGeo = new THREE.RingGeometry(0.32, 0.48, 24);
@@ -341,8 +341,17 @@ export class Farm3DScene {
     this.scene.add(this.snowParticles);
   }
 
-  _buildRiver() {
+  _buildRiver(pathMat) {
     this.riverGroup = new THREE.Group();
+
+    // Footpath leading south to the river dock (hidden automatically when biome has no river)
+    const riverPath = new THREE.Mesh(
+      new THREE.BoxGeometry(1.2, 0.05, 6.2),
+      pathMat || new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.95 })
+    );
+    riverPath.position.set(-3.4, 0.025, 5.8);
+    riverPath.receiveShadow = true;
+    this.riverGroup.add(riverPath);
 
     const bankMat = new THREE.MeshStandardMaterial({ color: 0xd6b88d, roughness: 0.95 });
     const bankNorth = new THREE.Mesh(new THREE.BoxGeometry(240, 0.12, 0.7), bankMat);
@@ -479,6 +488,7 @@ export class Farm3DScene {
         this.clickables.push(obj);
       }
     });
+    this.farmhouseGroup = house;
     this.scene.add(house);
   }
 
@@ -687,7 +697,152 @@ export class Farm3DScene {
 
     this.barnAnimalsGroup = new THREE.Group();
     this.scene.add(this.barnAnimalsGroup);
+    this.barnGroup = barn;
     this.scene.add(barn);
+  }
+
+  _rebuildScaleProps(scaleMode = 'commercial') {
+    if (this._lastScaleMode === scaleMode) return;
+    this._lastScaleMode = scaleMode;
+    this._disposeGroup(this.scalePropsGroup);
+    this.satDishGroup = null;
+
+    const isSmall = scaleMode === 'smallholder';
+    if (this.farmhouseGroup) this.farmhouseGroup.scale.setScalar(isSmall ? 0.84 : 1.04);
+    if (this.barnGroup) this.barnGroup.scale.setScalar(isSmall ? 0.82 : 1.08);
+    if (this.gridGroup) this.gridGroup.scale.set(isSmall ? 0.91 : 1.0, 1.0, isSmall ? 0.91 : 1.0);
+
+    if (isSmall) {
+      // Cozy Smallholder (1.8 ha): wooden hand-cart, water barrel, hay bales & rustic lantern post
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.88 });
+      const darkWood = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+      const hayMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.9 });
+
+      // Wooden wheelbarrow / hand-cart beside farmhouse
+      const cart = new THREE.Group();
+      cart.position.set(-7.2, 0, 1.8);
+      cart.rotation.y = 0.45;
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.42, 0.72), woodMat);
+      bed.position.y = 0.45;
+      bed.castShadow = true;
+      cart.add(bed);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.14, 12), darkWood);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(0.55, 0.24, 0);
+      cart.add(wheel);
+      [-0.22, 0.22].forEach((hz) => {
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.08), darkWood);
+        handle.position.set(-0.75, 0.42, hz);
+        cart.add(handle);
+      });
+      this.scalePropsGroup.add(cart);
+
+      // Wooden rainwater barrel & stacked hay bales
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.36, 0.82, 12), darkWood);
+      barrel.position.set(-6.7, 0.41, -0.9);
+      barrel.castShadow = true;
+      this.scalePropsGroup.add(barrel);
+
+      [[-9.5, 0.32, 0.6], [-8.8, 0.32, 0.9], [-9.1, 0.82, 0.75]].forEach(([hx, hy, hz]) => {
+        const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.62, 10), hayMat);
+        bale.rotation.z = Math.PI / 2;
+        bale.position.set(hx, hy, hz);
+        bale.castShadow = true;
+        this.scalePropsGroup.add(bale);
+      });
+
+      // Warm rustic garden lantern post
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.8, 8), darkWood);
+      post.position.set(-6.4, 0.9, 4.3);
+      post.castShadow = true;
+      const lamp = new THREE.Mesh(
+        new THREE.BoxGeometry(0.28, 0.34, 0.28),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.75 })
+      );
+      lamp.position.set(-6.4, 1.85, 4.3);
+      this.scalePropsGroup.add(post, lamp);
+    } else {
+      // Commercial 57 ha Farm: 2 Tall Metallic Grain Silos, 3D Tractor & NASA Precision Ag Telemetry Dish
+      const siloMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.45, roughness: 0.35 });
+      const hoopMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.55, roughness: 0.4 });
+      [[12.5, -4.4], [12.5, -1.6]].forEach(([sx, sz]) => {
+        const silo = new THREE.Group();
+        silo.position.set(sx, 0, sz);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.18, 4.4, 18), siloMat);
+        body.position.y = 2.2;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        silo.add(body);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), hoopMat);
+        dome.position.y = 4.4;
+        dome.castShadow = true;
+        silo.add(dome);
+        [1.1, 2.2, 3.3].forEach((hy) => {
+          const hoop = new THREE.Mesh(new THREE.TorusGeometry(1.17, 0.045, 6, 20), hoopMat);
+          hoop.rotation.x = Math.PI / 2;
+          hoop.position.y = hy;
+          silo.add(hoop);
+        });
+        this.scalePropsGroup.add(silo);
+      });
+
+      // Stylized 3D Commercial Tractor parked on the left meadow
+      const tractor = new THREE.Group();
+      tractor.position.set(-8.6, 0, 2.5);
+      tractor.rotation.y = 0.55;
+      const greenBody = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 });
+      const yellowRim = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
+      const tireMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.2, metalness: 0.2 });
+
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.72, 0.88), greenBody);
+      hood.position.set(0.35, 0.85, 0);
+      hood.castShadow = true;
+      tractor.add(hood);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 0.96), glassMat);
+      cab.position.set(-0.55, 1.38, 0);
+      cab.castShadow = true;
+      tractor.add(cab);
+      const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 1.06), greenBody);
+      cabRoof.position.set(-0.55, 1.94, 0);
+      tractor.add(cabRoof);
+      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.75, 8), tireMat);
+      exhaust.position.set(0.75, 1.48, 0.3);
+      tractor.add(exhaust);
+
+      // Rear big wheels & front small wheels
+      [[-0.55, 0.52, 0.58, 0.52], [-0.55, 0.52, -0.58, 0.52], [0.78, 0.34, 0.52, 0.34], [0.78, 0.34, -0.52, 0.34]].forEach(([wx, wy, wz, rad]) => {
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 0.28, 14), tireMat);
+        tire.rotation.x = Math.PI / 2;
+        tire.position.set(wx, wy, wz);
+        tire.castShadow = true;
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.5, rad * 0.5, 0.3, 10), yellowRim);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(wx, wy, wz);
+        tractor.add(tire, rim);
+      });
+      this.scalePropsGroup.add(tractor);
+
+      // NASA Precision Ag Telemetry Mast & Rotating Dish
+      const mastGroup = new THREE.Group();
+      mastGroup.position.set(-7.6, 0, 5.2);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.2, 8), siloMat);
+      pole.position.y = 1.6;
+      pole.castShadow = true;
+      mastGroup.add(pole);
+      const solar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.65), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4, roughness: 0.25 }));
+      solar.position.set(0.45, 2.0, 0);
+      solar.rotation.z = -0.45;
+      mastGroup.add(solar);
+
+      this.satDishGroup = new THREE.Group();
+      this.satDishGroup.position.set(0, 3.25, 0);
+      const dish = new THREE.Mesh(new THREE.SphereGeometry(0.65, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), siloMat);
+      dish.rotation.x = Math.PI * 0.72;
+      this.satDishGroup.add(dish);
+      mastGroup.add(this.satDishGroup);
+      this.scalePropsGroup.add(mastGroup);
+    }
   }
 
   _rebuildPastureBiome(station) {
@@ -1445,6 +1600,7 @@ export class Farm3DScene {
     if (farm) {
       this._rebuildEnvironment(farm.station);
       this._rebuildPastureBiome(farm.station);
+      this._rebuildScaleProps(farm.scaleMode || 'commercial');
       const stateKey = [
         farm.dateStr,
         selectedTileIdx,
@@ -1736,6 +1892,9 @@ export class Farm3DScene {
     this.riverWater.position.y = 0.03 + Math.sin(this.time * 2.4) * 0.02;
     if (this.barnCoolerGroup?.visible && this.barnFanBlades) {
       this.barnFanBlades.rotation.y += dt * 7.5;
+    }
+    if (this.satDishGroup) {
+      this.satDishGroup.rotation.y += dt * 0.55;
     }
     if (this.tankWaterMesh) {
       const tankPct = this.farm ? this.farm.waterTankPct : 75;

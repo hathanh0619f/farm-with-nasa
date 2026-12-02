@@ -93,8 +93,8 @@
         <h1 id="project-h1" class="hero-project-title">Farm with NASA</h1>
         <p id="hero-overview" class="hero-overview hero-overview-compact"></p>
         <div class="hero-actions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <a href="./game.html" target="_blank" rel="noopener noreferrer" id="hero-play-btn" class="btn-hero-play nav-link"></a>
-          <a href="./game.html?demo=1" target="_blank" rel="noopener noreferrer" id="hero-demo-btn" class="btn-outline nav-link" style="padding:13px 20px;font-size:0.95rem">⚡ Chơi thử</a>
+          <a href="./game.html" id="hero-play-btn" class="btn-hero-play nav-link"></a>
+          <a href="./game.html?demo=1" id="hero-demo-btn" class="btn-outline nav-link" style="padding:13px 20px;font-size:0.95rem">⚡ Chơi thử</a>
         </div>
         <p id="hero-note" class="muted small-note"></p>
       </div>
@@ -112,11 +112,11 @@
           <span id="stat-1"></span>
         </div>
         <div class="stat-box">
-          <strong class="stat-num">2016–2025</strong>
+          <strong class="stat-num">2006–2025</strong>
           <span id="stat-2"></span>
         </div>
         <div class="stat-box">
-          <strong class="stat-num">1 → 57 ha</strong>
+          <strong class="stat-num">1.8 / 57 ha</strong>
           <span id="stat-3"></span>
         </div>
         <div class="stat-box">
@@ -159,7 +159,7 @@
         <h3 id="cta-title"></h3>
         <p id="cta-desc" class="muted"></p>
       </div>
-      <a href="./game.html" target="_blank" rel="noopener noreferrer" id="cta-play-btn" class="btn-hero-play nav-link"></a>
+      <a href="./game.html" id="cta-play-btn" class="btn-hero-play nav-link"></a>
     </section>
 
     <!-- 9. Footer -->
@@ -188,7 +188,7 @@
   </main>
 
   <script type="module">
-    import { resolveHomeTranslation } from './languages.js?v=20261201c';
+    import { resolveHomeTranslation } from './languages.js?v=20261202b';
     import { attachAutoAnimate, bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261201p';
 
     bindThemeToggle({ defaultMode: 'auto' });
@@ -249,13 +249,14 @@
 
       document.getElementById('sec-dev-title').textContent = t.devTitle;
       document.getElementById('sec-dev-desc').textContent = t.devDesc;
-      document.getElementById('dev-cards').innerHTML = t.devRoles
-        .map((role, idx) => `
+      const members = t.devMembers || [];
+      document.getElementById('dev-cards').innerHTML = members
+        .map((m) => `
           <div class="card dev-card">
-            <div class="dev-avatar" aria-label="Avatar placeholder">${idx + 1}</div>
-            <h3>${t.devPlaceholderName} ${idx + 1}</h3>
-            <div class="tag ds-tag">${role}</div>
-            <p class="muted">${t.devPlaceholderBio}</p>
+            <div class="dev-avatar" aria-label="${m.name}">${m.initials}</div>
+            <h3>${m.name}</h3>
+            <div class="tag ds-tag">${m.role}</div>
+            <p class="muted">${m.bio}</p>
           </div>
         `)
         .join('');

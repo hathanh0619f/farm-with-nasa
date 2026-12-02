@@ -359,7 +359,7 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
   }
 
   next.coins += totalDailyIncome;
-  next.totalUnlockedHa = next.grid.filter((t) => t.unlocked).reduce((s, t) => s + t.areaHa, 0);
+  next.totalUnlockedHa = Number(next.grid.filter((t) => t.unlocked).reduce((s, t) => s + t.areaHa, 0).toFixed(2));
 
   // Check forecast trap for next 2 days
   const fc = simulatedForecast(dailyRows, next.dayIdx);

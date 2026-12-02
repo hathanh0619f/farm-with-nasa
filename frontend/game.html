@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./vendor/leaflet.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261201n" />
+  <link rel="stylesheet" href="./styles.css?v=20261202d" />
 </head>
 <body class="home-body game-body">
   <!-- Animated Sky Backdrop shared with Homepage -->
@@ -96,8 +96,16 @@
           <div id="climate-twin-box" class="info-banner cozy-banner-sm"></div>
           <div id="setup-rec-box" class="cozy-suitability-list"></div>
           <div class="field-row" style="margin-top:6px">
-            <label for="start-year-select" id="lbl-start-year">Start Year (2016–2022):</label>
+            <label for="start-year-select" id="lbl-start-year">Start Year (2016–2024):</label>
             <select id="start-year-select"></select>
+          </div>
+          <div class="scale-picker-wrap" style="margin-top:6px">
+            <div class="small-label cozy-lbl-sm" id="lbl-scale-mode" style="margin:0 0 4px">⚖️ Quy mô Trang trại (Tránh đánh đồng 1 ha vs 57 ha):</div>
+            <div class="res-toggle-row" id="scale-picker-row">
+              <button type="button" class="dec-seg-btn" data-scale="smallholder" id="btn-scale-small">👨‍🌾 Nông hộ nhỏ (1.8 ha)</button>
+              <button type="button" class="dec-seg-btn active" data-scale="commercial" id="btn-scale-comm">🚜 Trang trại lớn (57 ha)</button>
+            </div>
+            <div id="scale-mode-note" class="muted" style="font-size:0.7rem;margin-top:3px;line-height:1.35"></div>
           </div>
         </div>
         <button id="btn-start-game" class="cozy-primary-btn" type="button" style="width:100%;margin-top:8px">
@@ -164,7 +172,9 @@
           </div>
         </div>
         <div class="report-header-actions">
-          <button id="btn-share-report" class="btn-outline" type="button">🔗 Chia sẻ kết quả</button>
+          <button id="btn-replay-season" class="btn-outline" type="button">↺ Chơi lại mùa này</button>
+          <button id="btn-print-report" class="btn-outline" type="button">🖨️ Xuất PDF</button>
+          <button id="btn-share-report" class="btn-outline" type="button">🔗 Chia sẻ</button>
           <button id="btn-next-season" class="btn-primary-sm" type="button">Mùa vụ tiếp theo</button>
         </div>
       </div>
@@ -176,6 +186,11 @@
           <div class="card report-chart-card" id="report-ndvi-card"></div>
           <div class="report-insights-row" id="report-insights"></div>
         </div>
+      </div>
+
+      <div class="report-extra-grid">
+        <div class="card report-baseline-card" id="report-baseline-card"></div>
+        <div class="card report-quiz-card" id="report-quiz-card"></div>
       </div>
 
       <div class="card report-stress-card">
@@ -269,6 +284,6 @@
   </div>
 
   <script src="./vendor/leaflet.js"></script>
-  <script type="module" src="./app.js?v=20261201p"></script>
+  <script type="module" src="./app.js?v=20261202d"></script>
 </body>
 </html>

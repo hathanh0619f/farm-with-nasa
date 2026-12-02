@@ -2898,3 +2898,98 @@ button:active {
   font-size: 1.2rem;
   line-height: 1;
 }
+
+/* Report Counterfactual Baseline Comparison & NASA Reflection Mini-Quiz */
+.report-extra-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (max-width: 900px) {
+  .report-extra-grid { grid-template-columns: 1fr; }
+}
+.baseline-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr 1.1fr;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+.baseline-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.baseline-col.highlight {
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(34, 197, 94, 0.55);
+}
+.quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.quiz-opt-btn {
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.quiz-opt-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: rgba(34, 197, 94, 0.1);
+}
+.quiz-opt-btn.quiz-correct {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: #16a34a;
+  color: #14532d;
+}
+[data-theme="night"] .quiz-opt-btn.quiz-correct { color: #bbf7d0; }
+.quiz-opt-btn.quiz-wrong {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: #ef4444;
+}
+
+.pill-scale-small {
+  background: linear-gradient(135deg, #fef3c7, #dcfce7) !important;
+  border: 1.5px solid #16a34a !important;
+  color: #14532d !important;
+  font-weight: 800 !important;
+}
+.pill-scale-comm {
+  background: linear-gradient(135deg, #e0f2fe, #e0e7ff) !important;
+  border: 1.5px solid #0284c7 !important;
+  color: #0c4a6e !important;
+  font-weight: 800 !important;
+}
+#screen-farm[data-scale="smallholder"] .cockpit-panel {
+  border-top: 3px solid #16a34a;
+}
+#screen-farm[data-scale="commercial"] .cockpit-panel {
+  border-top: 3px solid #0284c7;
+}
+
+@media print {
+  .sky-backdrop, .topbar, .report-header-actions, #btn-back-farm, #btn-run-stress, #btn-new-world {
+    display: none !important;
+  }
+  body, .home-body, .game-body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .card, .report-kpi-box, .insight-card {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+}
