@@ -7,16 +7,16 @@ from typing import Any
 def classify_climate_group(t_min_c: float, t_max_c: float, rain_annual_mm: float) -> dict[str, Any]:
     """Classify any coordinate into 1 non-overlapping Climate Group (Step 0 + Groups 1..5)."""
     if t_max_c < 10.0 or rain_annual_mm < 150.0:
-        return {"group": 0, "code": "unsuitable", "en": "Step 0 · Unsuitable for Farming", "vi": "Buoc 0 · Khong canh tac duoc"}
+        return {"group": 0, "code": "unsuitable", "en": "Step 0 · Unsuitable for Farming", "vi": "Bước 0 · Không canh tác được"}
     if t_min_c >= 18.0:
         if rain_annual_mm >= 1500.0:
-            return {"group": 1, "code": "tropical_wet", "en": "Group 1 · Tropical Wet", "vi": "Nhom 1 · Nhiet doi am"}
-        return {"group": 2, "code": "savanna_semiarid", "en": "Group 2 · Savanna & Hot Semi-Arid", "vi": "Nhom 2 · Xavan & Nong ban kho"}
+            return {"group": 1, "code": "tropical_wet", "en": "Group 1 · Tropical Wet", "vi": "Nhóm 1 · Nhiệt đới ẩm"}
+        return {"group": 2, "code": "savanna_semiarid", "en": "Group 2 · Savanna & Hot Semi-Arid", "vi": "Nhóm 2 · Xavan & Nóng bán khô"}
     if rain_annual_mm < 500.0:
-        return {"group": 3, "code": "temperate_dryland", "en": "Group 3 · Temperate/Subtropical Dryland", "vi": "Nhom 3 · Kho han on hoa & Can nhiet kho"}
+        return {"group": 3, "code": "temperate_dryland", "en": "Group 3 · Temperate/Subtropical Dryland", "vi": "Nhóm 3 · Khô hạn ôn hòa & Cận nhiệt khô"}
     if t_min_c >= 0.0:
-        return {"group": 4, "code": "temperate_med", "en": "Group 4 · Temperate & Mediterranean", "vi": "Nhom 4 · On doi & Dia Trung Hai"}
-    return {"group": 5, "code": "cold_continental", "en": "Group 5 · Cold Continental & Highland", "vi": "Nhom 5 · Luc dia lanh & Nui cao"}
+        return {"group": 4, "code": "temperate_med", "en": "Group 4 · Temperate & Mediterranean", "vi": "Nhóm 4 · Ôn đới & Địa Trung Hải"}
+    return {"group": 5, "code": "cold_continental", "en": "Group 5 · Cold Continental & Highland", "vi": "Nhóm 5 · Lục địa lạnh & Núi cao"}
 
 
 def tile_area_ha(tile_num: int) -> int:

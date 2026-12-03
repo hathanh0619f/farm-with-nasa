@@ -67,11 +67,11 @@ export const ACHIEVEMENT_CATALOG = [
 ];
 
 const SEED_LEADERBOARD = [
-  { name: 'NASA Reference · ĐBSCL', regionId: 'asia_mekong', regionName: 'Mekong Delta', mode: 'campaign', score: 91, streakYears: 1, date: '2026-11-30', isSeed: true },
-  { name: 'SIRIUS Agro-Lab · Iowa', regionId: 'americas_iowa', regionName: 'Iowa, USA', mode: 'dynasty', score: 88, streakYears: 4, date: '2026-11-30', isSeed: true },
-  { name: 'Space Cadet · Sahel', regionId: 'africa_kumasi', regionName: 'Sahel Belt', mode: 'campaign', score: 84, streakYears: 2, date: '2026-11-30', isSeed: true },
-  { name: 'Eco-Navigator · Mildura', regionId: 'oceania_mildura', regionName: 'Mildura, Australia', mode: 'dynasty', score: 82, streakYears: 3, date: '2026-11-30', isSeed: true },
-  { name: 'Traditional Blind Farm', regionId: 'asia_mekong', regionName: 'Mekong Delta', mode: 'sandbox', score: 42, streakYears: 1, date: '2026-11-30', isSeed: true },
+  { name: 'NASA Reference · Mekong', nameVi: 'Mốc chuẩn NASA · ĐBSCL', regionId: 'asia_mekong', regionName: 'Mekong Delta', regionNameVi: 'ĐBSCL (Cà Mau)', mode: 'campaign', score: 91, streakYears: 1, date: '2026-11-30', isSeed: true },
+  { name: 'SIRIUS Agro-Lab · Iowa', nameVi: 'Phòng thí nghiệm SIRIUS · Iowa', regionId: 'americas_iowa', regionName: 'Iowa, USA', regionNameVi: 'Iowa, Hoa Kỳ', mode: 'dynasty', score: 88, streakYears: 4, date: '2026-11-30', isSeed: true },
+  { name: 'Space Cadet · Sahel', nameVi: 'Học viên Vũ trụ · Sahel', regionId: 'africa_kumasi', regionName: 'Sahel Belt', regionNameVi: 'Vành đai Sahel', mode: 'campaign', score: 84, streakYears: 2, date: '2026-11-30', isSeed: true },
+  { name: 'Eco-Navigator · Mildura', nameVi: 'Nông dân Sinh thái · Mildura', regionId: 'oceania_mildura', regionName: 'Mildura, Australia', regionNameVi: 'Mildura, Úc', mode: 'dynasty', score: 82, streakYears: 3, date: '2026-11-30', isSeed: true },
+  { name: 'Traditional Blind Farm', nameVi: 'Canh tác mù truyền thống', regionId: 'asia_mekong', regionName: 'Mekong Delta', regionNameVi: 'ĐBSCL (Cà Mau)', mode: 'sandbox', score: 42, streakYears: 1, date: '2026-11-30', isSeed: true },
 ];
 
 export function loadPlayerProfile() {
@@ -189,8 +189,8 @@ export async function fetchLeaderboard(limit = 15) {
   return { source: 'local', entries: combined };
 }
 
-export async function submitLeaderboardEntry({ name, regionId, regionName, mode, score, streakYears = 1 }) {
-  const cleanName = String(name || '').trim().slice(0, 28) || 'Space Farmer';
+export async function submitLeaderboardEntry({ name, regionId, regionName, mode, score, streakYears = 1, lang = 'vi' }) {
+  const cleanName = String(name || '').trim().slice(0, 28) || (lang === 'vi' ? 'Nông dân Vũ trụ' : 'Space Farmer');
   const entry = {
     name: cleanName,
     regionId,

@@ -12,15 +12,15 @@
       "climate_group": 1,
       "climate_group_name": {
         "en": "Group 1 · Tropical Wet",
-        "vi": "Nhom 1 · Nhiet doi am"
+        "vi": "Nhóm 1 · Nhiệt đới ẩm"
       },
       "continent": {
         "en": "Asia",
-        "vi": "Chau A"
+        "vi": "Châu Á"
       },
       "name": {
         "en": "Mekong Delta (Ca Mau), Vietnam",
-        "vi": "Dong bang song Cuu Long (Ca Mau), Viet Nam"
+        "vi": "Đồng bằng sông Cửu Long (Cà Mau), Việt Nam"
       },
       "lat": 9.18,
       "lon": 105.15,
@@ -36,7 +36,7 @@
       "season_weeks": 12,
       "primary_risk": {
         "en": "Flooding & Nitrogen Leaching",
-        "vi": "Ngap ung & Rua troi dam"
+        "vi": "Ngập úng & Rửa trôi đạm"
       },
       "recommended_crops": [
         "rice",
@@ -52,7 +52,7 @@
       ],
       "summary": {
         "en": "Group 1 Tropical Wet delta (Tmin>=18C, Rain>=1500mm) with monsoon downpours and flat flood-prone terrain.",
-        "vi": "Nhom 1 Nhiet doi am (Tmin>=18C, Mua>=1500mm) mua lon gio mua va dia hinh thap de ngap ung."
+        "vi": "Nhóm 1 Nhiệt đới ẩm (Tmin ≥ 18°C, Mưa ≥ 1500 mm) mưa lớn gió mùa và địa hình thấp dễ ngập úng."
       },
       "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M&community=AG&longitude=105.15&latitude=9.18&format=JSON",
       "climatology": {
@@ -1359,16 +1359,16 @@
       "id": "africa_kumasi",
       "climate_group": 2,
       "climate_group_name": {
-        "en": "Group 2 · Tropical Savanna & Hot Semi-Arid",
-        "vi": "Nhom 2 · Xavan & Nong ban kho"
+        "en": "Group 2 · Savanna & Hot Semi-Arid",
+        "vi": "Nhóm 2 · Xavan & Nóng bán khô"
       },
       "continent": {
         "en": "Africa",
-        "vi": "Chau Phi"
+        "vi": "Châu Phi"
       },
       "name": {
         "en": "Tamale / West Africa Sahel Belt, Ghana",
-        "vi": "Tamale / Vanh dai Sahel Tay Phi, Ghana"
+        "vi": "Tamale / Vành đai Sahel Tây Phi, Ghana"
       },
       "lat": 9.4,
       "lon": -0.84,
@@ -1384,7 +1384,7 @@
       "season_weeks": 12,
       "primary_risk": {
         "en": "Livestock Heat Stress (THI) & Dry Spells",
-        "vi": "Stress nhiet vat nuoi (THI) & Kho han xen ke"
+        "vi": "Sốc nhiệt vật nuôi (THI) & Khô hạn xen kẽ"
       },
       "recommended_crops": [
         "cacao",
@@ -1400,7 +1400,7 @@
       ],
       "summary": {
         "en": "Group 2 Hot Savanna/Semi-Arid belt (Tmin>=18C, 150<=Rain<1500mm) suited for shade cacao and heat-tolerant livestock.",
-        "vi": "Nhom 2 Xavan nong ban kho (Tmin>=18C, 150<=Mua<1500mm) phu hop cacao tan che va vat nuoi chiu nong."
+        "vi": "Nhóm 2 Xavan nóng bán khô (Tmin ≥ 18°C, 150 ≤ Mưa < 1500 mm) phù hợp ca cao tán che và vật nuôi chịu nóng."
       },
       "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M&community=AG&longitude=-0.84&latitude=9.4&format=JSON",
       "climatology": {
@@ -2707,16 +2707,16 @@
       "id": "oceania_mildura",
       "climate_group": 3,
       "climate_group_name": {
-        "en": "Group 3 · Temperate & Subtropical Dryland",
-        "vi": "Nhom 3 · Kho han on hoa & Can nhiet kho"
+        "en": "Group 3 · Temperate/Subtropical Dryland",
+        "vi": "Nhóm 3 · Khô hạn ôn hòa & Cận nhiệt khô"
       },
       "continent": {
         "en": "Oceania",
-        "vi": "Chau Dai Duong"
+        "vi": "Châu Đại Dương"
       },
       "name": {
         "en": "Mildura, Murray-Darling Basin, Australia",
-        "vi": "Mildura, Luu vuc Murray-Darling, Uc"
+        "vi": "Mildura, Lưu vực Murray-Darling, Úc"
       },
       "lat": -34.18,
       "lon": 142.16,
@@ -2732,7 +2732,7 @@
       "season_weeks": 12,
       "primary_risk": {
         "en": "Prolonged Drought & Soil Erosion",
-        "vi": "Kho han keo dai & Xoi mon dat"
+        "vi": "Khô hạn kéo dài & Xói mòn đất"
       },
       "recommended_crops": [
         "barley",
@@ -2748,7 +2748,7 @@
       ],
       "summary": {
         "en": "Group 3 Dryland zone (Tmin<18C, 150<=Rain<500mm) requiring precision drip and mulching.",
-        "vi": "Nhom 3 Kho han (Tmin<18C, 150<=Mua<500mm) doi hoi tuoi nho giot va phu rom giu am."
+        "vi": "Nhóm 3 Khô hạn (Tmin < 18°C, 150 ≤ Mưa < 500 mm) đòi hỏi tưới tiết kiệm và phủ rơm giữ ẩm."
       },
       "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M&community=AG&longitude=142.16&latitude=-34.18&format=JSON",
       "climatology": {
@@ -4056,15 +4056,15 @@
       "climate_group": 4,
       "climate_group_name": {
         "en": "Group 4 · Temperate & Mediterranean",
-        "vi": "Nhom 4 · On doi & Dia Trung Hai"
+        "vi": "Nhóm 4 · Ôn đới & Địa Trung Hải"
       },
       "continent": {
         "en": "Europe",
-        "vi": "Chau Au"
+        "vi": "Châu Âu"
       },
       "name": {
         "en": "Bordeaux / Aquitaine, France",
-        "vi": "Bordeaux / Aquitaine, Phap"
+        "vi": "Bordeaux / Aquitaine, Pháp"
       },
       "lat": 44.84,
       "lon": -0.58,
@@ -4080,7 +4080,7 @@
       "season_weeks": 12,
       "primary_risk": {
         "en": "Flash Drought & Late Frost",
-        "vi": "Han han ngam & Suong gia muon"
+        "vi": "Hạn hán ngầm & Sương giá muộn"
       },
       "recommended_crops": [
         "wheat",
@@ -4096,7 +4096,7 @@
       ],
       "summary": {
         "en": "Group 4 Temperate/Mediterranean zone (0<=Tmin<18C, Rain>=500mm) where evaporative stress spikes rapidly.",
-        "vi": "Nhom 4 On doi/Dia Trung Hai (0<=Tmin<18C, Mua>=500mm) cang thang bay hoi tang nhanh."
+        "vi": "Nhóm 4 Ôn đới / Địa Trung Hải (0 ≤ Tmin < 18°C, Mưa ≥ 500 mm) căng thẳng bay hơi tăng nhanh."
       },
       "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M&community=AG&longitude=-0.58&latitude=44.84&format=JSON",
       "climatology": {
@@ -5404,15 +5404,15 @@
       "climate_group": 5,
       "climate_group_name": {
         "en": "Group 5 · Cold Continental & Highland",
-        "vi": "Nhom 5 · Luc dia lanh & Nui cao"
+        "vi": "Nhóm 5 · Lục địa lạnh & Núi cao"
       },
       "continent": {
         "en": "Americas",
-        "vi": "Chau My"
+        "vi": "Châu Mỹ"
       },
       "name": {
         "en": "Central Plains, Iowa, USA (Monoculture Scenario)",
-        "vi": "Dong bang Trung Tay, Iowa, My (Kich ban Doc canh)"
+        "vi": "Đồng bằng Trung Tây, Iowa, Hoa Kỳ"
       },
       "lat": 42.03,
       "lon": -93.62,
@@ -5427,7 +5427,7 @@
       "season_weeks": 12,
       "primary_risk": {
         "en": "Storm Runoff & Monoculture Soil Loss",
-        "vi": "Mua da/dong loc & Suy thoai dat doc canh"
+        "vi": "Mưa dông lốc & Suy thoái đất độc canh"
       },
       "recommended_crops": [
         "maize",
@@ -6751,7 +6751,7 @@
       "climate_group": 2,
       "climate_group_name": {
         "en": "Group 2 · Savanna & Hot Semi-Arid",
-        "vi": "Nhom 2 · Xavan & Nong ban kho"
+        "vi": "Nhóm 2 · Xavan & Nóng bán khô"
       },
       "continent": {
         "en": "Asia",
@@ -6791,7 +6791,7 @@
       ],
       "summary": {
         "en": "Group 1 Tropical highland basalt plateau with high slope erosion risk during monsoon and strong dry-season wind evaporation.",
-        "vi": "Nhóm 1 Cao nguyên bazan nhiệt đới, độ dốc lớn dễ rửa trôi mùa mưa và gió khô mạnh đầu vụ."
+        "vi": "Nhóm 2 Cao nguyên bazan nhiệt đới, độ dốc lớn dễ rửa trôi mùa mưa và gió khô mạnh đầu vụ."
       },
       "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M&community=AG&longitude=108.05&latitude=12.68&format=JSON",
       "climatology": {
@@ -8098,8 +8098,8 @@
       "id": "vietnam_red_river_delta",
       "climate_group": 4,
       "climate_group_name": {
-        "en": "Group 4 · Temperate & Subtropical Humid",
-        "vi": "Nhóm 4 · Cận nhiệt ẩm & Ôn đới"
+        "en": "Group 4 · Temperate & Mediterranean",
+        "vi": "Nhóm 4 · Ôn đới & Địa Trung Hải"
       },
       "continent": {
         "en": "Asia",
@@ -9446,7 +9446,7 @@
       "id": "south_america_cerrado",
       "climate_group": 2,
       "climate_group_name": {
-        "en": "Group 2 · Tropical Savanna & Hot Semi-Arid",
+        "en": "Group 2 · Savanna & Hot Semi-Arid",
         "vi": "Nhóm 2 · Xavan & Nóng bán khô"
       },
       "continent": {
@@ -10795,7 +10795,7 @@
       "climate_group": 0,
       "climate_group_name": {
         "en": "Step 0 · Unsuitable for Farming",
-        "vi": "Buoc 0 · Khong canh tac duoc"
+        "vi": "Bước 0 · Không canh tác được"
       },
       "continent": {
         "en": "Africa",
@@ -10835,7 +10835,7 @@
       ],
       "summary": {
         "en": "Group 3 Hyper-arid irrigated river delta where almost zero rain makes ETc-guided drip irrigation essential.",
-        "vi": "Nhóm 3 Đồng bằng khô hạn gần như không mưa, bắt buộc quản lý quỹ nước theo nhu cầu bốc thoát hơi ETc."
+        "vi": "Vùng cực khô Đồng bằng sông Nile gần như không mưa, bắt buộc quản lý quỹ nước theo nhu cầu bốc thoát hơi ETc."
       },
       "power_climatology_url": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M&community=AG&longitude=31.0&latitude=30.79&format=JSON",
       "climatology": {

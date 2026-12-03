@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./vendor/leaflet.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261202k" />
+  <link rel="stylesheet" href="./styles.css?v=20261203b" />
 </head>
 <body class="home-body game-body">
   <!-- Animated Sky Backdrop shared with Homepage -->
@@ -41,10 +41,10 @@
       <a href="./home.html" id="btn-home-link" class="btn-outline nav-link" title="Trang chủ / Home" aria-label="Home">🏠</a>
     </div>
     <nav class="topbar-actions">
-      <button id="btn-tutorial" class="btn-outline" type="button">🎓 Huấn luyện 5 bước</button>
-      <button id="btn-leaderboard" class="btn-outline" type="button">🏆 Hồ sơ &amp; Xếp hạng</button>
-      <button id="btn-dict" class="btn-outline" type="button">📖 Từ điển</button>
-      <button id="btn-limits" class="btn-outline" type="button">🛰️ Data &amp; Model Limits</button>
+      <button id="btn-ui-mode" class="btn-outline ui-mode-pill" type="button" title="Chuyển chế độ hiển thị Dễ hiểu / Số liệu NASA">👶 Dễ hiểu</button>
+      <button id="btn-tutorial" class="btn-outline" type="button">🎓 Tập chơi</button>
+      <button id="btn-leaderboard" class="btn-outline" type="button">🏆 Thành tích</button>
+      <button id="btn-handbook" class="btn-outline" type="button">📚 Cẩm nang</button>
       <div class="lang-picker" id="lang-picker">
         <button id="home-lang-btn" class="btn-outline" type="button" aria-haspopup="listbox" aria-expanded="false">
           🌐 <span id="current-lang-label">EN</span> ▾
@@ -99,30 +99,33 @@
       <div class="card col-5 cozy-setup-card flex-col-between">
         <div>
           <div class="card-head">
-            <h2 id="passport-title">⛰️ Terrain &amp; Matching Crops</h2>
+            <h2 id="passport-title">⛰️ Thời tiết &amp; Cây dễ trồng</h2>
             <span id="climate-group-badge" class="tag"></span>
           </div>
           <div class="kpi-grid cozy-kpi-row" id="passport-kpis"></div>
-          <div class="small-label cozy-lbl-sm" id="lbl-monthly-rain">Monthly Rainfall (mm/day)</div>
-          <div id="monthly-rain-bars" class="bar-chart cozy-rain-bars"></div>
-          <div id="climate-twin-box" class="info-banner cozy-banner-sm"></div>
           <div id="setup-rec-box" class="cozy-suitability-list"></div>
-          <div class="field-row" style="margin-top:6px">
-            <label for="start-year-select" id="lbl-start-year">Start Year (2016–2024):</label>
-            <select id="start-year-select"></select>
-          </div>
           <div class="scale-picker-wrap" style="margin-top:6px">
-            <div class="small-label cozy-lbl-sm" id="lbl-scale-mode" style="margin:0 0 4px">⚖️ Quy mô Trang trại (Tránh đánh đồng 1 ha vs 57 ha):</div>
+            <div class="small-label cozy-lbl-sm" id="lbl-scale-mode" style="margin:0 0 4px">⚖️ Chọn cỡ Nông trại của bạn:</div>
             <div class="res-toggle-row" id="scale-picker-row">
-              <button type="button" class="dec-seg-btn" data-scale="smallholder" id="btn-scale-small">👨‍🌾 Nông hộ nhỏ (1.8 ha)</button>
-              <button type="button" class="dec-seg-btn active" data-scale="commercial" id="btn-scale-comm">🚜 Trang trại lớn (57 ha)</button>
+              <button type="button" class="dec-seg-btn" data-scale="smallholder" id="btn-scale-small">🏡 Vườn nhỏ (1.8 ha)</button>
+              <button type="button" class="dec-seg-btn active" data-scale="commercial" id="btn-scale-comm">🚜 Nông trại lớn (57 ha)</button>
             </div>
-            <div id="scale-mode-note" class="muted" style="font-size:0.7rem;margin-top:3px;line-height:1.35"></div>
+            <div id="scale-mode-note" class="muted" style="font-size:0.74rem;margin-top:3px;line-height:1.35"></div>
+          </div>
+          <button type="button" id="btn-toggle-setup-adv" class="btn-outline setup-adv-toggle">🔬 Xem biểu đồ mưa &amp; Đổi năm dữ liệu ▾</button>
+          <div id="setup-advanced-box" class="setup-advanced-box hidden">
+            <div class="small-label cozy-lbl-sm" id="lbl-monthly-rain">Lượng mưa 12 tháng (mm/ngày)</div>
+            <div id="monthly-rain-bars" class="bar-chart cozy-rain-bars"></div>
+            <div id="climate-twin-box" class="info-banner cozy-banner-sm"></div>
+            <div class="field-row" style="margin-top:4px">
+              <label for="start-year-select" id="lbl-start-year">Năm dữ liệu NASA:</label>
+              <select id="start-year-select"></select>
+            </div>
           </div>
         </div>
         <div id="resume-saved-banner" class="info-banner cozy-banner-sm hidden" style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px"></div>
-        <button id="btn-start-game" class="cozy-primary-btn" type="button" style="width:100%;margin-top:8px">
-          🌱 Choose Plot &amp; Start Farming (Plot #1 · 500 Coins) →
+        <button id="btn-start-game" class="cozy-primary-btn" type="button" style="width:100%;margin-top:6px">
+          🚀 Bắt đầu trồng cây ngay! →
         </button>
       </div>
     </section>
@@ -276,7 +279,7 @@
   </div>
 
   <script src="./vendor/leaflet.js"></script>
-  <script src="./supabase-config.js?v=20261203a"></script>
-  <script type="module" src="./app.js?v=20261202h"></script>
+  <script src="./supabase-config.js?v=20261203b"></script>
+  <script type="module" src="./app.js?v=20261203b"></script>
 </body>
 </html>

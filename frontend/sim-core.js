@@ -307,7 +307,13 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
         } else {
           outputFactor = 0.7;
           t.livestockHealth = Math.max(0.4, t.livestockHealth - 0.015);
-          next.alerts.push({ type: 'thi', tileNum: t.tileNum, text: `Tile #${t.tileNum}: Severe THI=${thi} stress!` });
+          next.alerts.push({
+            type: 'thi',
+            tileNum: t.tileNum,
+            text: farmState.lang === 'en'
+              ? `Tile #${t.tileNum}: Severe THI=${thi} heat stress!`
+              : `Thửa #${t.tileNum}: Cảnh báo sốc nhiệt THI=${thi}!`,
+          });
         }
       } else if (thi >= 72) {
         outputFactor = t.hasBarnCooler ? 0.98 : 0.9;
@@ -368,7 +374,12 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
   // Check forecast trap for next 2 days
   const fc = simulatedForecast(dailyRows, next.dayIdx);
   if (fc[1] && fc[1].rainMm >= 45) {
-    next.alerts.push({ type: 'forecast_rain', text: `Satellite Tablet: Forecast shows ~${fc[1].rainMm} mm rain in 2 days (±${fc[1].errPct}% noise)` });
+    next.alerts.push({
+      type: 'forecast_rain',
+      text: farmState.lang === 'en'
+        ? `Satellite Tablet: Forecast shows ~${fc[1].rainMm} mm rain in 2 days (±${fc[1].errPct}% noise)`
+        : `🛰️ Vệ tinh báo sắp mưa lớn ~${fc[1].rainMm} mm trong 2 ngày tới (±${fc[1].errPct}%)`,
+    });
   }
 
   // Anti-softlock cover crop trigger check
