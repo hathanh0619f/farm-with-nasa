@@ -963,11 +963,11 @@ function syncTopbarAndStaticLabels() {
   if (uiModeBtn) {
     uiModeBtn.classList.toggle('expert', !isKid);
     uiModeBtn.textContent = isKid
-      ? (L === 'vi' ? '👶 Dễ hiểu' : '👶 Kid Mode')
-      : (L === 'vi' ? '🔬 Số liệu NASA' : '🔬 NASA Data');
+      ? (L === 'vi' ? '🌿 Cơ bản' : '🌿 Basic')
+      : (L === 'vi' ? '📊 Chuyên nghiệp' : '📊 Pro Mode');
     uiModeBtn.title = isKid
-      ? (L === 'vi' ? 'Đang ở chế độ Dễ hiểu cho trẻ em — bấm để xem đầy đủ thông số khoa học NASA' : 'Kid-friendly mode — click to show full NASA telemetry')
-      : (L === 'vi' ? 'Đang hiển thị đầy đủ thông số khoa học NASA — bấm để chuyển về chế độ Dễ hiểu' : 'Full NASA telemetry — click to switch to Kid Mode');
+      ? (L === 'vi' ? 'Đang ở chế độ Cơ bản (gọn gàng, dễ hiểu) — bấm để chuyển sang Chuyên nghiệp' : 'Basic Mode (simple & airy) — click to switch to Pro Mode')
+      : (L === 'vi' ? 'Đang ở chế độ Chuyên nghiệp (đầy đủ số liệu NASA) — bấm để chuyển về Cơ bản' : 'Pro Mode (full NASA telemetry) — click to switch to Basic Mode');
   }
   const tutBtn = document.getElementById('btn-tutorial');
   if (tutBtn) tutBtn.textContent = L === 'vi' ? '🎓 Tập chơi' : '🎓 Training';
@@ -1026,7 +1026,12 @@ function bindEvents() {
       try { localStorage.setItem('farm_with_nasa_ui_mode', state.uiMode); } catch (_) {}
       playGameSfx('click');
       renderSetup();
-      if (state.farm) renderFarmScreen();
+      if (state.farm) {
+        renderFarmScreen();
+        if (!document.getElementById('screen-report').classList.contains('hidden')) {
+          openReportScreen();
+        }
+      }
     };
   }
   const advToggleBtn = document.getElementById('btn-toggle-setup-adv');
@@ -1258,7 +1263,7 @@ function renderSetup() {
       advBtn.classList.remove('hidden');
       advBtn.textContent = state.setupAdvOpen
         ? (L === 'vi' ? '▴ Thu gọn biểu đồ mưa & năm dữ liệu' : '▴ Hide Rainfall Chart & Year')
-        : (L === 'vi' ? '🔬 Xem thêm biểu đồ mưa 12 tháng & Đổi năm ▾' : '🔬 View 12-Month Rain Chart & Data Year ▾');
+        : (L === 'vi' ? '📊 Xem thêm biểu đồ mưa 12 tháng & Đổi năm ▾' : '📊 View 12-Month Rain Chart & Data Year ▾');
       advBox.classList.toggle('hidden', !state.setupAdvOpen);
     } else {
       advBtn.classList.add('hidden');
@@ -1358,11 +1363,15 @@ function renderSetup() {
         ? (L === 'vi' ? ' · <span class="ok-txt">🛰️ Đã tải chuỗi ngày NASA POWER thật</span>' : ' · <span class="ok-txt">🛰️ Live NASA POWER daily series loaded</span>')
         : (L === 'vi' ? ' · <span class="warn-txt">⚠️ Ngoại tuyến: mượn chuỗi ngày từ trạm tương đồng</span>' : ' · <span class="warn-txt">⚠️ Offline: borrowing daily series from Climate Twin</span>'))
     : (L === 'vi' ? ' · <span class="ok-txt">🛰️ Dữ liệu thật NASA (2006–2025)</span>' : ' · <span class="ok-txt">🛰️ Real NASA Data (2006–2025)</span>');
-  document.getElementById('climate-group-banner').innerHTML = grp.group === 0
-    ? `<strong class="err-txt">${grp[L]}</strong> — ${L === 'vi' ? 'Vùng này rất khô hạn! Bạn nhớ tưới nước đầy đủ cho cây nhé.' : 'Hyper-arid zone! Remember to irrigate your crops carefully.'}`
-    : isKid
-      ? `📍 <strong>${st.name[L]}</strong>${liveDataBadge}`
-      : `📍 <strong>${st.name[L]}</strong> (${st.lat}°, ${st.lon}°) · ⛰️ ${L === 'vi' ? `Cao ${st.elevation_m} m, dốc ${st.slope_deg}°` : `Elev ${st.elevation_m} m, slope ${st.slope_deg}°`}${liveDataBadge}`;
+  const grpBannerEl = document.getElementById('climate-group-banner');
+  if (grpBannerEl) {
+    grpBannerEl.classList.toggle('hidden', isKid && grp.group !== 0);
+    grpBannerEl.innerHTML = grp.group === 0
+      ? `<strong class="err-txt">${grp[L]}</strong> — ${L === 'vi' ? 'Vùng này rất khô hạn! Bạn nhớ tưới nước đầy đủ cho cây nhé.' : 'Hyper-arid zone! Remember to irrigate your crops carefully.'}`
+      : isKid
+        ? `📍 <strong>${st.name[L]}</strong>${liveDataBadge}`
+        : `📍 <strong>${st.name[L]}</strong> (${st.lat}°, ${st.lon}°) · ⛰️ ${L === 'vi' ? `Cao ${st.elevation_m} m, dốc ${st.slope_deg}°` : `Elev ${st.elevation_m} m, slope ${st.slope_deg}°`}${liveDataBadge}`;
+  }
 
   const passport = buildClimatePassport(clim, st.elevation_m, st.slope_deg, state.profiles);
   const demTag = st.isLiveDem ? ' (DEM)' : '';
@@ -2542,6 +2551,7 @@ function renderFarmScreen() {
   // LEFT PANEL: Streamlined 4-Section Farm-Wide Controls (Synced across all 9 plots)
   const leftEl = document.getElementById('weekly-decision-panel');
   if (leftEl) {
+    leftEl.classList.toggle('basic-airy', isKid);
     const hasChosenCrop = Boolean(f.selectedCropId);
     const cropWeeks = hasChosenCrop ? getCropTargetWeeks(farmCrop) : 7;
     const avgProg = hasChosenCrop
@@ -2762,6 +2772,7 @@ function renderFarmScreen() {
   // RIGHT PANEL: Last-Week Review & Alerts + Fixed Read-Only NASA Satellite Feed
   const rightEl = document.getElementById('nasa-sat-panel');
   if (rightEl) {
+    rightEl.classList.toggle('basic-airy', isKid);
     const isGuidedWeek1 = (f.currentWeek || 1) === 1;
     let hint = L === 'vi'
       ? `🛰️ Tín hiệu tuần này: Dự báo mưa* ~${rain7d} mm vs ETc* ~${computeWeeklyCropETc(f)} mm · SMAP 5 cm: ${smapPct}% · SOM: ${Math.round(avgSom)}. Hãy tự cân nhắc nước & dinh dưỡng bên trái!`
@@ -3950,6 +3961,16 @@ function openReportScreen() {
   showScreen('report');
   const f = state.farm;
   const L = state.lang;
+  const isKid = state.uiMode === 'kid';
+  syncTopbarAndStaticLabels();
+
+  const reportShell = document.getElementById('screen-report');
+  if (reportShell) reportShell.classList.toggle('report-basic-mode', isKid);
+  const extraGrid = document.querySelector('#screen-report .report-extra-grid');
+  if (extraGrid) extraGrid.classList.toggle('hidden', isKid);
+  const stressCard = document.getElementById('report-stress-card');
+  if (stressCard) stressCard.classList.toggle('hidden', isKid);
+
   const cropsMap = Object.fromEntries(state.profiles.crops.map((c) => [c.id, c]));
   const chosenCrop = cropsMap[f.selectedCropId] || state.profiles.crops[0];
   const sust = computeFarmSustainability(f);
@@ -4029,22 +4050,36 @@ function openReportScreen() {
   const nLeach = Number((f.totalNLeachedKg || 0).toFixed(1));
   const ringCol = !hasRealEffort ? '#94a3b8' : sustScore100 >= 75 ? '#15803d' : sustScore100 >= 50 ? '#eab308' : '#ef4444';
 
-  document.getElementById('report-title').textContent = L === 'vi' ? 'Tổng kết mùa vụ (Theo quyết định của bạn)' : 'Season Summary (Based on Your Decisions)';
-  document.getElementById('report-subtitle').textContent = L === 'vi'
-    ? `${f.station.name.vi} · ${chosenCrop.icon} ${chosenCrop.name.vi} (độ hợp ${cropSuit.score}%) · Đã chơi ${weeksPlayed}/${f.totalWeeks} tuần`
-    : `${f.station.name.en} · ${chosenCrop.icon} ${chosenCrop.name.en} (${cropSuit.score}% fit) · Played ${weeksPlayed}/${f.totalWeeks} weeks`;
+  document.getElementById('report-title').textContent = isKid
+    ? (L === 'vi' ? '🎉 Kết quả mùa vụ của bạn' : '🎉 Your Season Results')
+    : (L === 'vi' ? 'Tổng kết mùa vụ (Theo quyết định của bạn)' : 'Season Summary (Based on Your Decisions)');
+  document.getElementById('report-subtitle').textContent = isKid
+    ? (L === 'vi'
+        ? `${f.station.name.vi} · ${chosenCrop.icon} ${chosenCrop.name.vi} · ${weeksPlayed}/${f.totalWeeks} tuần`
+        : `${f.station.name.en} · ${chosenCrop.icon} ${chosenCrop.name.en} · ${weeksPlayed}/${f.totalWeeks} weeks`)
+    : (L === 'vi'
+        ? `${f.station.name.vi} · ${chosenCrop.icon} ${chosenCrop.name.vi} (độ hợp ${cropSuit.score}%) · Đã chơi ${weeksPlayed}/${f.totalWeeks} tuần`
+        : `${f.station.name.en} · ${chosenCrop.icon} ${chosenCrop.name.en} (${cropSuit.score}% fit) · Played ${weeksPlayed}/${f.totalWeeks} weeks`);
   const replayBtn = document.getElementById('btn-replay-season');
   const printBtn = document.getElementById('btn-print-report');
   const shareBtn = document.getElementById('btn-share-report');
   const nextBtn = document.getElementById('btn-next-season');
-  if (replayBtn) replayBtn.textContent = L === 'vi' ? '↺ Thử lại cùng năm này' : '↺ Replay Same Year';
-  if (printBtn) printBtn.textContent = L === 'vi' ? '🖨️ Xuất PDF' : '🖨️ Print / PDF';
-  if (shareBtn) shareBtn.textContent = L === 'vi' ? '🔗 Chia sẻ' : '🔗 Share';
+  if (replayBtn) replayBtn.textContent = isKid ? (L === 'vi' ? '↺ Chơi lại' : '↺ Play Again') : (L === 'vi' ? '↺ Thử lại cùng năm này' : '↺ Replay Same Year');
+  if (printBtn) {
+    printBtn.textContent = L === 'vi' ? '🖨️ Xuất PDF' : '🖨️ Print / PDF';
+    printBtn.classList.toggle('hidden', isKid);
+  }
+  if (shareBtn) {
+    shareBtn.textContent = L === 'vi' ? '🔗 Chia sẻ' : '🔗 Share';
+    shareBtn.classList.toggle('hidden', isKid);
+  }
   const curYearNum = Number(state.startYear || 2018);
   if (nextBtn) {
-    nextBtn.textContent = !state.isDemoMode && curYearNum < 2025
-      ? (L === 'vi' ? `🌱 Luân canh năm ${curYearNum + 1} (Giữ SOM & Công trình) →` : `🌱 Rotate to ${curYearNum + 1} (Keep SOM & Builds) →`)
-      : (L === 'vi' ? 'Mùa vụ tiếp theo' : 'Next Season');
+    nextBtn.textContent = isKid
+      ? (L === 'vi' ? '🌱 Chơi mùa tiếp theo →' : '🌱 Play Next Season →')
+      : (!state.isDemoMode && curYearNum < 2025
+          ? (L === 'vi' ? `🌱 Luân canh năm ${curYearNum + 1} (Giữ SOM & Công trình) →` : `🌱 Rotate to ${curYearNum + 1} (Keep SOM & Builds) →`)
+          : (L === 'vi' ? 'Mùa vụ tiếp theo' : 'Next Season'));
   }
 
   // Record outcome to Player Profile + render Campaign / Dynasty / Leaderboard Banner (Bản 2)
@@ -4157,46 +4192,66 @@ function openReportScreen() {
     <div class="sust-badge-pill">${rankBadge}</div>
     <div class="sust-bars">
       <div>
-        <div class="sust-bar-head"><span>${L === 'vi' ? 'Năng suất thực tế' : 'Actual Yield'}</span><span>${yieldScore}</span></div>
+        <div class="sust-bar-head"><span>${isKid ? (L === 'vi' ? '🌾 Năng suất cây trồng' : '🌾 Crop Harvest') : (L === 'vi' ? 'Năng suất thực tế' : 'Actual Yield')}</span><span>${yieldScore}</span></div>
         <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${yieldScore}%;background:#15803d"></div></div>
       </div>
       <div>
-        <div class="sust-bar-head"><span>${L === 'vi' ? 'Tiết kiệm nước' : 'Water Saving'}</span><span>${waterShown}</span></div>
+        <div class="sust-bar-head"><span>${isKid ? (L === 'vi' ? '💧 Tiết kiệm nước' : '💧 Water Saving') : (L === 'vi' ? 'Tiết kiệm nước' : 'Water Saving')}</span><span>${waterShown}</span></div>
         <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${waterShown}%;background:#0284c7"></div></div>
       </div>
       <div>
-        <div class="sust-bar-head"><span>${L === 'vi' ? 'Môi trường (đạm)' : 'Environment (N)'}</span><span>${envShown}</span></div>
+        <div class="sust-bar-head"><span>${isKid ? (L === 'vi' ? '🌍 Bảo vệ môi trường' : '🌍 Clean Environment') : (L === 'vi' ? 'Môi trường (đạm)' : 'Environment (N)')}</span><span>${envShown}</span></div>
         <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${envShown}%;background:#a16207"></div></div>
       </div>
       <div>
-        <div class="sust-bar-head"><span>🛰️ ${L === 'vi' ? 'Ứng dụng dữ liệu NASA' : 'NASA Data Skill'}</span><span>${nasaSkillScore}</span></div>
+        <div class="sust-bar-head"><span>🛰️ ${isKid ? (L === 'vi' ? 'Dùng vệ tinh thông minh' : 'Smart Satellite Use') : (L === 'vi' ? 'Ứng dụng dữ liệu NASA' : 'NASA Data Skill')}</span><span>${nasaSkillScore}</span></div>
         <div class="sust-bar-track"><div class="sust-bar-fill" style="width:${nasaSkillScore}%;background:#7c3aed"></div></div>
       </div>
     </div>
   `;
 
-  document.getElementById('report-kpis').innerHTML = `
-    <div class="report-kpi-box">
-      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Năng suất ước đạt' : 'Achieved Yield'}</div>
-      <div class="report-kpi-val">${estYieldT} t/ha</div>
-      <div class="${hasRealEffort ? 'ok-txt' : 'err-txt'}" style="font-size:0.72rem">${hasRealEffort ? (L === 'vi' ? `Hệ số ×${sust.mult}` : `Mult ×${sust.mult}`) : (L === 'vi' ? 'Chưa chơi tuần nào' : '0 weeks played')}</div>
-    </div>
-    <div class="report-kpi-box">
-      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Nước đã tưới' : 'Water Used'}</div>
-      <div class="report-kpi-val">${irrigMm} mm</div>
-      <div style="color:#0284c7;font-size:0.72rem">${L === 'vi' ? `Quỹ còn ${f.waterBudgetM3 ?? 900} m³` : `${f.waterBudgetM3 ?? 900} m³ left`}</div>
-    </div>
-    <div class="report-kpi-box">
-      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Đạm rửa trôi' : 'N Runoff'}</div>
-      <div class="report-kpi-val">${nLeach} kg N/ha</div>
-      <div style="color:#b45309;font-size:0.72rem">${L === 'vi' ? `Né ${f.trapsAvoided} bẫy NASA` : `${f.trapsAvoided} NASA traps avoided`}</div>
-    </div>
-    <div class="report-kpi-box">
-      <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Quỹ Xu cuối vụ' : 'Final Coins'}</div>
-      <div class="report-kpi-val">${f.coins} ${L === 'vi' ? 'Xu' : 'Coins'}</div>
-      <div class="muted" style="font-size:0.72rem">${L === 'vi' ? `${(f.barns || []).length} vật nuôi · ${(f.meadowFlowers || []).length} khóm hoa` : `${(f.barns || []).length} animals · ${(f.meadowFlowers || []).length} flowers`}</div>
-    </div>
-  `;
+  const reportKpiEl = document.getElementById('report-kpis');
+  reportKpiEl.className = isKid ? 'report-kpi-row basic-3col' : 'report-kpi-row';
+  reportKpiEl.innerHTML = isKid
+    ? `
+      <div class="report-kpi-box">
+        <div class="muted" style="font-size:0.78rem">🌾 ${L === 'vi' ? 'Sản lượng thu được' : 'Harvest Yield'}</div>
+        <div class="report-kpi-val">${estYieldT} ${L === 'vi' ? 'tấn/ha' : 't/ha'}</div>
+        <div class="${hasRealEffort ? 'ok-txt' : 'err-txt'}" style="font-size:0.74rem">${hasRealEffort ? (L === 'vi' ? 'Đã hoàn thành mùa vụ' : 'Season complete') : (L === 'vi' ? 'Chưa gieo cây' : 'No crop planted')}</div>
+      </div>
+      <div class="report-kpi-box">
+        <div class="muted" style="font-size:0.78rem">💧 ${L === 'vi' ? 'Nước còn lại' : 'Water Remaining'}</div>
+        <div class="report-kpi-val">${f.waterBudgetM3 ?? 900} m³</div>
+        <div style="color:#0284c7;font-size:0.74rem">${L === 'vi' ? `Đã tưới ${irrigMm} mm` : `Used ${irrigMm} mm`}</div>
+      </div>
+      <div class="report-kpi-box">
+        <div class="muted" style="font-size:0.78rem">🪙 ${L === 'vi' ? 'Tổng Xu đạt được' : 'Total Coins'}</div>
+        <div class="report-kpi-val">${f.coins} ${L === 'vi' ? 'Xu' : 'Coins'}</div>
+        <div class="muted" style="font-size:0.74rem">${L === 'vi' ? `${(f.barns || []).length} vật nuôi · ${(f.meadowFlowers || []).length} khóm hoa` : `${(f.barns || []).length} animals · ${(f.meadowFlowers || []).length} flowers`}</div>
+      </div>
+    `
+    : `
+      <div class="report-kpi-box">
+        <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Năng suất ước đạt' : 'Achieved Yield'}</div>
+        <div class="report-kpi-val">${estYieldT} t/ha</div>
+        <div class="${hasRealEffort ? 'ok-txt' : 'err-txt'}" style="font-size:0.72rem">${hasRealEffort ? (L === 'vi' ? `Hệ số ×${sust.mult}` : `Mult ×${sust.mult}`) : (L === 'vi' ? 'Chưa chơi tuần nào' : '0 weeks played')}</div>
+      </div>
+      <div class="report-kpi-box">
+        <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Nước đã tưới' : 'Water Used'}</div>
+        <div class="report-kpi-val">${irrigMm} mm</div>
+        <div style="color:#0284c7;font-size:0.72rem">${L === 'vi' ? `Quỹ còn ${f.waterBudgetM3 ?? 900} m³` : `${f.waterBudgetM3 ?? 900} m³ left`}</div>
+      </div>
+      <div class="report-kpi-box">
+        <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Đạm rửa trôi' : 'N Runoff'}</div>
+        <div class="report-kpi-val">${nLeach} kg N/ha</div>
+        <div style="color:#b45309;font-size:0.72rem">${L === 'vi' ? `Né ${f.trapsAvoided} bẫy NASA` : `${f.trapsAvoided} NASA traps avoided`}</div>
+      </div>
+      <div class="report-kpi-box">
+        <div class="muted" style="font-size:0.75rem">${L === 'vi' ? 'Quỹ Xu cuối vụ' : 'Final Coins'}</div>
+        <div class="report-kpi-val">${f.coins} ${L === 'vi' ? 'Xu' : 'Coins'}</div>
+        <div class="muted" style="font-size:0.72rem">${L === 'vi' ? `${(f.barns || []).length} vật nuôi · ${(f.meadowFlowers || []).length} khóm hoa` : `${(f.barns || []).length} animals · ${(f.meadowFlowers || []).length} flowers`}</div>
+      </div>
+    `;
 
   // Build real weekly simulated NDVI curve vs actual station soil/temp reference curve
   const hist = (f.weeklyNdviHistory && f.weeklyNdviHistory.length >= 2) ? f.weeklyNdviHistory : [0.24, 0.24];
@@ -4239,28 +4294,43 @@ function openReportScreen() {
 
   if (sustScore100 >= 55) playGameSfx('harvest');
 
-  document.getElementById('report-ndvi-card').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-      <strong>${L === 'vi' ? 'Đối chiếu thực tế: NDVI ruộng bạn vs Tham chiếu Vệ tinh Vùng' : 'Reality Check: Your Farm NDVI vs Regional Satellite Baseline'}</strong>
-      <div style="display:flex;gap:14px;font-size:0.75rem">
-        <span><strong style="color:#15803d">━━</strong> ${L === 'vi' ? 'Ruộng của bạn' : 'Your Plots'}</span>
-        <span><strong style="color:#b45309">╌╌</strong> ${L === 'vi' ? `Tham chiếu vùng (${f.station.name[L]})` : `Regional Baseline (${f.station.name[L]})`}</span>
+  const ndviCardEl = document.getElementById('report-ndvi-card');
+  ndviCardEl.classList.toggle('report-basic-badges-card', isKid);
+  ndviCardEl.innerHTML = isKid
+    ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+        <strong style="font-size:0.92rem">🏅 ${L === 'vi' ? 'Huy hiệu đạt được trong mùa vụ' : 'Season Badges Earned'}</strong>
+        <span class="muted" style="font-size:0.78rem">${badges.filter((b) => b.ok).length}/${badges.length}</span>
       </div>
-    </div>
-    <svg viewBox="0 0 580 165" style="width:100%;height:145px;display:block">
-      <rect x="352" y="8" width="112" height="142" fill="#fef3c7" rx="4" />
-      <text x="360" y="22" font-size="10" font-weight="700" fill="#92400e">${L === 'vi' ? 'Giai đoạn trổ bông' : 'Flowering window'}</text>
-      <line x1="20" y1="40" x2="565" y2="40" stroke="#e2e8f0" stroke-width="1" />
-      <line x1="20" y1="80" x2="565" y2="80" stroke="#e2e8f0" stroke-width="1" />
-      <line x1="20" y1="120" x2="565" y2="120" stroke="#e2e8f0" stroke-width="1" />
-      <line x1="20" y1="150" x2="565" y2="150" stroke="#cbd5e1" stroke-width="1" />
-      <polyline fill="none" stroke="#15803d" stroke-width="3" points="${simPts}" />
-      <polyline fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="6,5" points="${hlsPts}" />
-    </svg>
-    <div class="muted" style="font-size:0.71rem;margin-top:3px">${L === 'vi' ? 'Trục ngang: các tuần bạn đã chơi · Trục dọc: chỉ số xanh NDVI trung bình của cả 9 thửa' : 'X-axis: weeks you played · Y-axis: mean NDVI of your 9 plots'}</div>
-    ${badgesHtml}
-    ${twinHtml}
-  `;
+      <div class="muted" style="font-size:0.8rem;margin-bottom:4px">
+        ${hasRealEffort
+          ? (L === 'vi' ? 'Mỗi lần bạn soi vệ tinh, tiết kiệm nước và bón phân hữu cơ, bạn sẽ mở khóa thêm huy hiệu!' : 'Inspect satellites, save water, and use organic care to unlock every badge!')
+          : (L === 'vi' ? 'Hãy chọn giống cây và chăm sóc khu vườn mỗi tuần để mở khóa huy hiệu nhé!' : 'Plant a crop and care for your farm each week to unlock badges!')}
+      </div>
+      ${badgesHtml}
+    `
+    : `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <strong>${L === 'vi' ? 'Đối chiếu thực tế: NDVI ruộng bạn vs Tham chiếu Vệ tinh Vùng' : 'Reality Check: Your Farm NDVI vs Regional Satellite Baseline'}</strong>
+        <div style="display:flex;gap:14px;font-size:0.75rem">
+          <span><strong style="color:#15803d">━━</strong> ${L === 'vi' ? 'Ruộng của bạn' : 'Your Plots'}</span>
+          <span><strong style="color:#b45309">╌╌</strong> ${L === 'vi' ? `Tham chiếu vùng (${f.station.name[L]})` : `Regional Baseline (${f.station.name[L]})`}</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 580 165" style="width:100%;height:145px;display:block">
+        <rect x="352" y="8" width="112" height="142" fill="#fef3c7" rx="4" />
+        <text x="360" y="22" font-size="10" font-weight="700" fill="#92400e">${L === 'vi' ? 'Giai đoạn trổ bông' : 'Flowering window'}</text>
+        <line x1="20" y1="40" x2="565" y2="40" stroke="#e2e8f0" stroke-width="1" />
+        <line x1="20" y1="80" x2="565" y2="80" stroke="#e2e8f0" stroke-width="1" />
+        <line x1="20" y1="120" x2="565" y2="120" stroke="#e2e8f0" stroke-width="1" />
+        <line x1="20" y1="150" x2="565" y2="150" stroke="#cbd5e1" stroke-width="1" />
+        <polyline fill="none" stroke="#15803d" stroke-width="3" points="${simPts}" />
+        <polyline fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="6,5" points="${hlsPts}" />
+      </svg>
+      <div class="muted" style="font-size:0.71rem;margin-top:3px">${L === 'vi' ? 'Trục ngang: các tuần bạn đã chơi · Trục dọc: chỉ số xanh NDVI trung bình của cả 9 thửa' : 'X-axis: weeks you played · Y-axis: mean NDVI of your 9 plots'}</div>
+      ${badgesHtml}
+      ${twinHtml}
+    `;
 
   // Dynamically generate the 3 feedback cards from the player's REAL recorded decisions!
   const allGoods = log.flatMap((w) => w.goodMoves || []);
@@ -4298,17 +4368,67 @@ function openReportScreen() {
           ? (L === 'vi' ? `Điểm Ứng dụng NASA mới đạt ${nasaSkillScore}/100 — hãy tích cực bấm 🔍 Thăm đồng khi HLS 30 m báo sâu và xây công trình chống hạn/úng nhé!` : `NASA Data Skill is ${nasaSkillScore}/100 — use 🔍 Ground-Truth for HLS 30 m alerts and build Mulch/Levee!`)
           : (L === 'vi' ? `Chiến thuật ứng dụng NASA rất chắc! Thử đổi sang vùng khí hậu khắc nghiệt hơn (Xavan Ghana hoặc Khô hạn Úc) để thử sức thêm.` : `Strong NASA-guided strategy! Try a tougher climate zone (Ghana Savanna or Australia Dryland) next.`);
 
-  document.getElementById('report-insights').innerHTML = `
-    <div class="insight-card insight-green">
-      <strong>${L === 'vi' ? '✅ Điểm làm tốt nhất' : '✅ Best Move'}</strong><br/>${card1}
-    </div>
-    <div class="insight-card insight-blue">
-      <strong>${L === 'vi' ? '📋 Ghi nhận & Cảnh báo thực tế' : '📋 Real Decisions & Alerts'}</strong><br/>${card2}
-    </div>
-    <div class="insight-card insight-amber">
-      <strong>${L === 'vi' ? '🎯 Gợi ý cải thiện vụ sau' : '🎯 Tip for Next Season'}</strong><br/>${card3}
-    </div>
-  `;
+  const basicGoodText = !hasRealEffort
+    ? (L === 'vi' ? 'Vụ này bạn chưa gieo cây — hãy thử chọn 1 giống cây phù hợp và chăm sóc mỗi tuần nhé!' : 'You did not plant a crop this season — pick a suitable crop and care for it weekly!')
+    : isIdleRun
+      ? (L === 'vi' ? 'Cây đã lớn theo thời tiết, nhưng bạn chưa tưới, bón phân hay kiểm tra sâu bệnh.' : 'Crops grew naturally, but no weekly care actions were taken.')
+      : (allGoods.length
+          ? allGoods[allGoods.length - 1]
+          : (L === 'vi' ? `Bạn đã chăm sóc khu vườn ${chosenCrop.icon} ${chosenCrop.name.vi} rất đều đặn (${totalActiveActions} thao tác)!` : `You cared for your ${chosenCrop.icon} ${chosenCrop.name.en} farm (${totalActiveActions} actions)!`));
+
+  const basicTipText = !hasRealEffort || isIdleRun
+    ? (L === 'vi' ? 'Mẹo: Mỗi tuần hãy bấm 1 nút vệ tinh bên phải để nhận +10 Xu, chọn tưới nước vừa đủ, bón Hữu cơ và kiểm tra sâu bệnh!' : 'Tip: Tap a satellite view each week for +10 Coins, water only when dry, use Organic care, and check for pests!')
+    : nLeach > 0
+      ? (L === 'vi' ? 'Mẹo: Khi trời sắp mưa to, bạn nhớ chọn Không tưới và ưu tiên phân Hữu cơ thay cho Hóa học nhé!' : 'Tip: Before heavy rain, skip watering and use Organic instead of Chemical fertilizer!')
+      : nasaSkillScore < 60
+        ? (L === 'vi' ? 'Mẹo: Bấm "🔍 Ra ruộng kiểm tra sâu & độ ẩm" khi thấy cảnh báo và xây thêm Phủ rơm hoặc Bờ bao để đạt điểm tối đa!' : 'Tip: Click "Check Field" when alerts appear and build Mulch or a Levee to boost your score!')
+        : (L === 'vi' ? 'Bạn chơi rất giỏi! Thử sang một vùng khí hậu mới hoặc bật chế độ Chiến dịch để chinh phục 5 châu lục nhé!' : 'Great job! Try a new climate zone or Campaign mode to conquer all 5 continents!');
+
+  const insightsEl = document.getElementById('report-insights');
+  insightsEl.className = isKid ? 'report-insights-row basic-2col' : 'report-insights-row';
+  insightsEl.innerHTML = isKid
+    ? `
+      <div class="insight-card insight-green">
+        <strong>${L === 'vi' ? '✅ Điểm bạn làm tốt' : '✅ What Went Well'}</strong><br/>${basicGoodText}
+      </div>
+      <div class="insight-card insight-amber">
+        <strong>${L === 'vi' ? '💡 Mẹo hay cho vụ sau' : '💡 Tip for Next Season'}</strong><br/>${basicTipText}
+      </div>
+    `
+    : `
+      <div class="insight-card insight-green">
+        <strong>${L === 'vi' ? '✅ Điểm làm tốt nhất' : '✅ Best Move'}</strong><br/>${card1}
+      </div>
+      <div class="insight-card insight-blue">
+        <strong>${L === 'vi' ? '📋 Ghi nhận & Cảnh báo thực tế' : '📋 Real Decisions & Alerts'}</strong><br/>${card2}
+      </div>
+      <div class="insight-card insight-amber">
+        <strong>${L === 'vi' ? '🎯 Gợi ý cải thiện vụ sau' : '🎯 Tip for Next Season'}</strong><br/>${card3}
+      </div>
+    `;
+
+  const proTeaser = document.getElementById('report-pro-teaser');
+  if (proTeaser) {
+    proTeaser.classList.toggle('hidden', !isKid);
+    if (isKid) {
+      proTeaser.innerHTML = `
+        <div>
+          <strong>📊 ${L === 'vi' ? 'Muốn xem báo cáo khoa học đầy đủ?' : 'Want the full scientific report?'}</strong>
+          <div class="muted" style="font-size:0.8rem">${L === 'vi' ? 'Chuyển sang chế độ Chuyên nghiệp để xem Biểu đồ NDVI, Đối chứng canh tác, Câu hỏi phản tư, Xuất PDF & Kiểm chứng 10 năm (2006–2015).' : 'Switch to Pro Mode for NDVI charts, Blind-Farming Benchmark, Reflection Quiz, PDF Export & 10-Year Stress-Test (2006–2015).'}</div>
+        </div>
+        <button type="button" id="btn-switch-report-pro" class="btn-outline">📊 ${L === 'vi' ? 'Mở chế độ Chuyên nghiệp' : 'Open Pro Mode'}</button>
+      `;
+      const swBtn = document.getElementById('btn-switch-report-pro');
+      if (swBtn) {
+        swBtn.onclick = () => {
+          state.uiMode = 'expert';
+          try { localStorage.setItem('farm_with_nasa_ui_mode', 'expert'); } catch (_) {}
+          playGameSfx('click');
+          openReportScreen();
+        };
+      }
+    }
+  }
 
   // 1) Direct Counterfactual Comparison: Player (NASA Data) vs Traditional Blind Routine on the EXACT same season!
   const baseCard = document.getElementById('report-baseline-card');

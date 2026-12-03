@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./vendor/leaflet.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261203b" />
+  <link rel="stylesheet" href="./styles.css?v=20261203c" />
 </head>
 <body class="home-body game-body">
   <!-- Animated Sky Backdrop shared with Homepage -->
@@ -41,7 +41,7 @@
       <a href="./home.html" id="btn-home-link" class="btn-outline nav-link" title="Trang chủ / Home" aria-label="Home">🏠</a>
     </div>
     <nav class="topbar-actions">
-      <button id="btn-ui-mode" class="btn-outline ui-mode-pill" type="button" title="Chuyển chế độ hiển thị Dễ hiểu / Số liệu NASA">👶 Dễ hiểu</button>
+      <button id="btn-ui-mode" class="btn-outline ui-mode-pill" type="button" title="Chuyển chế độ hiển thị Cơ bản / Chuyên nghiệp">🌿 Cơ bản</button>
       <button id="btn-tutorial" class="btn-outline" type="button">🎓 Tập chơi</button>
       <button id="btn-leaderboard" class="btn-outline" type="button">🏆 Thành tích</button>
       <button id="btn-handbook" class="btn-outline" type="button">📚 Cẩm nang</button>
@@ -211,7 +211,7 @@
         <div class="card report-quiz-card" id="report-quiz-card"></div>
       </div>
 
-      <div class="card report-stress-card">
+      <div class="card report-stress-card" id="report-stress-card">
         <div class="card-head">
           <h2 id="stress-title">⏳ Stress-Test 10 Năm Độc lập (2006–2015)</h2>
           <div class="btn-row">
@@ -223,6 +223,8 @@
         <div id="stress-grid" class="stress-grid"></div>
         <div id="stress-summary" class="info-banner" style="margin-top:10px"></div>
       </div>
+
+      <div id="report-pro-teaser" class="card report-pro-teaser hidden"></div>
     </section>
   </main>
 
@@ -279,7 +281,7 @@
   </div>
 
   <script src="./vendor/leaflet.js"></script>
-  <script src="./supabase-config.js?v=20261203b"></script>
-  <script type="module" src="./app.js?v=20261203b"></script>
+  <script src="./supabase-config.js?v=20261203c"></script>
+  <script type="module" src="./app.js?v=20261203c"></script>
 </body>
 </html>
