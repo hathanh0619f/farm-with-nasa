@@ -65,23 +65,23 @@
 
   <main class="container home-main game-main">
     <!-- INSTANT BOOT LOADER (prevents empty setup screen flash on Play / Demo launch) -->
-    <div id="boot-loader" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68vh;gap:10px;text-align:center">
-      <div style="font-size:2.4rem">🛰️🌱</div>
+    <div id="boot-loader" role="status" aria-live="polite" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68vh;gap:10px;text-align:center">
+      <div style="font-size:2.4rem" aria-hidden="true">🛰️🌱</div>
       <strong style="font-size:1.05rem;color:var(--text)">SIRIUS · Farm with NASA</strong>
       <div class="muted" style="font-size:0.85rem">Đang tải dữ liệu vệ tinh NASA (2006–2025)...</div>
     </div>
 
     <!-- LOCATION SETUP, TERRAIN & RECOMMENDED CROPS -->
-    <section id="screen-setup" class="panel-grid cozy-setup-wrap hidden">
+    <section id="screen-setup" class="panel-grid cozy-setup-wrap hidden" aria-label="Farm Location and Mode Setup">
       <div class="card col-7 cozy-setup-card flex-col-between">
         <div>
           <div class="card-head">
             <h2 id="setup-map-title">📍 Chọn Vùng đất bạn muốn làm Nông trại</h2>
-            <button id="btn-geolocate" class="cozy-chip-btn" type="button">📍 My GPS</button>
+            <button id="btn-geolocate" class="cozy-chip-btn" type="button" aria-label="Use my GPS location">📍 My GPS</button>
           </div>
-          <div id="setup-map" class="map-box cozy-setup-map"></div>
-          <div class="station-grid cozy-station-grid" id="station-buttons"></div>
-          <div id="climate-group-banner" class="info-banner cozy-banner-sm" style="margin-top:6px"></div>
+          <div id="setup-map" class="map-box cozy-setup-map" role="region" aria-label="Interactive NASA Climate Zone World Map"></div>
+          <div class="station-grid cozy-station-grid" id="station-buttons" role="group" aria-label="Climate zones and 10 curated NASA stations"></div>
+          <div id="climate-group-banner" class="info-banner cozy-banner-sm" role="status" aria-live="polite" style="margin-top:6px"></div>
         </div>
         <div id="mode-picker-wrap" class="scale-picker-wrap" style="margin-top:8px">
           <div class="small-label cozy-lbl-sm" id="lbl-game-mode" style="margin:0 0 4px">🎮 Chế độ chơi:</div>
@@ -131,8 +131,8 @@
     </section>
 
     <!-- STEP 2: KID-FRIENDLY 3-COLUMN NASA COCKPIT (DECISIONS LEFT + 3D FARM CENTER + FIXED NASA RIGHT) -->
-    <section id="screen-farm" class="cozy-farm-wrap hidden">
-      <div class="cozy-hud-strip" id="farm-hud"></div>
+    <section id="screen-farm" class="cozy-farm-wrap hidden" aria-label="3D Farm Gameplay Cockpit">
+      <div class="cozy-hud-strip" id="farm-hud" role="status" aria-live="polite" aria-label="Farm resources and weather summary"></div>
 
       <div class="cockpit-grid">
         <!-- LEFT: Weekly Decisions -->
@@ -140,11 +140,11 @@
 
         <!-- CENTER: 3D Farm Stage -->
         <div class="cozy-stage" id="canvas-stage" style="min-height:480px">
-          <canvas id="farm-canvas" aria-label="Interactive 3D Cozy Farm"></canvas>
-          <div id="quick-mission-bar" class="quick-mission-bar hidden"></div>
-          <button id="farm-alerts" type="button" class="cozy-toast"></button>
+          <canvas id="farm-canvas" tabindex="0" aria-label="Interactive 3D Cozy Farm — press keys 1 to 9 to select plots, G to ground-truth, N to toggle NDVI, Space to end week"></canvas>
+          <div id="quick-mission-bar" class="quick-mission-bar hidden" role="status" aria-live="polite"></div>
+          <button id="farm-alerts" type="button" class="cozy-toast" role="alert" aria-live="assertive"></button>
 
-          <button id="ai-farmer-widget" type="button" class="ai-farmer-widget" title="Trợ lý Nông dân AI & Từ điển">
+          <button id="ai-farmer-widget" type="button" class="ai-farmer-widget" title="Trợ lý Nông dân AI & Từ điển" aria-label="Open AI Farmer Assistant and NASA Glossary">
             <span id="ai-hello-bubble" class="ai-hello-bubble">Xin chào! 👋</span>
             <svg class="ai-farmer-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
               <defs>
@@ -281,7 +281,7 @@
   </div>
 
   <script src="./vendor/leaflet.js"></script>
-  <script src="./supabase-config.js?v=20261203c"></script>
-  <script type="module" src="./app.js?v=20261203c"></script>
+  <script src="./supabase-config.js?v=20261206a"></script>
+  <script type="module" src="./app.js?v=20261206a"></script>
 </body>
 </html>

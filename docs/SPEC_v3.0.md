@@ -1,6 +1,6 @@
 # FARM WITH NASA — NHÓM SIRIUS
 
-**TÀI LIỆU THIẾT KẾ & ĐẶC TẢ HỆ THỐNG WEB GAME GIÁO DỤC 3D (PHIÊN BẢN CHÍNH THỨC v3.1)**
+**TÀI LIỆU THIẾT KẾ & ĐẶC TẢ HỆ THỐNG WEB GAME GIÁO DỤC 3D (PHIÊN BẢN CHÍNH THỨC)**
 
 *Nhóm thực hiện:* Nhóm SIRIUS · Thử thách NASA Space Apps Challenge: **NASA Farm Navigators** · Trường Đại học Công nghệ - ĐHQGHN (VNU-UET) & Viện Công nghệ Hàng không Vũ trụ (SAE)
 
@@ -30,8 +30,8 @@ Dự án được xây dựng hướng tới học sinh, sinh viên, người ph
 
 Ở màn hình chọn vị trí (`#screen-setup`), người chơi khám phá bản đồ thế giới thực tế bằng ảnh vệ tinh độ phân giải cao **Esri World Imagery** kết hợp lớp nhãn địa danh **World Boundaries & Places** (kèm nút chuyển nhanh sang Bản đồ đường OpenStreetMap và lớp đa giác dự phòng khi ngoại tuyến).
 
-- **Nhìn rõ 5 vùng khí hậu ngay từ toàn cầu (zoom 2–7):** Các vùng đất liền được tô màu bán trong suốt theo đúng 5 nhóm khí hậu, tự động loại trừ biển/đại dương. Khi phóng to sâu (zoom 8–18), lớp màu tự ẩn để người chơi nhìn rõ mái nhà, đường sá và thửa ruộng ngoài đời thật.
-- **Hộ chiếu Khí hậu & Gợi ý cây trồng:** Khi bấm vào bất kỳ tọa độ đất liền nào, dùng GPS của tôi hoặc chọn 1 trong 5 trạm mẫu, hệ thống hiển thị dải nhiệt độ, biểu đồ mưa 12 tháng (T1–T12), độ cao/độ dốc NASADEM, rủi ro thiên tai chính, Bản sao Khí hậu (Climate Twin) và danh sách gợi ý giống cây phù hợp (chỉ tham khảo — việc chọn giống được thực hiện sau khi vào nông trại).
+- **Nhìn rõ 5 vùng khí hậu ngay từ toàn cầu (zoom 2–7):** Các vùng đất liền được tô màu bán trong suốt theo đúng 5 nhóm khí hậu kèm ký hiệu `[G1]`–`[G5]` và tooltip hỗ trợ người mù màu, tự động loại trừ biển/đại dương. Khi phóng to sâu (zoom 8–18), lớp màu tự ẩn để người chơi nhìn rõ mái nhà, đường sá và thửa ruộng ngoài đời thật.
+- **Hộ chiếu Khí hậu, 4 Chế độ chơi & 10 Trạm toàn cầu:** Khi bấm vào bất kỳ tọa độ đất liền nào, dùng GPS của tôi hoặc chọn 1 trong **10 trạm mẫu** lọc theo 5 nhóm khí hậu (ĐBSCL Cà Mau, Tây Nguyên Đắk Lắk, ĐBSH Hà Nội, Tamale Sahel Ghana, Mildura Úc, Bordeaux Pháp, Iowa Hoa Kỳ, Cerrado Brazil, Châu thổ sông Nile Ai Cập, Hokkaido Nhật Bản), hệ thống hiển thị dải nhiệt độ, biểu đồ mưa 12 tháng (T1–T12), độ cao/độ dốc DEM, rủi ro thiên tai chính, Bản sao Khí hậu (Climate Twin), chọn **4 Chế độ chơi** (*Chơi thử · Chiến dịch 5 Châu lục · Tự do · Luân canh 2016–2025*), chọn **Quy mô Nông hộ nhỏ (1.8 ha · 420 Xu · 450 m³) vs Trang trại lớn (57 ha · 500 Xu · 900 m³)** và gợi ý giống cây phù hợp.
 
 | Nhóm Khí hậu | Màu bản đồ | Điều kiện phân loại (NASA POWER) | Trạm mẫu đại diện & Rủi ro chính |
 | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ Toàn bộ màn hình chơi chính (`#screen-farm`) được thiết kế gọn 
 
 | Nguồn Dữ liệu / Mô hình | Phân loại | Vai trò & Hậu quả Gameplay thực tế |
 | --- | --- | --- |
-| NASA POWER (2006–2025) | Dữ liệu thật (7.305 ngày x 5 trạm) | `T2M`, `T2M_MAX`, `T2M_MIN`, `PRECTOTCORR`, `RH2M`, `GWETTOP`, `GWETROOT`. Tách biệt hoàn toàn 2016–2025 (chơi) và 2006–2015 (Stress-Test độc lập). |
+| NASA POWER (2006–2025) | Dữ liệu thật (7.305 ngày × 10 trạm, tách shard on-demand `data/stations/*.json`) | `T2M`, `T2M_MAX`, `T2M_MIN`, `PRECTOTCORR`, `RH2M`, `GWETTOP`, `GWETROOT`, `WS2M`, `ALLSKY_SFC_SW_DWN`. Tách biệt hoàn toàn 2016–2025 (chơi) và 2006–2015 (Stress-Test độc lập). |
 | GPM IMERG & MOD16 ETc | Quan trắc mưa & Cân bằng nước | Dự báo mưa 7 ngày (±15% nhiễu) so với nhu cầu cây ETc. Tưới thừa khi mưa > ETc gây ngộp rễ (-8% năng suất); bỏ mặc tuần khô (< 22 mm) gây héo (-14%); mưa >= 65 mm chưa có Bờ bao gây úng (-8%). |
 | HLS 30 m vs MODIS 250 m | Độ phân giải không gian | Phát hiện ô sâu/khô cục bộ bị MODIS 250 m làm nhòe. Bỏ qua cảnh báo HLS 30 m khiến sâu bệnh lây lan sang ô bên cạnh (-12% năng suất/tuần). |
 | SMAP L3 (5 cm) & Thăm đồng | Giới hạn độ sâu cảm biến | SMAP chỉ đo 5 cm lớp mặt nên có thể lệch ẩm tầng rễ. Bấm Thăm đồng hiệu chỉnh sai số về ±3% và mở thông số độ dốc NASADEM. |
@@ -92,7 +92,8 @@ Toàn bộ màn hình chơi chính (`#screen-farm`) được thiết kế gọn 
 - **Có gieo cây nhưng chỉ bấm qua tuần không chăm sóc (0 hành động NASA):** bị giới hạn tối đa `<= 24 / 100` điểm (Danh hiệu: *Bỏ mặc ruộng — Chưa dùng dữ liệu NASA*), không có lời khen ảo và thua lỗ 0/10 năm.
 - **Đọc đúng vệ tinh NASA, cân bằng nước, bón hữu cơ, xây công trình & thăm đồng:** đạt 80–100 / 100 điểm (*Bậc thầy Nông sinh thái NASA*) và sống sót 8–10/10 năm lãi xanh!
 - **Biểu đồ NDVI đối chiếu thực tế:** Vẽ đường xanh NDVI trung bình của cả 9 thửa bạn trồng qua từng tuần đối chiếu với đường tham chiếu vệ tinh vùng của trạm khí hậu.
-- **5 Huy hiệu Thành tựu Nông dân Vũ trụ:** Thám tử Vệ tinh · Chuyên gia HLS 30 m · Vua Cân bằng Nước · Nông sinh thái Xanh · Kiến trúc sư Khí hậu.
+- **5 Huy hiệu Mùa vụ & 6 Thành tựu Hồ sơ:** 5 Huy hiệu báo cáo (*Thám tử Vệ tinh · Chuyên gia HLS 30 m · Vua Cân bằng Nước · Nông sinh thái Xanh · Kiến trúc sư Khí hậu*) cùng 6 Thành tựu tương tác & Bảng xếp hạng (kèm Mã đồng bộ Sync Code).
+- **Kiểm chứng thực nghiệm 10 trạm:** Kết quả chạy tự động 4 chiến lược trên cả 10 trạm toàn cầu (`python farm-nav/scripts/validate_scoring.py`) được công bố minh bạch trong [docs/VALIDATION.md](VALIDATION.md).
 - **Bản sao Khí hậu NASA (Climate Twin):** Tự động tính độ tương đồng cosine đường cong nhiệt–ẩm để tìm vùng khí hậu gần giống nhất ở châu lục khác và rủi ro chung.
 - **Kiểm chứng Chiến thuật Thật trên 10 Năm độc lập (2006–2015):** Hệ thống lấy ĐÚNG giống cây bạn chọn, công trình đã xây và lịch tưới/bón phân/thăm đồng từng tuần của bạn để chạy thử qua 10 năm thời tiết NASA POWER độc lập (sau trừ chi phí vận hành thực tế 57 ha).
 

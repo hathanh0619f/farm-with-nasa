@@ -176,11 +176,11 @@ export class TutorialEngine {
         nasaPanel: {
           vi: [
             '📊 4 Trụ cột: 35% Năng suất + 20% Tiết kiệm nước + 20% Môi trường + 25% Ứng dụng NASA',
-            '🌍 3 Chế độ: Chiến dịch 5 Châu lục · Luân canh 2016–2025 (giữ mùn đất SOM) · Tự do Toàn cầu',
+            '🌍 4 Chế độ: Chơi thử · Chiến dịch 5 Châu lục · Tự do Toàn cầu · Luân canh 2016–2025 (giữ mùn đất SOM)',
           ],
           en: [
             '📊 4 Pillars: 35% Yield + 20% Water + 20% Clean Env + 25% NASA Skill',
-            '🌍 3 Modes: 5-Continent Campaign · Multi-Season 2016–2025 Rotation (persistent SOM) · Free World',
+            '🌍 4 Modes: Quick Demo · 5-Continent Campaign · Free World · Multi-Season 2016–2025 Rotation (persistent SOM)',
           ],
         },
         prompt: {

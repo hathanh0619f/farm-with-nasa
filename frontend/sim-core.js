@@ -40,7 +40,9 @@ export function classifyClimateGroup(tMinC, tMaxC, rainAnnualMm) {
   return { group: 5, en: 'Group 5 · Cold Continental & Highland', vi: 'Nhóm 5 · Lục địa lạnh & Núi cao' };
 }
 
-// 5x5 ring spiral numbering: center (2,2)=1, ring1=2..9 (1ha each), ring2=10..25 (3ha each) => 57ha total
+// Legacy 5x5 spiral parity helpers (57 ha total: center=1ha, ring1=8x1ha, ring2=16x3ha)
+// Kept for exact cross-language parity with farm-nav/farmnav/climate.py & qa/verify_repo.py.
+// Active 3D gameplay uses createInitialGrid() with 9 plots (3x3): 1.8 ha (smallholder) or 57 ha (commercial).
 export const SPIRAL_POSITIONS = [
   [2, 2],
   [2, 3], [3, 3], [3, 2], [3, 1], [2, 1], [1, 1], [1, 2], [1, 3],
@@ -58,10 +60,12 @@ export function tileUnlockCost(tileNum) {
   return 1200 + 150 * (tileNum - 10);
 }
 
-export function createInitialGrid(station) {
+export function createInitialGrid(station, scaleMode = 'commercial') {
   const baseElev = station.elevation_m || 10;
   const baseSlope = station.slope_deg || 1.2;
-  const areas = [6, 6, 6, 6, 9, 6, 6, 6, 6]; // 9 spacious 3x3 plots = 57 ha total
+  const isSmall = scaleMode === 'smallholder';
+  // 9 spacious 3x3 plots: Smallholder = 9 x 0.2 ha (1.8 ha total), Commercial = 8 x 6 ha + 9 ha center (57 ha total)
+  const areas = isSmall ? [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2] : [6, 6, 6, 6, 9, 6, 6, 6, 6];
   return Array.from({ length: 9 }, (_, i) => {
     const r = Math.floor(i / 3);
     const c = i % 3;

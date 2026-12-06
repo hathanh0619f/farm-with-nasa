@@ -25,9 +25,13 @@ def verify_data_files() -> tuple[dict, dict]:
         assert len(r["seasons_by_year"]) == 10, f"Expected 10 years for {r['id']}"
         assert len(daily["stations"][r["id"]]) == 7305, f"Expected 7305 daily records (2006-2025) for {r['id']}"
         assert len(daily["stations"][r["id"]][0]) >= 10, f"Expected 10-tuple (incl. WS2M & Solar) for {r['id']}"
+        shard_path = ROOT / "frontend" / "data" / "stations" / f"{r['id']}.json"
+        assert shard_path.exists(), f"Missing per-station shard: {shard_path}"
+        shard = json.loads(shard_path.read_text(encoding="utf-8"))
+        assert len(shard["rows"]) == 7305, f"Expected 7305 rows in shard {shard_path.name}"
         for yr, weeks in r["seasons_by_year"].items():
             assert len(weeks) == 12, f"Expected 12 weeks for {r['id']} {yr}"
-    print(f"[OK] JSON data integrity verified ({len(regions['regions'])} global stations x 7,305 daily NASA POWER records incl. WS2M & Solar).")
+    print(f"[OK] JSON data integrity verified ({len(regions['regions'])} global stations + 10 on-demand shards x 7,305 daily NASA POWER records incl. WS2M & Solar).")
     return profiles, regions
 
 
@@ -113,6 +117,10 @@ def main() -> None:
     subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "farm-nav/tests", "-v"], cwd=ROOT, check=True)
     verify_python_js_parity(profiles, regions)
     verify_v2_modules()
+    subprocess.run([sys.executable, "farm-nav/scripts/validate_scoring.py"], cwd=ROOT, check=True)
+    for js_file in sorted((ROOT / "frontend").glob("*.js")):
+        subprocess.run(["node", "--check", str(js_file)], cwd=ROOT, check=True)
+    print("[OK] All frontend ES modules passed Node syntax checks.")
     print("[PASS] All QA checks passed.")
 
 
