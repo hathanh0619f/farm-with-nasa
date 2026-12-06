@@ -355,3 +355,93 @@ export function initSiteAudio({ defaultTrack = 'ambient', buttonId = 'audio-togg
     if (!isAudioMuted()) _restartMusicLoop();
   }
 }
+
+export function initInteractiveStarfield(canvasId = 'home-starfield-canvas') {
+  const sf = document.getElementById(canvasId);
+  if (!sf) return;
+  const ctx = sf.getContext('2d');
+  if (!ctx) return;
+  let w = (sf.width = window.innerWidth);
+  let h = (sf.height = window.innerHeight);
+  const mouse = { x: w * 0.5, y: h * 0.4, vx: 0, vy: 0, active: false };
+
+  const N = 135;
+  const nodes = Array.from({ length: N }, () => {
+    const bx = Math.random() * w;
+    const by = Math.random() * h;
+    return {
+      x: bx, y: by, bx, by,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      r: 1.1 + Math.random() * 1.9,
+      phase: Math.random() * Math.PI * 2,
+    };
+  });
+
+  window.addEventListener('resize', () => {
+    w = sf.width = window.innerWidth;
+    h = sf.height = window.innerHeight;
+  });
+  window.addEventListener('mousemove', (e) => {
+    mouse.vx = e.clientX - mouse.x;
+    mouse.vy = e.clientY - mouse.y;
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.active = true;
+  });
+
+  let tick = 0;
+  function drawStars() {
+    tick += 0.02;
+    ctx.clearRect(0, 0, w, h);
+    const isNight = document.documentElement.getAttribute('data-theme') !== 'day';
+
+    for (let i = 0; i < N; i++) {
+      const n = nodes[i];
+      n.vx += (n.bx - n.x) * 0.004;
+      n.vy += (n.by - n.y) * 0.004;
+      if (mouse.active) {
+        const dx = n.x - mouse.x;
+        const dy = n.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 155 && dist > 1) {
+          const force = (1 - dist / 155) * 1.35;
+          n.vx += (dx / dist) * force + mouse.vx * 0.015;
+          n.vy += (dy / dist) * force + mouse.vy * 0.015;
+        }
+      }
+      n.vx *= 0.92;
+      n.vy *= 0.92;
+      n.x += n.vx;
+      n.y += n.vy;
+
+      const twinkle = 0.55 + 0.45 * Math.sin(tick * 1.8 + n.phase);
+      ctx.fillStyle = isNight
+        ? `rgba(255, 255, 255, ${(0.85 * twinkle).toFixed(2)})`
+        : `rgba(255, 255, 255, ${(0.72 * twinkle).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let j = i + 1; j < N; j++) {
+        const m = nodes[j];
+        const d = Math.hypot(n.x - m.x, n.y - m.y);
+        if (d < 72) {
+          const alpha = (1 - d / 72) * (isNight ? 0.16 : 0.14);
+          ctx.strokeStyle = isNight
+            ? `rgba(186, 230, 253, ${alpha.toFixed(2)})`
+            : `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(m.x, m.y);
+          ctx.stroke();
+        }
+      }
+    }
+    mouse.vx *= 0.8;
+    mouse.vy *= 0.8;
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+}

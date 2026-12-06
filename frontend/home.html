@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Farm with NASA — Home</title>
+  <link rel="icon" type="image/png" href="./assets/sirius_favicon.png?v=20261207" />
   <script>
     (function () {
       try {
@@ -20,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261203c" />
+  <link rel="stylesheet" href="./styles.css?v=20261207a" />
 </head>
 <body class="home-body">
   <!-- Animated Real-Time Day/Night Sky Backdrop with Morph Transitions -->
@@ -59,7 +60,10 @@
   <!-- 1. Floating Rounded Frosted-Glass Top Toolbar -->
   <header class="topbar topbar-glass">
     <div class="brand">
-      <a href="./index.html" class="badge nav-link" title="Opening Page">SIRIUS</a>
+      <a href="./index.html" class="brand-lockup nav-link" title="Opening Page">
+        <img class="brand-logo" src="./assets/sirius_logo.png?v=20261206" alt="SIRIUS Logo" />
+        <span class="brand-name">SIRIUS</span>
+      </a>
     </div>
     <nav class="topbar-actions" aria-label="Top Toolbar">
       <a href="#how-to-play" id="nav-how-btn" class="btn-outline nav-link">How to Play</a>
@@ -240,10 +244,10 @@
         .join('');
 
       const howImages = [
-        `<img class="how-game-shot how-shot-light" src="./assets/guide_step1_map_light.png?v=20261203c" alt="Bước 1: Chọn Vùng đất & Chế độ chơi" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step1_map_dark.png?v=20261203c" alt="Bước 1: Chọn Vùng đất & Chế độ chơi (Đêm)" loading="lazy" />`,
-        `<img class="how-game-shot how-shot-light" src="./assets/guide_step2_farm3d_light.png?v=20261203c" alt="Bước 2: Nông trại 3D & Chăm sóc mỗi tuần" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step2_farm3d_dark.png?v=20261203c" alt="Bước 2: Nông trại 3D & Chăm sóc mỗi tuần (Đêm)" loading="lazy" />`,
-        `<img class="how-game-shot how-shot-light" src="./assets/guide_step3_satellite_light.png?v=20261203c" alt="Bước 3: Soi Vệ tinh NASA" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step3_satellite_dark.png?v=20261203c" alt="Bước 3: Soi Vệ tinh NASA (Đêm)" loading="lazy" />`,
-        `<img class="how-game-shot how-shot-light" src="./assets/guide_step4_report_light.png?v=20261203c" alt="Bước 4: Kết quả mùa vụ" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step4_report_dark.png?v=20261203c" alt="Bước 4: Kết quả mùa vụ (Đêm)" loading="lazy" />`,
+        `<img class="how-game-shot how-shot-light" src="./assets/guide_step1_map_en_light.png?v=20261206c" alt="Step 1: Pick a Region, Mode &amp; Farm Size" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step1_map_en_dark.png?v=20261206c" alt="Step 1: Pick a Region, Mode &amp; Farm Size (Night)" loading="lazy" />`,
+        `<img class="how-game-shot how-shot-light" src="./assets/guide_step2_farm3d_en_light.png?v=20261206c" alt="Step 2: Plant Your 3D Farm &amp; Care Weekly" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step2_farm3d_en_dark.png?v=20261206c" alt="Step 2: Plant Your 3D Farm &amp; Care Weekly (Night)" loading="lazy" />`,
+        `<img class="how-game-shot how-shot-light" src="./assets/guide_step3_satellite_en_light.png?v=20261206c" alt="Step 3: Inspect NASA Satellites" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step3_satellite_en_dark.png?v=20261206c" alt="Step 3: Inspect NASA Satellites (Night)" loading="lazy" />`,
+        `<img class="how-game-shot how-shot-light" src="./assets/guide_step4_report_en_light.png?v=20261206c" alt="Step 4: Harvest &amp; View Season Results" loading="lazy" /><img class="how-game-shot how-shot-dark" src="./assets/guide_step4_report_en_dark.png?v=20261206c" alt="Step 4: Harvest &amp; View Season Results (Night)" loading="lazy" />`,
       ];
       document.getElementById('sec-how-title').textContent = t.howTitle;
       document.getElementById('how-cards').innerHTML = t.howSteps
@@ -285,16 +289,32 @@
 
       document.getElementById('sec-dev-title').textContent = t.devTitle;
       document.getElementById('sec-dev-desc').textContent = t.devDesc;
+      const devAvatars = {
+        NA: { src: './assets/team/na.jpg', pos: '50% 42%', scale: 1.08 },
+        NL: { src: './assets/team/nl.jpg', pos: '45% 32%', scale: 1.05 },
+        HM: { src: './assets/team/hm.jpg', pos: '50% 48%', scale: 1.0 },
+        HQ: { src: './assets/team/hq.jpg', pos: '50% 24%', scale: 1.08 },
+        QT: { src: './assets/team/qt.jpg', pos: '50% 100%', scale: 1.18 },
+        PT: { src: './assets/team/pt.webp', pos: '68% 48%', scale: 1.15 },
+        MT: { src: './assets/team/mt.jpg', pos: '46% 48%', scale: 1.05 },
+        NY: { src: './assets/team/ny.jpg', pos: '45% 56%', scale: 1.55 },
+      };
       const members = t.devMembers || [];
       document.getElementById('dev-cards').innerHTML = members
-        .map((m) => `
+        .map((m) => {
+          const av = devAvatars[m.initials];
+          const avatarInner = av
+            ? `<img class="dev-avatar-img" src="${av.src}" alt="${m.name}" loading="lazy" style="object-position:${av.pos};transform:scale(${av.scale});transform-origin:${av.pos};" onerror="this.parentElement.textContent='${m.initials}'" />`
+            : m.initials;
+          return `
           <div class="card dev-card">
-            <div class="dev-avatar" aria-label="${m.name}">${m.initials}</div>
+            <div class="dev-avatar" aria-label="${m.name}">${avatarInner}</div>
             <h3>${m.name}</h3>
             <div class="tag ds-tag">${m.role}</div>
             <p class="muted">${m.bio}</p>
           </div>
-        `)
+        `;
+        })
         .join('');
 
       document.getElementById('cta-title').textContent = t.ctaTitle;

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Farm with NASA</title>
+  <link rel="icon" type="image/png" href="./assets/sirius_favicon.png?v=20261207" />
   <script>
     (function () {
       try {
@@ -20,14 +21,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261201d" />
+  <link rel="stylesheet" href="./styles.css?v=20261207b" />
 </head>
 <body class="home-body intro-body">
-  <!-- Animated Real-Time Day/Night Sky Backdrop with Morph Transitions -->
+  <!-- Animated Real-Time Day/Night Sky Backdrop -->
   <div id="sky-backdrop" class="sky-backdrop" aria-hidden="true">
     <div class="sky-gradient sky-day"></div>
     <div class="sky-gradient sky-night"></div>
-
     <div class="celestial-stage">
       <div class="sun-orb"></div>
       <div class="moon-orb">
@@ -36,26 +36,23 @@
         <span class="crater c3"></span>
       </div>
     </div>
-
     <div class="clouds-layer">
       <div class="cloud cl-1"></div>
       <div class="cloud cl-2"></div>
       <div class="cloud cl-3"></div>
       <div class="cloud cl-4"></div>
     </div>
-
     <div class="stars-layer" id="stars-layer"></div>
-    <div class="shooting-stars">
-      <span class="shooting-star s1"></span>
-      <span class="shooting-star s2"></span>
-      <span class="shooting-star s3"></span>
-    </div>
   </div>
+  <canvas id="home-starfield-canvas" class="home-starfield-canvas" aria-hidden="true"></canvas>
 
-  <!-- Top Toolbar: Home, Language, Day/Night -->
+  <!-- Top Toolbar: Brand Logo + Name, Home, Language, Day/Night -->
   <header class="topbar topbar-glass intro-topbar">
     <div class="brand">
-      <span class="badge">SIRIUS</span>
+      <a href="./index.html" class="brand-lockup nav-link" aria-label="SIRIUS Home">
+        <img class="brand-logo" src="./assets/sirius_logo.png?v=20261206" alt="SIRIUS Logo" />
+        <span class="brand-name">SIRIUS</span>
+      </a>
     </div>
     <nav class="topbar-actions" aria-label="Opening Page Toolbar">
       <a href="./home.html" id="nav-home-btn" class="btn-outline nav-link">🏠 Home</a>
@@ -79,26 +76,113 @@
     </nav>
   </header>
 
-  <!-- Centered Opening Stage: Game Title + Enter Game Button -->
-  <main class="intro-stage">
-    <section class="intro-center-card" aria-label="Game Entry">
+  <!-- NASA Satellite HUD Viewport Stage: Title above · Sharp 16:9 Video inside HUD · Controls below -->
+  <main class="intro-stage" aria-label="Game Entry">
+    <header class="intro-hud-header">
       <h1 id="intro-title" class="intro-title">Farm with NASA</h1>
-      <div class="btn-row" style="justify-content:center;gap:12px;flex-wrap:wrap">
-        <a href="./game.html" id="intro-enter-btn" class="btn-hero-play intro-enter-btn nav-link">🚀 Enter Game</a>
-        <a href="./game.html?demo=1" id="intro-demo-btn" class="btn-outline nav-link" style="padding:14px 22px;font-size:1rem;border-radius:16px">⚡ Try Demo</a>
+    </header>
+
+    <section class="intro-hud-viewport" aria-label="NASA Satellite Live Feed">
+      <span class="intro-hud-corner tl" aria-hidden="true"></span>
+      <span class="intro-hud-corner tr" aria-hidden="true"></span>
+      <span class="intro-hud-corner bl" aria-hidden="true"></span>
+      <span class="intro-hud-corner br" aria-hidden="true"></span>
+      <div class="intro-hud-status" aria-hidden="true">
+        <span class="intro-hud-dot"></span>
+        <span id="intro-hud-label">LIVE FEED · NIGHT</span>
+      </div>
+
+      <div class="intro-video-theme-group intro-video-group-day" aria-hidden="true">
+        <video id="intro-video-day-a" class="intro-video-layer is-loop-active" src="./assets/video/intro_day.mp4" autoplay muted playsinline preload="auto"></video>
+        <video id="intro-video-day-b" class="intro-video-layer" src="./assets/video/intro_day.mp4" muted playsinline preload="metadata"></video>
+      </div>
+      <div class="intro-video-theme-group intro-video-group-night" aria-hidden="true">
+        <video id="intro-video-night-a" class="intro-video-layer is-loop-active" src="./assets/video/intro_night.mp4" autoplay muted playsinline preload="auto"></video>
+        <video id="intro-video-night-b" class="intro-video-layer" src="./assets/video/intro_night.mp4" muted playsinline preload="metadata"></video>
       </div>
     </section>
+
+    <div id="intro-hud-dock" class="intro-hud-dock">
+      <a href="./game.html" id="intro-enter-btn" class="intro-enter-btn nav-link">🚀 Enter Game</a>
+      <a href="./game.html?demo=1" id="intro-demo-btn" class="btn-outline intro-demo-btn nav-link">⚡ Try Demo</a>
+    </div>
   </main>
 
   <script type="module">
     import { resolveHomeTranslation } from './languages.js?v=20261202j';
-    import { attachAutoAnimate, bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261202j';
+    import { attachAutoAnimate, bindThemeToggle, getSavedLangCode, initInteractiveStarfield, initLangPicker, populateStars } from './ui-shell.js?v=20261207c';
 
     bindThemeToggle({ defaultMode: 'auto' });
-    populateStars('stars-layer', 65);
-    attachAutoAnimate(['intro-center-card']);
+    populateStars('stars-layer', 55);
+    initInteractiveStarfield('home-starfield-canvas');
+    attachAutoAnimate(['intro-hud-dock']);
+
+    // Seamless crossfade loop controller for dual-buffered Day & Night videos
+    function createSeamlessLooper(vidA, vidB) {
+      let active = vidA;
+      let standby = vidB;
+      let crossfading = false;
+      const FADE_LEAD_SEC = 1.05;
+
+      function tick() {
+        const dur = active.duration;
+        if (Number.isFinite(dur) && dur > 2.5 && !crossfading && active.currentTime >= dur - FADE_LEAD_SEC) {
+          crossfading = true;
+          standby.currentTime = 0;
+          standby.play().catch(() => {});
+          standby.classList.add('is-loop-active');
+          active.classList.remove('is-loop-active');
+          const old = active;
+          active = standby;
+          standby = old;
+          setTimeout(() => {
+            try { old.pause(); old.currentTime = 0; } catch (_) {}
+            crossfading = false;
+          }, 1100);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      return {
+        ensurePlaying() {
+          if (active.paused) active.play().catch(() => {});
+        },
+      };
+    }
+
+    const dayLooper = createSeamlessLooper(
+      document.getElementById('intro-video-day-a'),
+      document.getElementById('intro-video-day-b')
+    );
+    const nightLooper = createSeamlessLooper(
+      document.getElementById('intro-video-night-a'),
+      document.getElementById('intro-video-night-b')
+    );
+    const hudLabel = document.getElementById('intro-hud-label');
+    let currentLang = getSavedLangCode();
+
+    function syncThemeVideo() {
+      const theme = document.documentElement.getAttribute('data-theme') === 'day' ? 'day' : 'night';
+      if (theme === 'day') dayLooper.ensurePlaying();
+      else nightLooper.ensurePlaying();
+      if (hudLabel) {
+        if (currentLang === 'vi') {
+          hudLabel.textContent = theme === 'day' ? 'TRỰC TIẾP · BAN NGÀY' : 'TRỰC TIẾP · BAN ĐÊM';
+        } else {
+          hudLabel.textContent = theme === 'day' ? 'LIVE FEED · DAY' : 'LIVE FEED · NIGHT';
+        }
+      }
+    }
+
+    const themeObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.attributeName === 'data-theme') syncThemeVideo();
+      }
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     function renderIntro(code) {
+      currentLang = code;
       const { dict: t } = resolveHomeTranslation(code);
       document.title = t.introPageTitle || t.projectName;
       document.getElementById('nav-home-btn').textContent = t.navHome;
@@ -106,12 +190,13 @@
       document.getElementById('intro-enter-btn').textContent = t.enterGame;
       document.getElementById('intro-demo-btn').textContent = code === 'vi' ? '⚡ Chơi thử' : '⚡ Try Demo';
       document.getElementById('theme-toggle-btn').title = t.themeToggleTitle;
+      syncThemeVideo();
     }
 
     initLangPicker({
       onSelect: (code) => renderIntro(code),
     });
-    renderIntro(getSavedLangCode());
+    renderIntro(currentLang);
   </script>
 </body>
 </html>
