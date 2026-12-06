@@ -422,22 +422,6 @@ export function initInteractiveStarfield(canvasId = 'home-starfield-canvas') {
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
       ctx.fill();
-
-      for (let j = i + 1; j < N; j++) {
-        const m = nodes[j];
-        const d = Math.hypot(n.x - m.x, n.y - m.y);
-        if (d < 72) {
-          const alpha = (1 - d / 72) * (isNight ? 0.16 : 0.14);
-          ctx.strokeStyle = isNight
-            ? `rgba(186, 230, 253, ${alpha.toFixed(2)})`
-            : `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.moveTo(n.x, n.y);
-          ctx.lineTo(m.x, m.y);
-          ctx.stroke();
-        }
-      }
     }
     mouse.vx *= 0.8;
     mouse.vy *= 0.8;

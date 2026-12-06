@@ -757,11 +757,37 @@ function initTabletMap() {
       maxBoundsViscosity: 1.0,
       worldCopyJump: false,
     }).setView([state.selectedStation.lat, state.selectedStation.lon], 2);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OSM',
+
+    // Offline continents fallback pane below tilePane (150 < 200) so coastlines always appear even if tiles fail
+    const offlinePane = state.tabletMap.createPane('tabletOfflinePane');
+    offlinePane.style.zIndex = '150';
+    offlinePane.style.pointerEvents = 'none';
+    const offlineRenderer = L.canvas({ pane: 'tabletOfflinePane', padding: 0.25 });
+    WORLD_CONTINENTS_POLYGONS.forEach((coords) => {
+      L.polygon(coords, {
+        pane: 'tabletOfflinePane',
+        renderer: offlineRenderer,
+        color: '#38bdf8',
+        weight: 1,
+        fillColor: '#1e3a5f',
+        fillOpacity: 0.72,
+        interactive: false,
+      }).addTo(state.tabletMap);
+    });
+
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '© Esri',
       noWrap: true,
       bounds: worldBounds,
+      maxZoom: 13,
     }).addTo(state.tabletMap);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+      noWrap: true,
+      bounds: worldBounds,
+      maxZoom: 13,
+      pane: 'overlayPane',
+    }).addTo(state.tabletMap);
+
     state.tabletCanvas = L.canvas({ padding: 0.25 });
     state.tabletGridLayer = L.layerGroup().addTo(state.tabletMap);
     state.tabletMap.on('zoomend moveend', () => {
@@ -775,7 +801,7 @@ function drawTabletWorldColors() {
   if (!state.tabletMap || !state.tabletGridLayer || typeof L === 'undefined') return;
   state.tabletGridLayer.clearLayers();
   const zoom = state.tabletMap.getZoom();
-  const cellStep = zoom >= 7 ? 0.5 : zoom >= 4 ? 3 : 10;
+  const cellStep = zoom >= 8 ? 0.5 : zoom >= 6 ? 2 : zoom >= 4 ? 5 : 10;
   const b = state.tabletMap.getBounds();
   const minLat = Math.max(-70, Math.floor(b.getSouth() / cellStep) * cellStep);
   const maxLat = Math.min(75, Math.ceil(b.getNorth() / cellStep) * cellStep);
@@ -831,6 +857,7 @@ function updateTabletMapLayer() {
     state.gibsLayer = null;
   }
   if (state.pixelCircle) state.tabletMap.removeLayer(state.pixelCircle);
+  if (state.tabletPin) state.tabletMap.removeLayer(state.tabletPin);
   if (state.tabletGridLayer) state.tabletGridLayer.clearLayers();
 
   const lat0 = state.selectedStation.lat;
@@ -839,8 +866,8 @@ function updateTabletMapLayer() {
 
   // Stream REAL NASA GIBS WMTS tiles for MODIS NDVI / GPM IMERG / SMAP (with offline canvas fallback!)
   const cfg = GIBS_LAYERS[state.activeLayer] || GIBS_LAYERS.ndvi;
-  let dateStr = GIBS_DATE;
-  if (state.farm?.dateStr && state.farm.dateStr.length === 8) {
+  let dateStr = '2024-08-12';
+  if (state.activeLayer !== 'ndvi' && state.farm?.dateStr && state.farm.dateStr.length === 8) {
     const y = state.farm.dateStr.slice(0, 4);
     const m = state.farm.dateStr.slice(4, 6);
     const d = state.farm.dateStr.slice(6, 8);
@@ -851,7 +878,7 @@ function updateTabletMapLayer() {
   state.gibsUsingLive = true;
   state.gibsLayer = L.tileLayer(gibsUrl, {
     attribution: 'NASA GIBS / EOSDIS',
-    opacity: 0.76,
+    opacity: 0.72,
     maxNativeZoom: cfg.maxNativeZoom,
     maxZoom: 13,
     noWrap: true,
@@ -871,6 +898,14 @@ function updateTabletMapLayer() {
     color: '#0f172a',
     weight: 2,
     fillOpacity: 0.08,
+  }).addTo(state.tabletMap);
+  state.tabletPin = L.circleMarker([lat0, lon0], {
+    renderer: state.tabletCanvas,
+    radius: 6,
+    color: '#ffffff',
+    weight: 2,
+    fillColor: '#22c55e',
+    fillOpacity: 1,
   }).addTo(state.tabletMap);
   state.tabletMap.setView([lat0, lon0], effectiveRes >= 50000 ? 3 : effectiveRes >= 375 ? 5 : 7);
 }

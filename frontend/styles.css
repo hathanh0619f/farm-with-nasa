@@ -759,17 +759,20 @@ body {
 }
 .shooting-star {
   position: absolute;
-  width: 110px;
+  width: 115px;
   height: 2px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(186, 230, 253, 0.95));
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(186, 230, 253, 0.96));
   border-radius: 999px;
   opacity: 0;
   transform: rotate(-28deg);
-  animation: shoot 9s ease-in infinite;
+  animation: shoot 7.8s ease-in infinite;
 }
-.s1 { top: 12%; left: 18%; animation-delay: 1s; }
-.s2 { top: 24%; left: 56%; animation-delay: 4.8s; }
-.s3 { top: 16%; left: 78%; animation-delay: 7.4s; }
+.s1 { top: 12%; left: 18%; animation-delay: 0.2s; }
+.s2 { top: 24%; left: 56%; animation-delay: 1.5s; }
+.s3 { top: 16%; left: 78%; animation-delay: 2.8s; }
+.s4 { top: 30%; left: 34%; animation-delay: 4.1s; }
+.s5 { top: 20%; left: 68%; animation-delay: 5.4s; }
+.s6 { top: 28%; left: 88%; animation-delay: 6.7s; }
 
 @keyframes sunPulse {
   0%, 100% { box-shadow: 0 0 55px 16px rgba(250, 204, 21, 0.42); }
@@ -784,9 +787,9 @@ body {
   50% { opacity: 1; transform: scale(1.18); }
 }
 @keyframes shoot {
-  0%, 78% { opacity: 0; transform: translate(0, 0) rotate(-28deg) scaleX(0.4); }
-  82% { opacity: 1; }
-  92% { opacity: 0; transform: translate(-280px, 150px) rotate(-28deg) scaleX(1.1); }
+  0%, 80% { opacity: 0; transform: translate(0, 0) rotate(-28deg) scaleX(0.42); }
+  84% { opacity: 1; }
+  96% { opacity: 0; transform: translate(-295px, 158px) rotate(-28deg) scaleX(1.12); }
   100% { opacity: 0; }
 }
 

@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261207b" />
+  <link rel="stylesheet" href="./styles.css?v=20261207g" />
 </head>
 <body class="home-body intro-body">
   <!-- Animated Real-Time Day/Night Sky Backdrop -->
@@ -43,6 +43,14 @@
       <div class="cloud cl-4"></div>
     </div>
     <div class="stars-layer" id="stars-layer"></div>
+    <div class="shooting-stars">
+      <span class="shooting-star s1"></span>
+      <span class="shooting-star s2"></span>
+      <span class="shooting-star s3"></span>
+      <span class="shooting-star s4"></span>
+      <span class="shooting-star s5"></span>
+      <span class="shooting-star s6"></span>
+    </div>
   </div>
   <canvas id="home-starfield-canvas" class="home-starfield-canvas" aria-hidden="true"></canvas>
 
@@ -110,7 +118,7 @@
 
   <script type="module">
     import { resolveHomeTranslation } from './languages.js?v=20261202j';
-    import { attachAutoAnimate, bindThemeToggle, getSavedLangCode, initInteractiveStarfield, initLangPicker, populateStars } from './ui-shell.js?v=20261207c';
+    import { attachAutoAnimate, bindThemeToggle, getSavedLangCode, initInteractiveStarfield, initLangPicker, populateStars } from './ui-shell.js?v=20261207d';
 
     bindThemeToggle({ defaultMode: 'auto' });
     populateStars('stars-layer', 55);

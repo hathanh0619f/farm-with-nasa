@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261207a" />
+  <link rel="stylesheet" href="./styles.css?v=20261207g" />
 </head>
 <body class="home-body">
   <div id="sky-backdrop" class="sky-backdrop" aria-hidden="true">
@@ -33,8 +33,9 @@
     </div>
     <div class="clouds-layer"><div class="cloud cl-1"></div><div class="cloud cl-2"></div><div class="cloud cl-3"></div></div>
     <div class="stars-layer" id="data-stars"></div>
-    <div class="shooting-stars"><span class="shooting-star s1"></span><span class="shooting-star s2"></span></div>
+    <div class="shooting-stars"><span class="shooting-star s1"></span><span class="shooting-star s2"></span><span class="shooting-star s3"></span><span class="shooting-star s4"></span><span class="shooting-star s5"></span><span class="shooting-star s6"></span></div>
   </div>
+  <canvas id="home-starfield-canvas" class="home-starfield-canvas" aria-hidden="true"></canvas>
 
   <header class="topbar topbar-glass">
     <div class="brand">
@@ -108,10 +109,11 @@
 
   <script type="module">
     import { resolveHomeTranslation } from './languages.js?v=20261203a';
-    import { bindThemeToggle, getSavedLangCode, initLangPicker, populateStars } from './ui-shell.js?v=20261203a';
+    import { bindThemeToggle, getSavedLangCode, initInteractiveStarfield, initLangPicker, populateStars } from './ui-shell.js?v=20261207d';
 
     bindThemeToggle();
     populateStars('data-stars', 65);
+    initInteractiveStarfield('home-starfield-canvas');
 
     const DATA_I18N = {
       en: {
