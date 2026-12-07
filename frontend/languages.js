@@ -112,7 +112,7 @@ const EN_BASE = {
   ],
 
   devTitle: 'Members of SIRIUS (VNU-UET & SAE)',
-  devDesc: '8 members of Team SIRIUS (VNU University of Engineering and Technology & School of Aerospace Engineering), listed alphabetically by first name:',
+  devDesc: '8 members of Team SIRIUS (VNU University of Engineering and Technology & School of Aerospace Engineering):',
   devMembers: [
     { initials: 'NA', name: 'Nguyễn Nam Anh', role: 'Backend & Simulation Engine', bio: 'Python simulation engine (farmnav/engine.py), JSON contracts, and Python↔JS parity verification.' },
     { initials: 'NL', name: 'Vũ Nguyễn Ngọc Linh', role: 'Content, Report & Pitch', bio: 'Technical report compilation, English presentation script & official submission form.' },
