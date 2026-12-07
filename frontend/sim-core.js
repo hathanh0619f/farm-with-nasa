@@ -176,11 +176,27 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
   const flowersMap = Object.fromEntries(profiles.flowers.map((f) => [f.id, f]));
   const liveMap = Object.fromEntries(profiles.livestock.map((l) => [l.id, l]));
 
+  // Adopt one invariant (Q12): dayIdx, dateStr, and lastObs always reflect the current (next) day after advancing.
+  const dispTuple = Array.isArray(nextDayTuple) ? nextDayTuple : dayTuple;
+  const dispWs2m = Number.isFinite(dispTuple[8]) ? dispTuple[8] : 2.2;
+  const dispSolar = Number.isFinite(dispTuple[9]) ? dispTuple[9] : 18.0;
   const next = {
     ...farmState,
     dayIdx: dayIdx + 1,
-    dateStr,
-    lastObs: { dateStr, t2m, tmax, tmin, rainMm, rhPct, gwettop, gwetroot, ws2m, solarMj, thi },
+    dateStr: dispTuple[0],
+    lastObs: {
+      dateStr: dispTuple[0],
+      t2m: dispTuple[1],
+      tmax: dispTuple[2],
+      tmin: dispTuple[3],
+      rainMm: dispTuple[4],
+      rhPct: dispTuple[5],
+      gwettop: dispTuple[6],
+      gwetroot: dispTuple[7],
+      ws2m: dispWs2m,
+      solarMj: dispSolar,
+      thi: computeTHI(dispTuple[1], dispTuple[5]),
+    },
     alerts: [],
   };
 
@@ -213,9 +229,12 @@ export function stepOneDay(farmState, dayTuple, nextDayTuple, profiles, dailyRow
         const ureaSum = t.ureaDaysSince.reduce((s, u) => s + u.amount, 0);
         const slopeFactor = 1 + t.slopeDeg * 0.12;
         const bioBuffer = t.flowerId === 'pollinator_belt' ? 0.65 : t.hasLevee ? 0.6 : 1;
-        const penalty = Number(((ureaSum / 10) * 1.5 * slopeFactor * bioBuffer).toFixed(1));
-        next.envScore = Math.max(10, next.envScore - penalty);
-        next.totalNLeachedKg = Number(((next.totalNLeachedKg || 0) + ureaSum * 0.28 * bioBuffer).toFixed(1));
+        const scalePenaltyMult = farmState.scaleMode === 'commercial' ? 1.6 : 1.0;
+        const unlockedCount = Math.max(1, farmState.grid.filter((x) => x.unlocked).length);
+        const penalty = Number(((ureaSum / 10) * 1.5 * slopeFactor * bioBuffer * scalePenaltyMult / unlockedCount).toFixed(1));
+        const leachPerHa = Number(((ureaSum * 0.28 * bioBuffer) / unlockedCount).toFixed(1));
+        next.envScore = Math.max(10, Number((next.envScore - penalty).toFixed(1)));
+        next.totalNLeachedKg = Number(((next.totalNLeachedKg || 0) + leachPerHa).toFixed(1));
         t.ureaDaysSince = [];
         next.alerts.push({ type: 'leaching', tileNum: t.tileNum, text: `Thửa #${t.tileNum}: Mưa lớn rửa trôi đạm Urea (-${penalty} Môi trường)` });
       }
@@ -567,10 +586,14 @@ export function stepWeek(state, weekWeather, idx, decision, crop, livestock, con
   if (config.hasMulch) evapMm *= 0.8;
 
   let irrigMm = 0;
-  if (decision.irrigate) {
-    irrigMm = config.hasDrip ? 32 : 45;
-    next.cashUsd -= (config.hasDrip ? 15 : 25) * areaHa;
-    if (next.soilMoisture > 68) next.waterEfficiency = Math.max(20, next.waterEfficiency - 10 * penaltyMult);
+  if (decision.irrigate || (Number.isFinite(decision.irrigMm) && decision.irrigMm > 0)) {
+    const defaultMm = config.hasDrip ? 32 : 45;
+    irrigMm = Number.isFinite(decision.irrigMm) ? Math.max(0, decision.irrigMm) : defaultMm;
+    if (irrigMm > 0) {
+      const costScale = irrigMm / 45;
+      next.cashUsd -= (config.hasDrip ? 15 : 25) * areaHa * costScale;
+      if (next.soilMoisture > 68) next.waterEfficiency = Math.max(20, next.waterEfficiency - 10 * penaltyMult);
+    }
   }
   let drainMm = 0;
   if (decision.drain) {
@@ -630,7 +653,9 @@ function minClamp(mx, v) { return Math.min(mx, v); }
 
 export function finalizeSeason(state, crop, livestock, config) {
   const areaHa = config.scaleMode === 'smallholder' ? 1 : 50;
-  const maturityRatio = Math.min(1.05, Math.max(0.6, state.gdd / crop.gdd_maturity));
+  // Permit maturity failure / zero harvest when GDD is 0 (Q13)
+  const rawMaturity = state.gdd <= 0 ? 0 : state.gdd / crop.gdd_maturity;
+  const maturityRatio = state.gdd <= 0 ? 0 : Math.min(1.05, Math.max(0.1, rawMaturity));
   const cropKg = Number((crop.base_yield_kg_per_ha * areaHa * state.yieldFactor * maturityRatio).toFixed(1));
   const grossRevenue = Number((cropKg * crop.price_per_kg_usd + livestock.base_output_usd_per_ha * areaHa * state.livestockFactor).toFixed(2));
   const cleanWater = Math.max(0, 100 - state.pollution);

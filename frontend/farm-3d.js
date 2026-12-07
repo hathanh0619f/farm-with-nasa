@@ -106,12 +106,26 @@ export class Farm3DScene {
     this.camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 220);
     this._updateCamera();
 
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: this.canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    try {
+      this.renderer = new THREE.WebGLRenderer({
+        canvas: this.canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch (err) {
+      console.warn('[Farm3DScene] WebGL unavailable, switching to non-3D fallback:', err);
+      this.webglUnavailable = true;
+      const parent = this.canvas?.parentElement;
+      if (parent && !parent.querySelector('.webgl-fallback-banner')) {
+        const msg = document.createElement('div');
+        msg.className = 'webgl-fallback-banner';
+        msg.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;background:rgba(15,23,42,0.85);color:#f8fafc;border-radius:12px;z-index:5;font-size:0.86rem';
+        msg.innerHTML = '<div style="font-size:1.8rem;margin-bottom:6px">🌾</div><strong>3D WebGL Unavailable (Unsupported GPU/Context)</strong><div style="opacity:0.85;margin-top:4px">All weekly decisions, NASA panels, and reports continue to work in 2D UI mode.</div>';
+        parent.appendChild(msg);
+      }
+      return;
+    }
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -1624,6 +1638,7 @@ export class Farm3DScene {
   }
 
   resize() {
+    if (!this.renderer || !this.canvas) return;
     const parent = this.canvas.parentElement;
     if (!parent) return;
     const rect = parent.getBoundingClientRect();
@@ -2026,6 +2041,7 @@ export class Farm3DScene {
       });
     }
 
+    if (!this.renderer) return;
     this.renderer.render(this.scene, this.camera);
     this._updatePopups(dt);
 

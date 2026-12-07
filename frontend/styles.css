@@ -3739,3 +3739,61 @@ input:focus-visible {
   .report-kpi-row.basic-3col,
   .report-insights-row.basic-2col { grid-template-columns: 1fr; }
 }
+
+/* Q19: Accessible WCAG AA contrast for primary green buttons & status text */
+.btn-primary,
+.btn-primary-sm,
+.btn-primary-lg,
+.dec-seg-btn.active,
+.cozy-next-btn {
+  background-color: #15803d !important;
+  color: #ffffff !important;
+}
+.btn-primary:hover,
+.btn-primary-sm:hover,
+.btn-primary-lg:hover,
+.cozy-next-btn:hover {
+  background-color: #166534 !important;
+}
+
+/* Q20: Keep NASA observations adjacent to decisions & compact 3D canvas on phones */
+@media (max-width: 768px) {
+  .cozy-layout,
+  .farm-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .cozy-right-rail,
+  .farm-right-rail {
+    order: 1;
+  }
+  .cozy-left-rail,
+  .farm-left-rail {
+    order: 2;
+  }
+  .cozy-center-stage,
+  .farm-stage-wrap {
+    order: 3;
+    min-height: 240px !important;
+    height: 260px !important;
+  }
+  #farm-canvas {
+    min-height: 240px !important;
+    height: 260px !important;
+  }
+}
+
+/* Q19: Respect OS/browser reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .shooting-star,
+  .star {
+    animation: none !important;
+  }
+}

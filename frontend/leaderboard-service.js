@@ -103,43 +103,153 @@ export function savePlayerProfile(profile) {
   return next;
 }
 
-export function recordSeasonOutcome({ stationId, score, mode, rotationStreak = 1, campaignStageId = null, campaignPassed = false, badgeNames = [] }) {
+export function recordSeasonOutcome({ stationId, score, mode, rotationStreak = 1, campaignStageId = null, campaignPassed = false, badgeNames = [], runId = null }) {
   const p = loadPlayerProfile();
+  if (!Array.isArray(p.recordedRunIds)) p.recordedRunIds = [];
+  if (runId && p.recordedRunIds.includes(runId)) {
+    return p;
+  }
+  if (runId) {
+    p.recordedRunIds = [...p.recordedRunIds.slice(-49), runId];
+  }
   p.totalSeasonsPlayed = (p.totalSeasonsPlayed || 0) + 1;
+  if (!p.bestScoreByStation || typeof p.bestScoreByStation !== 'object' || Array.isArray(p.bestScoreByStation)) {
+    p.bestScoreByStation = {};
+  }
   p.bestScoreByStation[stationId] = Math.max(p.bestScoreByStation[stationId] || 0, score);
   if (mode === 'dynasty') {
     p.maxRotationStreak = Math.max(p.maxRotationStreak || 0, rotationStreak);
   }
+  if (!Array.isArray(p.completedCampaignStages)) p.completedCampaignStages = [];
   if (campaignStageId && campaignPassed && !p.completedCampaignStages.includes(campaignStageId)) {
     p.completedCampaignStages.push(campaignStageId);
   }
-  const badgeSet = new Set(p.badgesEarned || []);
+  const badgeSet = new Set(Array.isArray(p.badgesEarned) ? p.badgesEarned : []);
   badgeNames.forEach((b) => badgeSet.add(b));
   p.badgesEarned = [...badgeSet];
   return savePlayerProfile(p);
 }
 
-export function exportProfileSyncCode() {
+function isPlainObject(v) {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+function validateAndNormalizeProfile(rawProfile) {
+  if (!isPlainObject(rawProfile)) {
+    throw new Error('Invalid profile object');
+  }
+  if (rawProfile.nickname !== undefined && typeof rawProfile.nickname !== 'string') {
+    throw new Error('Invalid nickname');
+  }
+  if (rawProfile.tutorialCompleted !== undefined && typeof rawProfile.tutorialCompleted !== 'boolean') {
+    throw new Error('Invalid tutorialCompleted');
+  }
+  if (!Array.isArray(rawProfile.completedCampaignStages) || !rawProfile.completedCampaignStages.every((s) => typeof s === 'string')) {
+    throw new Error('Invalid completedCampaignStages');
+  }
+  if (!isPlainObject(rawProfile.bestScoreByStation)) {
+    throw new Error('Invalid bestScoreByStation');
+  }
+  const cleanScores = {};
+  for (const [k, v] of Object.entries(rawProfile.bestScoreByStation)) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 100) {
+      throw new Error('Invalid station score');
+    }
+    cleanScores[String(k).slice(0, 64)] = v;
+  }
+  if (!Array.isArray(rawProfile.badgesEarned) || !rawProfile.badgesEarned.every((b) => typeof b === 'string')) {
+    throw new Error('Invalid badgesEarned');
+  }
+  const maxStreak = rawProfile.maxRotationStreak ?? 0;
+  const totalSeasons = rawProfile.totalSeasonsPlayed ?? 0;
+  if (typeof maxStreak !== 'number' || !Number.isFinite(maxStreak) || maxStreak < 0) {
+    throw new Error('Invalid maxRotationStreak');
+  }
+  if (typeof totalSeasons !== 'number' || !Number.isFinite(totalSeasons) || totalSeasons < 0) {
+    throw new Error('Invalid totalSeasonsPlayed');
+  }
+  return {
+    nickname: String(rawProfile.nickname || '').slice(0, 40),
+    tutorialCompleted: Boolean(rawProfile.tutorialCompleted),
+    completedCampaignStages: rawProfile.completedCampaignStages.slice(0, 20),
+    bestScoreByStation: cleanScores,
+    maxRotationStreak: Math.floor(maxStreak),
+    totalSeasonsPlayed: Math.floor(totalSeasons),
+    badgesEarned: rawProfile.badgesEarned.slice(0, 50),
+    recordedRunIds: Array.isArray(rawProfile.recordedRunIds)
+      ? rawProfile.recordedRunIds.filter((r) => typeof r === 'string').slice(-50)
+      : [],
+    updatedAt: Date.now(),
+  };
+}
+
+function validateAndNormalizeBoard(rawBoard) {
+  if (!Array.isArray(rawBoard)) {
+    throw new Error('Invalid localBoard');
+  }
+  return rawBoard.slice(0, 50).map((e) => {
+    if (!isPlainObject(e) || typeof e.name !== 'string' || typeof e.score !== 'number' || !Number.isFinite(e.score)) {
+      throw new Error('Invalid leaderboard entry');
+    }
+    return {
+      name: e.name.slice(0, 60),
+      nameVi: typeof e.nameVi === 'string' ? e.nameVi.slice(0, 60) : undefined,
+      regionId: typeof e.regionId === 'string' ? e.regionId.slice(0, 64) : 'asia_mekong',
+      regionName: typeof e.regionName === 'string' ? e.regionName.slice(0, 80) : '',
+      regionNameVi: typeof e.regionNameVi === 'string' ? e.regionNameVi.slice(0, 80) : undefined,
+      mode: typeof e.mode === 'string' ? e.mode.slice(0, 24) : 'sandbox',
+      score: Math.max(0, Math.min(100, Math.round(e.score))),
+      streakYears: typeof e.streakYears === 'number' && Number.isFinite(e.streakYears) ? Math.max(1, Math.floor(e.streakYears)) : 1,
+      date: typeof e.date === 'string' ? e.date.slice(0, 20) : '',
+      isSeed: Boolean(e.isSeed),
+    };
+  });
+}
+
+export function exportProfileSyncCode(userKey = 'guest_v2') {
+  let userProgress = null;
+  try {
+    const rawUser = localStorage.getItem(`farm_with_nasa_user_${userKey}`);
+    if (rawUser) userProgress = JSON.parse(rawUser);
+  } catch (_) {}
   const payload = {
     v: 2,
     profile: loadPlayerProfile(),
     localBoard: getLocalLeaderboardRaw(),
+    userProgress,
   };
   const json = JSON.stringify(payload);
   return btoa(unescape(encodeURIComponent(json)));
 }
 
-export function importProfileSyncCode(code) {
+export function importProfileSyncCode(code, userKey = 'guest_v2') {
+  if (typeof code !== 'string' || !code.trim()) {
+    throw new Error('Empty sync code');
+  }
   const json = decodeURIComponent(escape(atob(code.trim())));
   const payload = JSON.parse(json);
-  if (!payload || payload.v !== 2 || !payload.profile) {
+  if (!isPlainObject(payload) || payload.v !== 2 || !isPlainObject(payload.profile)) {
     throw new Error('Invalid sync code');
   }
-  savePlayerProfile(payload.profile);
-  if (Array.isArray(payload.localBoard)) {
-    try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(payload.localBoard.slice(0, 50))); } catch (_) {}
+  const cleanProfile = validateAndNormalizeProfile(payload.profile);
+  const cleanBoard = payload.localBoard !== undefined ? validateAndNormalizeBoard(payload.localBoard) : null;
+  let cleanUserProgress = null;
+  if (payload.userProgress !== undefined && payload.userProgress !== null) {
+    if (!isPlainObject(payload.userProgress)) {
+      throw new Error('Invalid userProgress');
+    }
+    cleanUserProgress = payload.userProgress;
   }
-  return payload.profile;
+
+  // Commit only after all validations pass (Q04)
+  savePlayerProfile(cleanProfile);
+  if (cleanBoard) {
+    try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(cleanBoard)); } catch (_) {}
+  }
+  if (cleanUserProgress) {
+    try { localStorage.setItem(`farm_with_nasa_user_${userKey}`, JSON.stringify(cleanUserProgress)); } catch (_) {}
+  }
+  return cleanProfile;
 }
 
 function getLocalLeaderboardRaw() {
@@ -218,7 +328,7 @@ export async function submitLeaderboardEntry({ name, regionId, regionName, mode,
   const cfg = typeof window !== 'undefined' ? window.SIRIUS_SUPABASE_CONFIG : null;
   if (cfg && cfg.url && cfg.anonKey) {
     try {
-      await fetch(`${cfg.url}/rest/v1/leaderboard`, {
+      const res = await fetch(`${cfg.url}/rest/v1/leaderboard`, {
         method: 'POST',
         headers: {
           apikey: cfg.anonKey,
@@ -235,8 +345,13 @@ export async function submitLeaderboardEntry({ name, regionId, regionName, mode,
           streak_years: entry.streakYears,
         }),
       });
-      return { ok: true, syncedCloud: true, entry };
-    } catch (_) {}
+      if (res.ok) {
+        return { ok: true, syncedCloud: true, entry };
+      }
+      return { ok: true, syncedCloud: false, cloudError: `HTTP ${res.status}`, entry };
+    } catch (err) {
+      return { ok: true, syncedCloud: false, cloudError: err?.message || 'Network error', entry };
+    }
   }
 
   return { ok: true, syncedCloud: false, entry };

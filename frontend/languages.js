@@ -17,12 +17,12 @@ export const COUNTRY_LANGUAGES = [
   { code: 'hi', country: 'India', label: 'हिन्दी', flag: '🇮🇳' },
   { code: 'id', country: 'Indonesia', label: 'Bahasa Indonesia', flag: '🇮🇩' },
   { code: 'th', country: 'Thailand', label: 'ไทย', flag: '🇹🇭' },
-  { code: 'it', country: 'Italy', label: 'Italiano', flag: '🇮🇹', fallback: 'es' },
+  { code: 'it', country: 'Italy', label: 'Italiano', flag: '🇮🇹' },
   { code: 'ru', country: 'Russia / CIS', label: 'Русский', flag: '🇷🇺' },
-  { code: 'nl', country: 'Netherlands / Belgium', label: 'Nederlands', flag: '🇳🇱', fallback: 'de' },
-  { code: 'pl', country: 'Poland', label: 'Polski', flag: '🇵🇱', fallback: 'en' },
-  { code: 'tr', country: 'Turkey', label: 'Türkçe', flag: '🇹🇷', fallback: 'en' },
-  { code: 'uk', country: 'Ukraine', label: 'Українська', flag: '🇺🇦', fallback: 'ru' },
+  { code: 'nl', country: 'Netherlands / Belgium', label: 'Nederlands', flag: '🇳🇱' },
+  { code: 'pl', country: 'Poland', label: 'Polski', flag: '🇵🇱' },
+  { code: 'tr', country: 'Turkey', label: 'Türkçe', flag: '🇹🇷' },
+  { code: 'uk', country: 'Ukraine', label: 'Українська', flag: '🇺🇦' },
   { code: 'sv', country: 'Sweden', label: 'Svenska', flag: '🇸🇪', fallback: 'en' },
   { code: 'no', country: 'Norway', label: 'Norsk', flag: '🇳🇴', fallback: 'en' },
   { code: 'da', country: 'Denmark', label: 'Dansk', flag: '🇩🇰', fallback: 'en' },
@@ -491,6 +491,6 @@ export const HOME_I18N = {
 
 export function resolveHomeTranslation(code) {
   const entry = COUNTRY_LANGUAGES.find((l) => l.code === code) || COUNTRY_LANGUAGES[0];
-  const dictKey = HOME_I18N[entry.code] ? entry.code : (entry.fallback && HOME_I18N[entry.fallback] ? entry.fallback : 'en');
-  return { entry, dict: HOME_I18N[dictKey] };
+  const dictKey = HOME_I18N[entry.code] ? entry.code : 'en';
+  return { entry, resolvedCode: dictKey, dict: HOME_I18N[dictKey] };
 }

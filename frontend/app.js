@@ -128,19 +128,40 @@ const GIBS_LAYERS = {
 async function init() {
   bindThemeToggle({ defaultMode: 'day' });
   populateStars('game-stars', 45);
+  const L = state.lang;
+  const bootEl = document.getElementById('boot-loader');
 
-  const { regions, profiles } = await loadCoreMetadata();
-  state.regions = regions;
-  state.profiles = profiles;
-  state.selectedStation = state.regions[0];
-  // Load only the default station shard (~440 KB instead of 4.5 MB upfront)
-  await ensureStationDaily(state.selectedStation.id, state.dailyStations);
+  try {
+    const { regions, profiles } = await loadCoreMetadata();
+    state.regions = regions;
+    state.profiles = profiles;
+    state.selectedStation = state.regions[0];
+    // Load only the default station shard (~440 KB instead of 4.5 MB upfront)
+    const dailyRows = await ensureStationDaily(state.selectedStation.id, state.dailyStations);
+    if (!dailyRows || !dailyRows.length) {
+      throw new Error(`Daily weather dataset unavailable for ${state.selectedStation.id}`);
+    }
+  } catch (err) {
+    console.error('[FarmWithNASA] Boot initialization failed:', err);
+    if (bootEl) {
+      bootEl.innerHTML = `
+        <div class="card" style="max-width:440px;padding:20px;text-align:center">
+          <div style="font-size:2rem;margin-bottom:8px">⚠️</div>
+          <strong>${L === 'vi' ? 'Không thể tải dữ liệu khởi động' : 'Failed to Load Startup Data'}</strong>
+          <p class="muted" style="font-size:0.84rem;margin:8px 0">${escapeHtml(err?.message || 'Network or dataset error (HTTP 503/timeout)')}</p>
+          <button type="button" id="btn-boot-retry" class="btn-primary">${L === 'vi' ? '🔄 Thử lại' : '🔄 Retry'}</button>
+        </div>
+      `;
+      const retryBtn = document.getElementById('btn-boot-retry');
+      if (retryBtn) retryBtn.onclick = () => init();
+    }
+    return;
+  }
 
   populateStartYears();
   initSetupMap();
   bindEvents();
   initAuthGate();
-  const bootEl = document.getElementById('boot-loader');
   if (bootEl) bootEl.remove();
   if (!state.isDemoMode) {
     showScreen('setup');
@@ -158,7 +179,28 @@ async function init() {
   ]).then((fn) => { state.autoAnimate = fn; });
 }
 
-function buildFreshFarmState(station, dailyRows, startIdx = 0) {
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  return false;
+}
+
+function buildFreshFarmState(station, dailyRows, startIdx = 0, selectedCropId = null) {
   const safeIdx = Math.max(0, Math.min(startIdx, dailyRows.length - 1));
   const firstRow = dailyRows[safeIdx];
   const isSmall = state.scaleMode === 'smallholder';
@@ -208,7 +250,11 @@ function buildFreshFarmState(station, dailyRows, startIdx = 0) {
     dailyRows,
     dayIdx: safeIdx,
     dateStr: firstRow[0],
-    selectedCropId: null,
+    selectedCropId: selectedCropId || null,
+    runId: `run_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    seasonOutcomeRecorded: false,
+    satCheckedCount: 0,
+    groundTruthCount: 0,
     emptyWeekWarned: false,
     coins: startCoins,
     waterTankPct: 75,
@@ -267,20 +313,34 @@ function buildFreshFarmState(station, dailyRows, startIdx = 0) {
 }
 
 function saveUserProgress() {
-  if (!state.currentUser || state.isDemoMode) return;
+  if (!state.currentUser || state.isDemoMode) return true;
   try {
     const key = `farm_with_nasa_user_${state.currentUser}`;
     const existing = JSON.parse(localStorage.getItem(key) || '{}');
+    const isCustomStation = Boolean(state.farm?.station?.id?.startsWith('custom_') || state.farm?.station?.isLiveDaily);
     const payload = {
       ...existing,
       username: state.currentUser,
       unlockedWorldCells: [...state.unlockedWorldCells],
       selectedStationId: state.selectedStation?.id || null,
       startYear: state.startYear,
+      gameMode: state.gameMode,
+      scaleMode: state.scaleMode,
+      activeCampaignStageId: state.activeCampaignStageId,
       farmSnapshot: state.farm
         ? {
             stationId: state.farm.station.id,
+            stationMeta: isCustomStation ? state.farm.station : null,
+            gameMode: state.farm.gameMode || state.gameMode,
+            scaleMode: state.farm.scaleMode || state.scaleMode,
+            campaignStageId: state.farm.campaignStageId ?? null,
+            dynastyStreak: state.farm.dynastyStreak ?? 1,
+            previousCropId: state.farm.previousCropId ?? null,
             selectedCropId: state.farm.selectedCropId,
+            runId: state.farm.runId || null,
+            seasonOutcomeRecorded: Boolean(state.farm.seasonOutcomeRecorded),
+            satCheckedCount: state.farm.satCheckedCount ?? 0,
+            groundTruthCount: state.farm.groundTruthCount ?? 0,
             dayIdx: state.farm.dayIdx,
             dateStr: state.farm.dateStr,
             coins: state.farm.coins,
@@ -307,14 +367,43 @@ function saveUserProgress() {
             grid: state.farm.grid,
             barns: state.farm.barns,
             barnUpgrades: state.farm.barnUpgrades,
+            lastObs: state.farm.lastObs || null,
           }
         : existing.farmSnapshot || null,
       savedAt: Date.now(),
     };
     localStorage.setItem(key, JSON.stringify(payload));
+    return true;
   } catch (err) {
     console.warn('[FarmWithNASA] Failed to save user progress:', err);
+    return false;
   }
+}
+
+function restoreCustomStationDaily(snap) {
+  if (!snap?.stationId) return null;
+  if (state.dailyStations[snap.stationId]) return state.dailyStations[snap.stationId];
+  const meta = snap.stationMeta;
+  if (snap.stationId.startsWith('custom_') && meta) {
+    const yr = String(snap.dateStr || '').slice(0, 4) || state.startYear || '2018';
+    const latR = Number(Number(meta.lat).toFixed(2));
+    const lonR = Number(Number(meta.lon).toFixed(2));
+    try {
+      const cachedDaily = localStorage.getItem(`farm_nasa_daily_${latR}_${lonR}_${yr}`);
+      if (cachedDaily) {
+        const rows = JSON.parse(cachedDaily);
+        if (Array.isArray(rows) && rows.length > 0) {
+          state.dailyStations[snap.stationId] = rows;
+          return rows;
+        }
+      }
+    } catch (_) {}
+  }
+  if (meta?.twinStationId && state.dailyStations[meta.twinStationId]) {
+    state.dailyStations[snap.stationId] = state.dailyStations[meta.twinStationId];
+    return state.dailyStations[snap.stationId];
+  }
+  return null;
 }
 
 function loadUserProgress(username) {
@@ -326,46 +415,66 @@ function loadUserProgress(username) {
       state.unlockedWorldCells = new Set(data.unlockedWorldCells);
     }
     if (data.startYear) state.startYear = String(data.startYear);
+    if (data.gameMode) state.gameMode = data.gameMode;
+    if (data.scaleMode) state.scaleMode = data.scaleMode;
+    if (data.activeCampaignStageId) state.activeCampaignStageId = data.activeCampaignStageId;
     if (data.selectedStationId) {
       const found = state.regions.find((r) => r.id === data.selectedStationId);
       if (found) state.selectedStation = found;
     }
-    if (data.farmSnapshot && state.dailyStations[data.farmSnapshot.stationId]) {
-      const st = state.regions.find((r) => r.id === data.farmSnapshot.stationId) || state.selectedStation;
-      const rows = state.dailyStations[st.id];
-      const snap = data.farmSnapshot;
-      const farm = buildFreshFarmState(st, rows, snap.dayIdx || 0, snap.selectedCropId || null);
-      farm.coins = snap.coins ?? farm.coins;
-      farm.waterBudgetM3 = snap.waterBudgetM3 ?? farm.waterBudgetM3;
-      farm.currentWeek = snap.currentWeek ?? 1;
-      farm.totalWeeks = snap.totalWeeks ?? farm.totalWeeks;
-      if (Array.isArray(snap.weeklyNdviHistory) && snap.weeklyNdviHistory.length) {
-        farm.weeklyNdviHistory = snap.weeklyNdviHistory;
+    const snap = data.farmSnapshot;
+    if (snap) {
+      if (snap.gameMode) state.gameMode = snap.gameMode;
+      if (snap.scaleMode) state.scaleMode = snap.scaleMode;
+      if (snap.campaignStageId) state.activeCampaignStageId = snap.campaignStageId;
+      const rows = restoreCustomStationDaily(snap) || state.dailyStations[snap.stationId];
+      const st = snap.stationMeta || state.regions.find((r) => r.id === snap.stationId) || state.selectedStation;
+      if (rows && st) {
+        state.selectedStation = st;
+        const farm = buildFreshFarmState(st, rows, snap.dayIdx || 0, snap.selectedCropId || null);
+        farm.gameMode = snap.gameMode || state.gameMode;
+        farm.scaleMode = snap.scaleMode || state.scaleMode;
+        farm.campaignStageId = snap.campaignStageId ?? null;
+        farm.dynastyStreak = snap.dynastyStreak ?? 1;
+        farm.previousCropId = snap.previousCropId ?? null;
+        farm.selectedCropId = snap.selectedCropId || null;
+        farm.runId = snap.runId || farm.runId;
+        farm.seasonOutcomeRecorded = Boolean(snap.seasonOutcomeRecorded);
+        farm.satCheckedCount = snap.satCheckedCount ?? 0;
+        farm.groundTruthCount = snap.groundTruthCount ?? 0;
+        farm.coins = snap.coins ?? farm.coins;
+        farm.waterBudgetM3 = snap.waterBudgetM3 ?? farm.waterBudgetM3;
+        farm.currentWeek = snap.currentWeek ?? 1;
+        farm.totalWeeks = snap.totalWeeks ?? farm.totalWeeks;
+        if (Array.isArray(snap.weeklyNdviHistory) && snap.weeklyNdviHistory.length) {
+          farm.weeklyNdviHistory = snap.weeklyNdviHistory;
+        }
+        if (Array.isArray(snap.weeklyDecisionLog)) farm.weeklyDecisionLog = snap.weeklyDecisionLog;
+        if (snap.lastWeekReview) farm.lastWeekReview = snap.lastWeekReview;
+        farm.waterScore = snap.waterScore ?? 100;
+        farm.envScore = snap.envScore ?? 100;
+        farm.irrigLevel = snap.irrigLevel ?? farm.irrigLevel;
+        farm.totalUnlockedHa = snap.totalUnlockedHa ?? farm.totalUnlockedHa;
+        farm.harvestedCount = snap.harvestedCount ?? 0;
+        farm.plantedCountTotal = snap.plantedCountTotal ?? 9;
+        farm.totalHarvestedTonHa = snap.totalHarvestedTonHa ?? 0;
+        farm.totalIrrigMmUsed = snap.totalIrrigMmUsed ?? 0;
+        farm.totalNLeachedKg = snap.totalNLeachedKg ?? 0;
+        farm.trapsAvoided = snap.trapsAvoided ?? 0;
+        farm.hasSatStation = Boolean(snap.hasSatStation);
+        farm.animalsOutside = Boolean(snap.animalsOutside);
+        if (snap.farmUpgrades) farm.farmUpgrades = snap.farmUpgrades;
+        if (Array.isArray(snap.meadowFlowers)) farm.meadowFlowers = snap.meadowFlowers;
+        if (Array.isArray(snap.grid) && snap.grid.length === farm.grid.length) farm.grid = snap.grid;
+        if (Array.isArray(snap.barns)) farm.barns = snap.barns;
+        if (snap.barnUpgrades) farm.barnUpgrades = snap.barnUpgrades;
+        if (snap.lastObs) farm.lastObs = snap.lastObs;
+        if (farm.currentWeek > farm.totalWeeks) {
+          return false;
+        }
+        state.farm = farm;
+        return true;
       }
-      if (Array.isArray(snap.weeklyDecisionLog)) farm.weeklyDecisionLog = snap.weeklyDecisionLog;
-      if (snap.lastWeekReview) farm.lastWeekReview = snap.lastWeekReview;
-      farm.waterScore = snap.waterScore ?? 100;
-      farm.envScore = snap.envScore ?? 100;
-      farm.irrigLevel = snap.irrigLevel ?? farm.irrigLevel;
-      farm.totalUnlockedHa = snap.totalUnlockedHa ?? farm.totalUnlockedHa;
-      farm.harvestedCount = snap.harvestedCount ?? 0;
-      farm.plantedCountTotal = snap.plantedCountTotal ?? 9;
-      farm.totalHarvestedTonHa = snap.totalHarvestedTonHa ?? 0;
-      farm.totalIrrigMmUsed = snap.totalIrrigMmUsed ?? 0;
-      farm.totalNLeachedKg = snap.totalNLeachedKg ?? 0;
-      farm.trapsAvoided = snap.trapsAvoided ?? 0;
-      farm.hasSatStation = Boolean(snap.hasSatStation);
-      farm.animalsOutside = Boolean(snap.animalsOutside);
-      if (snap.farmUpgrades) farm.farmUpgrades = snap.farmUpgrades;
-      if (Array.isArray(snap.meadowFlowers)) farm.meadowFlowers = snap.meadowFlowers;
-      if (Array.isArray(snap.grid) && snap.grid.length === farm.grid.length) farm.grid = snap.grid;
-      if (Array.isArray(snap.barns)) farm.barns = snap.barns;
-      if (snap.barnUpgrades) farm.barnUpgrades = snap.barnUpgrades;
-      if (farm.currentWeek > farm.totalWeeks) {
-        return false;
-      }
-      state.farm = farm;
-      return true;
     }
   } catch (err) {
     console.warn('[FarmWithNASA] Failed to load saved user progress:', err);
@@ -1032,7 +1141,7 @@ function syncTopbarAndStaticLabels() {
   const tabGpm = document.querySelector('#tablet-layers [data-layer="gpm"]');
   if (tabGpm) tabGpm.textContent = L === 'vi' ? '🌧️ Mưa GPM' : '🌧️ GPM Rain';
   const tabSmap = document.querySelector('#tablet-layers [data-layer="smap"]');
-  if (tabSmap) tabSmap.textContent = L === 'vi' ? '💧 Ẩm đất SMAP' : '💧 SMAP 5cm';
+  if (tabSmap) tabSmap.textContent = L === 'vi' ? '💧 Ẩm đất 0–5cm' : '💧 Surface 0–5cm';
   const gtBtn = document.getElementById('btn-tablet-groundtruth');
   if (gtBtn) gtBtn.textContent = L === 'vi' ? '🔍 Thăm đồng Ô đang chọn (±3% trong 4 ngày)' : '🔍 Ground-Truth Selected Tile (±3% for 4d)';
 }
@@ -1131,10 +1240,21 @@ function bindEvents() {
   if (openTabBtn) openTabBtn.onclick = openTablet;
   const tabletModalEl = document.getElementById('tablet-modal');
   const actionModalEl = document.getElementById('action-modal');
-  document.getElementById('btn-close-tablet').onclick = () => tabletModalEl.classList.add('hidden');
-  document.getElementById('btn-close-modal').onclick = () => actionModalEl.classList.add('hidden');
-  tabletModalEl.onclick = (e) => { if (e.target === tabletModalEl) tabletModalEl.classList.add('hidden'); };
-  actionModalEl.onclick = (e) => { if (e.target === actionModalEl) actionModalEl.classList.add('hidden'); };
+  if (actionModalEl) actionModalEl.setAttribute('aria-labelledby', 'modal-title');
+  if (tabletModalEl) tabletModalEl.setAttribute('aria-label', 'NASA Satellite Feed');
+  const closeModalsAndRestoreFocus = () => {
+    const wasOpen = !actionModalEl.classList.contains('hidden') || !tabletModalEl.classList.contains('hidden');
+    actionModalEl.classList.add('hidden');
+    tabletModalEl.classList.add('hidden');
+    if (wasOpen && window.__lastFocusedBeforeModal && typeof window.__lastFocusedBeforeModal.focus === 'function') {
+      try { window.__lastFocusedBeforeModal.focus(); } catch (_) {}
+      window.__lastFocusedBeforeModal = null;
+    }
+  };
+  document.getElementById('btn-close-tablet').onclick = closeModalsAndRestoreFocus;
+  document.getElementById('btn-close-modal').onclick = closeModalsAndRestoreFocus;
+  tabletModalEl.onclick = (e) => { if (e.target === tabletModalEl) closeModalsAndRestoreFocus(); };
+  actionModalEl.onclick = (e) => { if (e.target === actionModalEl) closeModalsAndRestoreFocus(); };
   const closeDrw = document.getElementById('btn-close-drawer');
   if (closeDrw) closeDrw.onclick = () => { state.activeDrawerTab = null; if (state.farm) renderFarmScreen(); };
   document.getElementById('farm-alerts').onclick = openTablet;
@@ -1155,14 +1275,18 @@ function bindEvents() {
   if (limBtn) limBtn.onclick = openDataLimitsModal;
   const shareBtn = document.getElementById('btn-share-report');
   if (shareBtn) {
-    shareBtn.onclick = () => {
+    shareBtn.onclick = async () => {
       const L = state.lang;
       const sust = state.farm ? computeFarmSustainability(state.farm) : { mult: 1 };
       const msg = L === 'vi'
         ? `Farm with NASA — ${state.farm?.station?.name?.vi || ''}: Hệ số bền vững ×${sust.mult}, ${state.farm?.coins || 0} Xu.`
         : `Farm with NASA — ${state.farm?.station?.name?.en || ''}: Sustainability ×${sust.mult}, ${state.farm?.coins || 0} Coins.`;
-      if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
-      alert(L === 'vi' ? `✅ Đã sao chép tóm tắt kết quả:\n${msg}` : `✅ Copied season summary:\n${msg}`);
+      const copied = await copyTextSafe(msg);
+      if (copied) {
+        alert(L === 'vi' ? `✅ Đã sao chép tóm tắt kết quả:\n${msg}` : `✅ Copied season summary:\n${msg}`);
+      } else {
+        window.prompt(L === 'vi' ? 'Không thể tự động sao chép. Hãy sao chép thủ công:' : 'Clipboard unavailable. Copy manually:', msg);
+      }
     };
   }
   const replayBtn = document.getElementById('btn-replay-season');
@@ -1209,20 +1333,43 @@ function bindEvents() {
     renderTabletContent();
   };
   document.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape') {
-      actionModalEl.classList.add('hidden');
-      tabletModalEl.classList.add('hidden');
+    const activeModal = !actionModalEl.classList.contains('hidden')
+      ? actionModalEl
+      : (!tabletModalEl.classList.contains('hidden') ? tabletModalEl : null);
+    if (e.code === 'Escape' && activeModal) {
+      e.preventDefault();
+      closeModalsAndRestoreFocus();
       return;
     }
-    const tag = (document.activeElement?.tagName || '').toUpperCase();
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    // Trap Tab focus inside open modal dialogs (Q18)
+    if (e.code === 'Tab' && activeModal) {
+      const focusables = [...activeModal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => el.offsetParent !== null);
+      if (focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !activeModal.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !activeModal.contains(document.activeElement))) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
 
-    const inFarm = !document.getElementById('screen-farm').classList.contains('hidden')
-      && actionModalEl.classList.contains('hidden')
-      && tabletModalEl.classList.contains('hidden');
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const activeEl = document.activeElement;
+    const tag = (activeEl?.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || activeEl?.isContentEditable) return;
+
+    const inFarm = !document.getElementById('screen-farm').classList.contains('hidden') && !activeModal;
     if (!inFarm || !state.farm) return;
 
-    if (e.code === 'Space' && tag !== 'BUTTON') {
+    // Only allow Space shortcut on non-interactive play surface (Q16)
+    const isInteractiveEl = tag === 'BUTTON' || tag === 'A' || activeEl?.getAttribute('role') === 'button';
+    if (e.code === 'Space' && !isInteractiveEl) {
       e.preventDefault();
       advanceOneWeek();
       return;
@@ -1611,19 +1758,26 @@ function renderSetup() {
       console.warn('[FarmWithNASA] Failed to parse saved farm snapshot:', err);
     }
     const savedStationExists = savedSnap && (
-      state.dailyStations[savedSnap.stationId] || state.regions.some((x) => x.id === savedSnap.stationId)
+      state.dailyStations[savedSnap.stationId]
+      || state.regions.some((x) => x.id === savedSnap.stationId)
+      || Boolean(savedSnap.stationMeta)
     );
     if (savedStationExists) {
-      const stSaved = state.regions.find((x) => x.id === savedSnap.stationId);
+      const stSaved = savedSnap.stationMeta || state.regions.find((x) => x.id === savedSnap.stationId);
+      const savedName = stSaved ? escapeHtml(stSaved.name?.[L] || stSaved.name?.en || savedSnap.stationId) : escapeHtml(savedSnap.stationId);
       resumeBanner.classList.remove('hidden');
       resumeBanner.innerHTML = `
-        <span>💾 <strong>${L === 'vi' ? 'Đang chơi dở:' : 'Saved Farm:'}</strong> ${stSaved ? stSaved.name[L] : savedSnap.stationId} · ${L === 'vi' ? 'Tuần' : 'Wk'} ${savedSnap.currentWeek}/${savedSnap.totalWeeks}</span>
+        <span>💾 <strong>${L === 'vi' ? 'Đang chơi dở:' : 'Saved Farm:'}</strong> ${savedName} · ${L === 'vi' ? 'Tuần' : 'Wk'} ${savedSnap.currentWeek}/${savedSnap.totalWeeks}</span>
         <button type="button" id="btn-resume-autosave" class="btn-primary-sm">${L === 'vi' ? '▶ Chơi tiếp' : '▶ Resume'}</button>
       `;
       const rBtn = document.getElementById('btn-resume-autosave');
       if (rBtn) {
         rBtn.onclick = async () => {
-          await ensureStationDaily(savedSnap.stationId, state.dailyStations);
+          if (savedSnap.stationMeta?.twinStationId) {
+            await ensureStationDaily(savedSnap.stationMeta.twinStationId, state.dailyStations);
+          } else {
+            await ensureStationDaily(savedSnap.stationId, state.dailyStations);
+          }
           if (loadUserProgress(state.currentUser || 'guest_v2')) {
             await startFarmGame({ resumeSaved: true });
           }
@@ -2707,8 +2861,8 @@ function renderFarmScreen() {
               ]
             : [
                 { mm: 0, lbl: '0 mm' },
-                { mm: 20, lbl: `20 mm (-${f.scaleMode === 'smallholder' ? 60 : 120}m³)` },
-                { mm: 40, lbl: `40 mm (-${f.scaleMode === 'smallholder' ? 120 : 240}m³)` },
+                { mm: 20, lbl: `20 mm (-${f.scaleMode === 'smallholder' ? 60 : 120} WU)` },
+                { mm: 40, lbl: `40 mm (-${f.scaleMode === 'smallholder' ? 120 : 240} WU)` },
               ]
           ).map((o) => `<button type="button" class="dec-seg-btn dec-irr-btn ${state.weekIrrigMm === o.mm ? 'active' : ''}" data-mm="${o.mm}">${o.lbl}</button>`).join('')}
         </div>
@@ -2934,8 +3088,8 @@ function renderFarmScreen() {
     const layerMeta = {
       natural: { title: L === 'vi' ? 'Chế độ Nhìn tự nhiên (3D)' : 'Natural 3D Farm View', range: L === 'vi' ? 'Chọn 1 lớp vệ tinh bên trên' : 'Pick a satellite layer above', grad: 'linear-gradient(90deg,#9a6b3b,#4ade80,#16a34a)' },
       ndvi: { title: 'NDVI (HLS / MODIS)', range: L === 'vi' ? '0.2 (Vàng yếu) → 0.8+ (Xanh tốt)' : '0.2 (Sparse) → 0.8+ (Lush)', grad: 'linear-gradient(90deg,#eab308,#84cc16,#16a34a)' },
-      smap: { title: 'SMAP L3 (Ẩm đất)', range: L === 'vi' ? 'Cam khô (<38%) → Xanh ẩm' : 'Dry (<38%) → Wet', grad: 'linear-gradient(90deg,#f59e0b,#86efac,#38bdf8)' },
-      gpm: { title: 'GPM IMERG (Mưa)', range: '0 mm → >35 mm/tuần', grad: 'linear-gradient(90deg,#e0f2fe,#60a5fa,#1d4ed8)' },
+      smap: { title: 'POWER GWETTOP (0–5 cm)', range: L === 'vi' ? 'Cam khô (<38%) → Xanh ẩm' : 'Dry (<38%) → Wet', grad: 'linear-gradient(90deg,#f59e0b,#86efac,#38bdf8)' },
+      gpm: { title: 'POWER PRECTOTCORR', range: '0 mm → >35 mm/tuần', grad: 'linear-gradient(90deg,#e0f2fe,#60a5fa,#1d4ed8)' },
       thermal: { title: 'NASA T2M + NOAA THI', range: 'THI <72 (Mát) → ≥78 (Nóng)', grad: 'linear-gradient(90deg,#86efac,#fbbf24,#f87171)' },
     };
     const curLeg = layerMeta[state.viewOverlay] || layerMeta.ndvi;
@@ -3035,7 +3189,7 @@ function renderFarmScreen() {
         ${reviewHtml}
         <div class="nasa-layer-grid">
           <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'ndvi' ? 'active' : ''}" data-ov="ndvi">🌿 NDVI</button>
-          <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'smap' ? 'active' : ''}" data-ov="smap">💧 SMAP 5cm</button>
+          <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'smap' ? 'active' : ''}" data-ov="smap">💧 POWER 0–5cm</button>
           <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'gpm' ? 'active' : ''}" data-ov="gpm">🌧️ GPM ${L === 'vi' ? 'Mưa' : 'Rain'}</button>
           <button type="button" class="nasa-layer-btn ${state.viewOverlay === 'thermal' ? 'active' : ''}" data-ov="thermal">🌡️ ${L === 'vi' ? 'Nhiệt THI' : 'THI'}</button>
         </div>
@@ -3055,9 +3209,9 @@ function renderFarmScreen() {
           </div>
         </div>
         <div class="cozy-specs" style="font-size:0.73rem">
-          <div class="cozy-spec-row" title="NASA POWER GWETTOP (Real)"><span>💧 ${L === 'vi' ? 'SMAP (Mặt 5 cm)' : 'SMAP (Top 5 cm)'}</span><strong>${smapPct}%</strong></div>
+          <div class="cozy-spec-row" title="NASA POWER GWETTOP (0–5 cm modeled relative saturation)"><span>💧 ${L === 'vi' ? 'POWER GWETTOP (0–5 cm)' : 'POWER GWETTOP (0–5 cm)'}</span><strong>${smapPct}%</strong></div>
           <div class="cozy-spec-row" title="${L === 'vi' ? 'Nhu cầu nước mô hình hóa từ T2M NASA POWER & hệ số cây trồng Kc' : 'Modeled crop ETc from NASA POWER T2M & crop stage Kc'}"><span>🌿 ${L === 'vi' ? 'Nhu cầu ETc* (Mô hình)' : 'Crop ETc* (Model)'}</span><strong>~${computeWeeklyCropETc(f)} mm</strong></div>
-          <div class="cozy-spec-row" title="${L === 'vi' ? 'Dự báo mô phỏng 7 ngày có nhiễu ±15% dựa trên chuỗi quan trắc GPM/POWER' : 'Modeled 7-day forecast (±15% noise) derived from GPM/POWER series'}"><span>🌧️ ${L === 'vi' ? 'Dự báo mưa 7d* (±15%)' : '7d Rain Fcst* (±15%)'}</span><strong class="${rain7d >= 35 ? 'ok-txt' : rain7d < 15 ? 'warn-txt' : ''}">~${rain7d} mm</strong></div>
+          <div class="cozy-spec-row" title="${L === 'vi' ? 'Dự báo mô phỏng 7 ngày có nhiễu ±15% dựa trên chuỗi NASA POWER PRECTOTCORR' : 'Modeled 7-day forecast (±15% noise) derived from NASA POWER PRECTOTCORR'}"><span>🌧️ ${L === 'vi' ? 'Dự báo mưa 7d* (POWER ±15%)' : '7d Rain Fcst* (POWER ±15%)'}</span><strong class="${rain7d >= 35 ? 'ok-txt' : rain7d < 15 ? 'warn-txt' : ''}">~${rain7d} mm</strong></div>
           <div class="cozy-spec-row" title="NASA POWER T2M & RH2M (Real)"><span>🌡️ POWER T2M · THI</span><strong class="${obs.thi >= 78 ? 'err-txt' : ''}">${obs.t2m}°C · ${obs.thi}</strong></div>
           <div class="cozy-spec-row"><span>⛰️ NASADEM (#${sel.tileNum})</span><strong>${sel.scanned ? `${sel.elevationM}m · ${sel.slopeDeg}°` : `🌫️ ±${unc}%`}</strong></div>
         </div>
@@ -3956,7 +4110,8 @@ function openDictionaryModal() {
   const terms = L === 'vi'
     ? [
         ['NASA POWER', 'Bộ dữ liệu khí tượng nông nghiệp toàn cầu (T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M) theo ngày trên lưới 0.5° × 0.5° (~50 km).'],
-        ['SMAP L3 / GWETTOP', 'Độ ẩm đất lớp mặt 0–5 cm và vùng rễ từ vệ tinh NASA SMAP. Dùng để quyết định tưới tiết kiệm hay giữ ẩm.'],
+        ['NASA POWER GWETTOP', 'Độ bão hòa tương đối lớp đất mặt 0–5 cm từ NASA POWER / MERRA-2 (khác với sản phẩm ảnh vùng rễ SMAP L4 trên GIBS).'],
+        ['SMAP L4 Root-Zone (GIBS)', 'Lớp ảnh vệ tinh độ ẩm đất vùng rễ hiển thị trên bản đồ GIBS (chỉ tham khảo trực quan, tách biệt với số liệu POWER GWETTOP).'],
         ['NASADEM', 'Mô hình số độ cao (Elevation m) và độ dốc (Slope °) toàn cầu độ phân giải 30 m, quyết định nguy cơ rửa trôi phân bón & ngập úng.'],
         ['NOAA THI (Temperature-Humidity Index)', 'Chỉ số Nhiệt–Ẩm cho vật nuôi. Khi THI ≥ 80, gia súc gia cầm bị stress nhiệt, cần bật làm mát chuồng.'],
         ['GDD (Growing Degree Days)', 'Tổng tích ôn hữu hiệu tích lũy hằng ngày trên ngưỡng nhiệt cơ bản để cây chuyển qua các giai đoạn nảy mầm → trổ bông → chín.'],
@@ -3966,7 +4121,8 @@ function openDictionaryModal() {
       ]
     : [
         ['NASA POWER', 'Global agro-meteorology dataset (T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M) at daily 0.5° × 0.5° (~50 km) resolution.'],
-        ['SMAP L3 / GWETTOP', 'Top 0–5 cm and root-zone soil moisture from NASA SMAP, guiding precision irrigation timing.'],
+        ['NASA POWER GWETTOP', 'Modeled 0–5 cm surface relative saturation from NASA POWER / MERRA-2 (distinct from the GIBS SMAP L4 root-zone imagery layer).'],
+        ['SMAP L4 Root-Zone (GIBS)', 'Satellite root-zone soil moisture imagery layer on GIBS (kept distinct from numeric POWER GWETTOP values).'],
         ['NASADEM', 'Global 30 m elevation and slope dataset controlling runoff and flood risk on your plots.'],
         ['NOAA THI', 'Temperature-Humidity Index for livestock. At THI ≥ 80, animals face heat stress and need barn cooling.'],
         ['GDD (Growing Degree Days)', 'Daily accumulated thermal units above base temperature driving crop growth stages.'],
@@ -4024,8 +4180,8 @@ function renderTabletContent() {
     : `<strong>Tile #${tile.tileNum} Uncertainty (${tile.areaHa} ha): ±${unc}%</strong>${state.isFreeCoord ? '<br/><span class="muted">Free Mode uses 50 km POWER only; use Ground-Truthing!</span>' : ''}`;
 
   document.getElementById('tablet-real-obs').innerHTML = L === 'vi'
-    ? `<strong>1. DỮ LIỆU QUAN TRẮC THẬT (NASA)</strong><br/>• Mưa 24h (GPM/POWER): <strong>${obs.rainMm} mm</strong> (có độ trễ)<br/>• Ẩm lớp mặt 5 cm (SMAP GWETTOP): <strong>${Math.round(obs.gwettop * 100)}%</strong><br/>• Nhiệt 2m (T2M): <strong>${obs.t2m}°C</strong> · RH2M: <strong>${obs.rhPct}%</strong> · THI: <strong>${obs.thi}</strong>`
-    : `<strong>1. REAL NASA OBSERVATIONS</strong><br/>• 24h Rain (GPM/POWER): <strong>${obs.rainMm} mm</strong> (w/ latency)<br/>• Top 5 cm Moisture (SMAP GWETTOP): <strong>${Math.round(obs.gwettop * 100)}%</strong><br/>• 2m Air Temp (T2M): <strong>${obs.t2m}°C</strong> · RH2M: <strong>${obs.rhPct}%</strong> · THI: <strong>${obs.thi}</strong>`;
+    ? `<strong>1. DỮ LIỆU NASA POWER (${obs.dateStr})</strong><br/>• Mưa 24h (POWER PRECTOTCORR): <strong>${obs.rainMm} mm</strong><br/>• Độ bão hòa mặt 0–5 cm (POWER GWETTOP): <strong>${Math.round(obs.gwettop * 100)}%</strong><br/>• Nhiệt 2m (POWER T2M): <strong>${obs.t2m}°C</strong> · RH2M: <strong>${obs.rhPct}%</strong> · THI: <strong>${obs.thi}</strong>`
+    : `<strong>1. NASA POWER DATA (${obs.dateStr})</strong><br/>• 24h Rain (POWER PRECTOTCORR): <strong>${obs.rainMm} mm</strong><br/>• Top 0–5 cm Rel. Sat. (POWER GWETTOP): <strong>${Math.round(obs.gwettop * 100)}%</strong><br/>• 2m Air Temp (POWER T2M): <strong>${obs.t2m}°C</strong> · RH2M: <strong>${obs.rhPct}%</strong> · THI: <strong>${obs.thi}</strong>`;
 
   const fc = simulatedForecast(f.dailyRows, f.dayIdx);
   const legendBox = document.getElementById('tablet-color-legend');
@@ -4042,7 +4198,7 @@ function renderTabletContent() {
         labels: L === 'vi' ? ['Xanh nhạt: Ít mưa (<5 mm)', 'Xanh vừa: Mưa vừa (8–25 mm)', 'Xanh đậm: Mưa lớn (>25 mm)'] : ['Light Blue: Dry (<5 mm)', 'Sky: Moderate (8–25 mm)', 'Deep Blue: Heavy (>25 mm)'],
       },
       smap: {
-        title: L === 'vi' ? '💧 Chú thích màu SMAP (Độ ẩm đất mặt 5 cm)' : '💧 SMAP 5cm Soil Moisture Legend',
+        title: L === 'vi' ? '💧 Chú thích lớp ảnh SMAP L4 Vùng rễ (GIBS)' : '💧 SMAP L4 Root-Zone Layer Legend (GIBS)',
         grad: 'linear-gradient(90deg, #d97706, #22c55e, #0284c7)',
         labels: L === 'vi' ? ['Cam/Nâu: Khô hạn (<38%)', 'Xanh lá: Độ ẩm lý tưởng (38–75%)', 'Xanh dương: Rất ẩm/Úng (>75%)'] : ['Amber: Dry (<38%)', 'Green: Optimal (38–75%)', 'Blue: Saturated (>75%)'],
       },
@@ -4202,7 +4358,8 @@ function openReportScreen() {
         livestockCount: (f.barns || []).length,
       })
     : false;
-  if (hasRealEffort && !state.isDemoMode) {
+  const isSeasonFinished = (f.harvestedCount || 0) > 0 || f.currentWeek > f.totalWeeks;
+  if (hasRealEffort && isSeasonFinished && !f.seasonOutcomeRecorded && !state.isDemoMode) {
     const earnedIds = [];
     if ((f.satCheckedCount || 0) >= 2 && gtCount >= 2) earnedIds.push('satellite_detective');
     if (waterShown >= 85) earnedIds.push('water_master');
@@ -4219,7 +4376,10 @@ function openReportScreen() {
       campaignStageId: curStage ? curStage.id : null,
       campaignPassed: campPassed,
       badgeNames: earnedIds,
+      runId: f.runId || null,
     });
+    f.seasonOutcomeRecorded = true;
+    saveUserProgress();
   }
 
   const v2Banner = document.getElementById('report-v2-banner');
@@ -4419,10 +4579,10 @@ function openReportScreen() {
     `
     : `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-        <strong>${L === 'vi' ? 'Đối chiếu thực tế: NDVI ruộng bạn vs Tham chiếu Vệ tinh Vùng' : 'Reality Check: Your Farm NDVI vs Regional Satellite Baseline'}</strong>
+        <strong>${L === 'vi' ? 'Chỉ số xanh tán lá mô phỏng: Ruộng bạn vs. Đường tham chiếu từ NASA POWER' : 'Modeled Canopy Greenness Index: Your Plots vs. NASA POWER Weather-Derived Reference'}</strong>
         <div style="display:flex;gap:14px;font-size:0.75rem">
-          <span><strong style="color:#15803d">━━</strong> ${L === 'vi' ? 'Ruộng của bạn' : 'Your Plots'}</span>
-          <span><strong style="color:#b45309">╌╌</strong> ${L === 'vi' ? `Tham chiếu vùng (${f.station.name[L]})` : `Regional Baseline (${f.station.name[L]})`}</span>
+          <span><strong style="color:#15803d">━━</strong> ${L === 'vi' ? 'Ruộng của bạn (mô hình giai đoạn)' : 'Your Plots (stage/stress model)'}</span>
+          <span><strong style="color:#b45309">╌╌</strong> ${L === 'vi' ? `Tham chiếu thời tiết (${f.station.name[L]} · T2M & GWETROOT)` : `Weather Reference (${f.station.name[L]} · T2M & GWETROOT)`}</span>
         </div>
       </div>
       <svg viewBox="0 0 580 165" style="width:100%;height:145px;display:block">
@@ -4435,7 +4595,7 @@ function openReportScreen() {
         <polyline fill="none" stroke="#15803d" stroke-width="3" points="${simPts}" />
         <polyline fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="6,5" points="${hlsPts}" />
       </svg>
-      <div class="muted" style="font-size:0.71rem;margin-top:3px">${L === 'vi' ? 'Trục ngang: các tuần bạn đã chơi · Trục dọc: chỉ số xanh NDVI trung bình của cả 9 thửa' : 'X-axis: weeks you played · Y-axis: mean NDVI of your 9 plots'}</div>
+      <div class="muted" style="font-size:0.71rem;margin-top:3px">${L === 'vi' ? 'Lưu ý minh bạch: Cả 2 đường đều là chỉ số mô phỏng (đường đứt nét tính từ NASA POWER T2M & GWETROOT, không phải ảnh đo NDVI độc lập).' : 'Provenance note: Both curves are modeled educational indices (dashed baseline derived from NASA POWER T2M & GWETROOT, not an independent measured NDVI series).'}</div>
       ${badgesHtml}
       ${twinHtml}
     `;
@@ -4538,20 +4698,48 @@ function openReportScreen() {
     }
   }
 
-  // 1) Direct Counterfactual Comparison: Player (NASA Data) vs Traditional Blind Routine on the EXACT same season!
+  // 1) Same-Season Modeled Baseline Comparison: run fixed-routine policy through the SAME weekly engine & weather (Q09)
   const baseCard = document.getElementById('report-baseline-card');
   if (baseCard) {
     const blindWeeks = Math.max(1, weeksPlayed || f.totalWeeks || 7);
-    const blindIrrigMm = blindWeeks * 20;
-    const wetWeeksCount = log.filter((w) => (w.predRain7d || 0) >= 35).length;
-    const blindLeachKg = Number(((Math.max(1, wetWeeksCount) * 14.5) * (f.scaleMode === 'commercial' ? 1.6 : 1.0)).toFixed(1));
-    const blindScore = Math.max(28, Math.min(54, 52 - wetWeeksCount * 5));
+    const rows = f.dailyRows || [];
+    const startIdxBase = Math.max(0, (f.dayIdx || 0) - blindWeeks * 7);
+    const seasonWeeks = [];
+    for (let w = 0; w < blindWeeks; w++) {
+      const ch = rows.slice(startIdxBase + w * 7, startIdxBase + (w + 1) * 7);
+      if (!ch.length) break;
+      const solarAvg = ch.some((r) => Number.isFinite(r[9]))
+        ? ch.reduce((s, r) => s + (Number.isFinite(r[9]) ? r[9] : 18), 0) / ch.length
+        : 18;
+      seasonWeeks.push({
+        week: w + 1,
+        t2m_c: ch.reduce((s, r) => s + r[1], 0) / ch.length,
+        rain_mm: ch.reduce((s, r) => s + r[4], 0),
+        solar_mj_m2: solarAvg,
+        rh_pct: ch.reduce((s, r) => s + r[5], 0) / ch.length,
+        gwetroot: ch.reduce((s, r) => s + r[7], 0) / ch.length,
+      });
+    }
+    const baseLiv = (state.profiles?.livestock?.[0]) || { id: 'duck', thi_comfort_max: 78, thi_severe: 84, organic_manure_bonus: 6, base_output_usd_per_ha: 200 };
+    const baseCfg = { scaleMode: f.scaleMode || 'smallholder', hasDrainage: false, hasDrip: false, hasMulch: false, hasShelter: false };
+    const baseDecs = seasonWeeks.map((_, idx) => ({
+      irrigate: true,
+      irrigMm: 20,
+      drain: false,
+      fertilizer: idx % 2 === 1 ? 'urea' : 'none',
+      coolLivestock: false,
+    }));
+    const baseSim = seasonWeeks.length ? runStressTestJS({ [String(state.startYear || '2018')]: seasonWeeks }, baseDecs, chosenCrop, baseLiv, baseCfg) : null;
+    const baseRes = baseSim?.results?.[0];
+    const blindIrrigMm = seasonWeeks.length * 20;
+    const blindLeachKg = baseRes ? Number(((100 - Math.min(100, baseRes.sustScore)) * 0.45).toFixed(1)) : 0;
+    const blindScore = baseRes ? Math.max(5, Math.min(100, Math.round(baseRes.sustScore))) : 0;
     const savedWater = blindIrrigMm - irrigMm;
     const savedN = Number((blindLeachKg - nLeach).toFixed(1));
     const scoreDelta = sustScore100 - blindScore;
     baseCard.innerHTML = `
       <div class="card-head" style="margin-bottom:6px">
-        <strong style="font-size:0.88rem">⚖️ ${L === 'vi' ? 'Đối chứng cùng mùa vụ: Dùng NASA vs. Canh tác theo thói quen' : 'Same-Season Benchmark: Your NASA Run vs. Blind Routine'}</strong>
+        <strong style="font-size:0.88rem">⚖️ ${L === 'vi' ? 'So sánh mô phỏng cùng thời tiết: Chạy của bạn vs. Chính sách cơ sở (tưới 20 mm/tuần + Urea định kỳ)' : 'Same-Weather Model Comparison: Your Run vs. Baseline Policy (20 mm/wk + Periodic Urea)'}</strong>
       </div>
       <div class="baseline-grid">
         <div class="baseline-col">
@@ -4561,7 +4749,7 @@ function openReportScreen() {
           <div>🏆 ${L === 'vi' ? 'Điểm Bền vững' : 'Sust. Score'}</div>
         </div>
         <div class="baseline-col">
-          <div class="muted" style="font-size:0.72rem">${L === 'vi' ? 'Canh tác mù*' : 'Blind Routine*'}</div>
+          <div class="muted" style="font-size:0.72rem">${L === 'vi' ? 'Chính sách cơ sở*' : 'Baseline Policy*'}</div>
           <div><strong>${blindIrrigMm} mm</strong></div>
           <div class="err-txt"><strong>${blindLeachKg} kg/ha</strong></div>
           <div class="warn-txt"><strong>${blindScore}/100</strong></div>
@@ -4575,8 +4763,8 @@ function openReportScreen() {
       </div>
       <div class="muted" style="font-size:0.71rem;margin-top:6px">
         ${L === 'vi'
-          ? '*Đối chứng giả định nông dân tưới cố định 20 mm/tuần & bón Urea định kỳ không đọc dự báo mưa/SMAP trên cùng chuỗi thời tiết NASA vừa chơi.'
-          : '*Baseline assumes fixed 20 mm/wk irrigation & scheduled Urea without checking rain/SMAP on the exact same NASA weather series.'}
+          ? '*Chính sách cơ sở chạy cùng bộ mô phỏng tuần trên đúng chuỗi thời tiết NASA vừa chơi (tưới cố định 20 mm/tuần + bón Urea cách tuần, không dùng dữ liệu hay công trình). Chỉ mang tính minh họa.'
+          : '*Baseline policy runs through the same weekly engine on the exact same NASA weather series (fixed 20 mm/wk irrigation + biweekly Urea, no data/upgrades). Illustrative model comparison only.'}
       </div>
     `;
   }
@@ -4791,9 +4979,13 @@ async function renderIndependentStressTest() {
     const weeks = [];
     for (let w = 0; w < 12; w++) {
       const ch = slice.slice(w * 7, (w + 1) * 7);
-      if (!ch.length) break;
+      if (ch.length < 7) break; // Require complete 7-day weeks (Q15)
       const monthIdx = Math.max(0, Math.min(11, Number(String(ch[0][0]).slice(4, 6)) - 1));
-      const realSolar = solarMonthly[monthIdx] ?? 18;
+      const fallbackSolar = solarMonthly[monthIdx] ?? 18;
+      // Aggregate daily solar when available instead of monthly climatology (Q14)
+      const realSolar = ch.some((r) => Number.isFinite(r[9]))
+        ? ch.reduce((s, r) => s + (Number.isFinite(r[9]) ? r[9] : fallbackSolar), 0) / ch.length
+        : fallbackSolar;
       weeks.push({
         week: w + 1,
         t2m_c: ch.reduce((s, r) => s + r[1], 0) / ch.length,
@@ -4814,56 +5006,69 @@ async function renderIndependentStressTest() {
     hasShelter: Boolean(f.barnUpgrades?.hasCooler),
   };
 
-  // Replay the player's ACTUAL weekly decision pattern across 12 weeks!
-  const decs = Array.from({ length: 12 }, (_, i) => {
-    const rec = log[i % log.length];
-    return {
-      irrigate: Boolean(rec.irrigate),
-      drain: false,
-      fertilizer: rec.fertilizer || 'none',
-      coolLivestock: Boolean(rec.coolLivestock),
-    };
-  });
+  // Replay the player's recorded weekly decisions with exact irrigMm (Q07)
+  const decs = log.map((rec) => ({
+    irrigate: Boolean(rec.irrigate) || (Number(rec.irrigMm) > 0),
+    irrigMm: Number.isFinite(rec.irrigMm) ? rec.irrigMm : (rec.irrigate ? 20 : 0),
+    drain: false,
+    fertilizer: rec.fertilizer || 'none',
+    coolLivestock: Boolean(rec.coolLivestock),
+  }));
 
-  const res = runStressTestJS(seasons0615, decs, crop, livestock, config);
-  const irrCount = log.filter((w) => w.irrigate).length;
+  // Truncate each year's weather to the recorded log length so short runs aren't padded
+  const trimmedSeasons = {};
+  for (const [yr, wks] of Object.entries(seasons0615)) {
+    trimmedSeasons[yr] = wks.slice(0, Math.max(1, decs.length));
+  }
+
+  const res = runStressTestJS(trimmedSeasons, decs, crop, livestock, config);
+  const irrCount = log.filter((w) => w.irrigate || Number(w.irrigMm) > 0).length;
   const orgCount = log.filter((w) => w.fertilizer === 'organic').length;
   const ureaCount = log.filter((w) => w.fertilizer === 'urea').length;
-  const gtCount = (f.groundTruthCount || 0) + log.filter((w) => w.groundTruth).length;
+  // Count ground-truth actions once, not twice (Q06)
+  const gtCount = log.some((w) => w.groundTruth) ? log.filter((w) => w.groundTruth).length : (f.groundTruthCount || 0);
   const activeCount = irrCount + orgCount + ureaCount + gtCount + (config.hasMulch ? 1 : 0) + (config.hasDrainage ? 1 : 0) + (config.hasShelter ? 1 : 0) + (f.barns?.length || 0);
 
-  // Realistic seasonal operating overhead (~52% of baseline revenue for seeds/land/labor) + neglect penalty if player never cared!
+  // Modeled operating overhead (~52% of baseline revenue) — no artificial action-count multiplier (Q06)
   const avgBaselineRev = res.results.length
     ? res.results.reduce((s, r) => s + Math.max(0, r.finalReward), 0) / res.results.length
     : 1200;
   const fixedOperatingCost = Math.round(Math.max(420, avgBaselineRev * 0.52));
-  const neglectMult = activeCount === 0 ? 0.36 : activeCount <= 1 ? 0.68 : 1.0;
   const adjustedResults = res.results.map((r) => {
-    const netProfit = Math.round(r.finalReward * neglectMult - fixedOperatingCost);
-    const adjMult = Number((r.sustMult * neglectMult).toFixed(2));
+    const netProfit = Math.round(r.finalReward - fixedOperatingCost);
+    const adjMult = Number(r.sustMult.toFixed(2));
     return { ...r, netProfit, adjMult, ok: netProfit > 0 };
   });
   const profYrs = adjustedResults.filter((r) => r.ok).length;
   const survPct = Math.round((profYrs / Math.max(1, adjustedResults.length)) * 100);
+  const refStationNote = f.station?.twinStationId && f.station.twinStationId !== f.station.id
+    ? (L === 'vi' ? ` (dữ liệu trạm đối chứng: ${f.station.twinStationId})` : ` (reference station: ${f.station.twinStationId})`)
+    : '';
 
   gridEl.innerHTML = adjustedResults
     .map((r) => `<div class="stress-card"><div class="muted">${r.year}</div><div class="${r.ok ? 'ok-txt' : 'err-txt'}">${r.netProfit >= 0 ? `+$${r.netProfit}` : `-$${Math.abs(r.netProfit)}`}</div><div>×${r.adjMult}</div></div>`)
     .join('');
   sumEl.innerHTML = activeCount === 0
     ? (L === 'vi'
-        ? `⚠️ <strong>Bỏ mặc nông trại (${crop.icon} ${crop.name.vi} · 0 tưới · 0 phân · 0 thăm đồng · 0 công trình):</strong> Chỉ đạt <strong>${profYrs}/${adjustedResults.length} năm có lãi (${survPct}%)</strong> — không áp dụng dữ liệu NASA khiến sâu bệnh & cạn dinh dưỡng làm thua lỗ liên tiếp!`
-        : `⚠️ <strong>Passive Neglect (${crop.icon} ${crop.name.en} · 0 care actions):</strong> Only <strong>${profYrs}/${adjustedResults.length} profitable years (${survPct}%)</strong> — ignoring NASA data causes pest & nutrient losses!`)
+        ? `📊 <strong>Mô phỏng lại ${log.length} tuần đã ghi (${crop.icon} ${crop.name.vi} · 0 thao tác${refStationNote}):</strong> Đạt <strong>${profYrs}/${adjustedResults.length} năm vượt ngưỡng chi phí giả định ($${fixedOperatingCost})</strong> trên thời tiết NASA POWER 2006–2015.`
+        : `📊 <strong>Model Replay of ${log.length} Recorded Weeks (${crop.icon} ${crop.name.en} · 0 care actions${refStationNote}):</strong> Exceeded modeled operating cost ($${fixedOperatingCost}) in <strong>${profYrs}/${adjustedResults.length} years (${survPct}%)</strong> using 2006–2015 NASA POWER weather.`)
     : (L === 'vi'
-        ? `📊 <strong>Kiểm chứng chiến thuật thật của bạn (${crop.icon} ${crop.name.vi} · Tưới ${irrCount}/${log.length} tuần · Hữu cơ ${orgCount} · Urea ${ureaCount} · Thăm đồng ${gtCount} · ${config.hasMulch ? 'Có Phủ rơm' : 'Chưa phủ rơm'} / ${config.hasDrainage ? 'Có Bờ bao' : 'Chưa bờ bao'}):</strong> Đạt <strong>${profYrs}/${adjustedResults.length} năm có lãi (${survPct}%)</strong> sau trừ chi phí vận hành trên chuỗi NASA 2006–2015.`
-        : `📊 <strong>Your Actual Strategy (${crop.icon} ${crop.name.en} · Irrigated ${irrCount}/${log.length} wks · Org ${orgCount} · Urea ${ureaCount} · Ground-Truth ${gtCount}):</strong> Profitable in <strong>${profYrs}/${adjustedResults.length} years (${survPct}%)</strong> net of operating costs across 2006–2015.`);
+        ? `📊 <strong>Mô phỏng lại ${log.length} tuần đã ghi (${crop.icon} ${crop.name.vi} · Tưới ${irrCount}/${log.length} tuần · Hữu cơ ${orgCount} · Urea ${ureaCount} · Thăm đồng ${gtCount}${refStationNote}):</strong> Đạt <strong>${profYrs}/${adjustedResults.length} năm vượt chi phí giả định ($${fixedOperatingCost})</strong> (${survPct}%), chỉ mang tính minh họa giáo dục.`
+        : `📊 <strong>Model Replay of ${log.length} Recorded Weeks (${crop.icon} ${crop.name.en} · Irrigated ${irrCount}/${log.length} wks · Org ${orgCount} · Urea ${ureaCount} · Ground-Truth ${gtCount}${refStationNote}):</strong> Exceeded modeled operating cost ($${fixedOperatingCost}) in <strong>${profYrs}/${adjustedResults.length} years (${survPct}%)</strong> — illustrative educational model.`);
 }
 
 function showModal(title, html, opts = {}) {
+  const modal = document.getElementById('action-modal');
+  if (modal && modal.classList.contains('hidden')) {
+    window.__lastFocusedBeforeModal = document.activeElement;
+  }
   const card = document.querySelector('#action-modal .modal-card');
   if (card) card.classList.toggle('wide', Boolean(opts.wide));
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-body').innerHTML = html;
-  document.getElementById('action-modal').classList.remove('hidden');
+  modal.classList.remove('hidden');
+  const closeBtn = document.getElementById('btn-close-modal');
+  if (closeBtn) setTimeout(() => closeBtn.focus(), 10);
 }
 
 function answerAiFarmerQuestion(query, allEntries, f, obs, sel, fc) {
@@ -5008,7 +5213,7 @@ function openAiFarmerModal() {
       <div style="margin-top:3px">🌍 <strong>${L === 'vi' ? 'Vùng đề xuất & Lý do:' : 'Recommended Regions & Why:'}</strong> ${allEntries[0].note}</div>
     </div>
     <div class="ai-chat-box">
-      <div class="small-label" style="margin:0">${L === 'vi' ? '💬 Hỏi Nông dân AI (dựa trên dữ liệu giống & NASA hiện tại):' : '💬 Ask AI Farmer (uses live NASA & catalog data):'}</div>
+      <div class="small-label" style="margin:0">${L === 'vi' ? '💬 Trợ lý Nông trại (theo quy tắc & dữ liệu trạm hiện tại):' : '💬 Farm Advisor (rule-based helper using current station & catalog data):'}</div>
       <div id="ai-chat-messages" class="ai-chat-messages">
         <div class="ai-msg-bot">👋 ${L === 'vi' ? 'Chào bạn! Hãy hỏi tôi về giống cây phù hợp, vật nuôi, thành tựu, cách né cạm bẫy hoặc phòng thiên tai nhé.' : 'Hello! Ask me about best crops, livestock, achievements, data traps, or disaster prevention.'}</div>
       </div>
@@ -5077,7 +5282,8 @@ function openHandbookModal(initialTab = 'dict') {
             ]
           : [
               ['NASA POWER', 'Bộ dữ liệu khí tượng nông nghiệp toàn cầu (T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, WS2M, ALLSKY_SFC_SW_DWN) theo ngày trên lưới 0.5° × 0.5° (~50 km).'],
-              ['SMAP L3 / GWETTOP', 'Độ ẩm đất lớp mặt 0–5 cm và vùng rễ từ vệ tinh NASA SMAP. Dùng để quyết định tưới tiết kiệm hay giữ ẩm.'],
+              ['NASA POWER GWETTOP', 'Độ bão hòa tương đối lớp đất mặt 0–5 cm từ NASA POWER / MERRA-2 (khác với sản phẩm ảnh vùng rễ SMAP L4 trên GIBS).'],
+        ['SMAP L4 Root-Zone (GIBS)', 'Lớp ảnh vệ tinh độ ẩm đất vùng rễ hiển thị trên bản đồ GIBS (chỉ tham khảo trực quan, tách biệt với số liệu POWER GWETTOP).'],
               ['NASADEM / Open-Meteo DEM', 'Mô hình số độ cao (Elevation m) và độ dốc (Slope °) quyết định nguy cơ rửa trôi phân bón & ngập úng.'],
               ['NOAA THI (Temperature-Humidity Index)', 'Chỉ số Nhiệt–Ẩm cho vật nuôi. Khi THI ≥ 78–80, gia súc gia cầm bị stress nhiệt, cần đưa vào chuồng & bật làm mát.'],
               ['GDD (Growing Degree Days)', 'Tổng tích ôn hữu hiệu tích lũy hằng ngày trên ngưỡng nhiệt cơ bản để cây chuyển qua các giai đoạn nảy mầm → trổ bông → chín.'],
@@ -5277,10 +5483,10 @@ async function openProfileLeaderboardModal() {
           ${lb.entries.map((e, i) => `
             <tr>
               <td><strong>${i + 1}</strong></td>
-              <td>${L === 'vi' ? (e.nameVi || e.name) : e.name}</td>
-              <td>${L === 'vi' ? (e.regionNameVi || e.regionName) : e.regionName}</td>
-              <td>${e.mode === 'dynasty' ? `📅 ${e.streakYears} ${L === 'vi' ? 'năm' : 'y'}` : e.mode === 'campaign' ? '🏆' : '🌍'}</td>
-              <td><strong>${e.score}/100</strong></td>
+              <td>${escapeHtml(L === 'vi' ? (e.nameVi || e.name) : e.name)}</td>
+              <td>${escapeHtml(L === 'vi' ? (e.regionNameVi || e.regionName) : e.regionName)}</td>
+              <td>${e.mode === 'dynasty' ? `📅 ${escapeHtml(e.streakYears)} ${L === 'vi' ? 'năm' : 'y'}` : e.mode === 'campaign' ? '🏆' : '🌍'}</td>
+              <td><strong>${escapeHtml(e.score)}/100</strong></td>
             </tr>
           `).join('')}
         </tbody>
@@ -5324,13 +5530,17 @@ async function openProfileLeaderboardModal() {
 
   const expBtn = document.getElementById('btn-export-sync');
   if (expBtn) {
-    expBtn.onclick = () => {
-      const code = exportProfileSyncCode();
-      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    expBtn.onclick = async () => {
+      const code = exportProfileSyncCode(state.currentUser || 'guest_v2');
+      const copied = await copyTextSafe(code);
+      const inpEl = document.getElementById('inp-import-sync');
+      if (!copied && inpEl) inpEl.value = code;
       const msg = document.getElementById('sync-status-msg');
       if (msg) {
-        msg.className = 'ok-txt';
-        msg.textContent = L === 'vi' ? '✅ Đã sao chép Mã đồng bộ vào bộ nhớ tạm!' : '✅ Sync code copied to clipboard!';
+        msg.className = copied ? 'ok-txt' : 'warn-txt';
+        msg.textContent = copied
+          ? (L === 'vi' ? '✅ Đã sao chép Mã đồng bộ (gồm hồ sơ & nông trại đang lưu) vào bộ nhớ tạm!' : '✅ Sync code (profile + saved farm) copied to clipboard!')
+          : (L === 'vi' ? '⚠️ Trình duyệt chặn tự động sao chép — mã đã được điền vào ô bên dưới để bạn tự copy.' : '⚠️ Clipboard blocked — code placed in the input box below for manual copy.');
       }
     };
   }
@@ -5340,16 +5550,18 @@ async function openProfileLeaderboardModal() {
       const inp = document.getElementById('inp-import-sync')?.value || '';
       const msg = document.getElementById('sync-status-msg');
       try {
-        importProfileSyncCode(inp);
+        const userKey = state.currentUser || 'guest_v2';
+        importProfileSyncCode(inp, userKey);
+        loadUserProgress(userKey);
         if (msg) {
           msg.className = 'ok-txt';
-          msg.textContent = L === 'vi' ? '✅ Đã khôi phục hồ sơ thành công!' : '✅ Profile restored!';
+          msg.textContent = L === 'vi' ? '✅ Đã khôi phục hồ sơ & tiến độ thành công!' : '✅ Profile & progress restored!';
         }
         renderSetup();
       } catch (_) {
         if (msg) {
           msg.className = 'err-txt';
-          msg.textContent = L === 'vi' ? '⚠️ Mã đồng bộ không hợp lệ.' : '⚠️ Invalid sync code.';
+          msg.textContent = L === 'vi' ? '⚠️ Mã đồng bộ không hợp lệ hoặc bị hỏng.' : '⚠️ Invalid or corrupted sync code.';
         }
       }
     };

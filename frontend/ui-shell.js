@@ -90,9 +90,13 @@ export function populateStars(containerId, count = 65) {
   }
 }
 
-export function applyDocumentLang(entry) {
-  document.documentElement.lang = entry.code;
-  document.documentElement.dir = RTL_LANGS.includes(entry.code) ? 'rtl' : 'ltr';
+export function applyDocumentLang(entry, resolvedCode = null) {
+  const isGameplayPage = Boolean(document.getElementById('screen-farm'));
+  const actualCode = isGameplayPage
+    ? (entry.code === 'vi' ? 'vi' : 'en')
+    : (resolvedCode || entry.code);
+  document.documentElement.lang = actualCode;
+  document.documentElement.dir = (!isGameplayPage && RTL_LANGS.includes(actualCode)) ? 'rtl' : 'ltr';
 }
 
 export function initLangPicker({
@@ -112,12 +116,14 @@ export function initLangPicker({
 
   function syncLabel() {
     const resolved = resolveHomeTranslation(currentLang);
-    applyDocumentLang(resolved.entry);
+    applyDocumentLang(resolved.entry, resolved.resolvedCode);
+    const isGameplayPage = Boolean(document.getElementById('screen-farm'));
     const isOpen = langDropdown ? !langDropdown.classList.contains('hidden') : false;
     if (labelEl) {
+      const displayCode = isGameplayPage && resolved.entry.code !== 'vi' ? 'EN' : resolved.entry.code.toUpperCase();
       labelEl.textContent = isOpen
         ? `${resolved.entry.flag} ${resolved.entry.label}`
-        : resolved.entry.code.toUpperCase();
+        : displayCode;
     }
     if (langSearch) langSearch.placeholder = resolved.dict.searchLangPlaceholder;
     return resolved;
@@ -141,11 +147,13 @@ export function initLangPicker({
     );
     langList.innerHTML = '';
     filtered.forEach((item) => {
+      const isGameplayPage = Boolean(document.getElementById('screen-farm'));
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `lang-option ${item.code === currentLang ? 'active' : ''}`;
       btn.setAttribute('role', 'option');
-      btn.innerHTML = `<span>${item.flag} <strong>${item.label}</strong></span><span class="muted">${item.country}</span>`;
+      const partialTag = isGameplayPage && item.code !== 'vi' && item.code !== 'en' ? ' (EN)' : '';
+      btn.innerHTML = `<span>${item.flag} <strong>${item.label}${partialTag}</strong></span><span class="muted">${item.country}</span>`;
       btn.onclick = () => {
         currentLang = item.code;
         safeSetStorage(LANG_STORAGE_KEY, currentLang);
