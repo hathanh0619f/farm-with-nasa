@@ -3286,9 +3286,10 @@ button:active {
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-2, rgba(255,255,255,0.5));
+  color: var(--text);
   text-align: center;
 }
-.v2-profile-stat strong { display: block; font-size: 1.05rem; }
+.v2-profile-stat strong { display: block; font-size: 1.05rem; color: var(--text); }
 .v2-lb-inline-form {
   display: flex;
   flex-wrap: wrap;
@@ -3365,6 +3366,7 @@ button:active {
 }
 .v2-profile-stat.clickable {
   cursor: pointer;
+  color: var(--text);
   border-color: var(--primary);
   transition: transform 0.12s ease, box-shadow 0.15s ease;
 }
