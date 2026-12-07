@@ -205,7 +205,7 @@ const VI_TEXT = {
   ],
 
   devTitle: 'Thành viên của SIRIUS (VNU-UET & SAE)',
-  devDesc: '8 thành viên của SIRIUS (Trường Đại học Công nghệ - ĐHQGHN & Viện Công nghệ Hàng không Vũ trụ), sắp xếp theo thứ tự bảng chữ cái A–Z của tên:',
+  devDesc: '8 thành viên của SIRIUS (Trường Đại học Công nghệ - ĐHQGHN & Viện Công nghệ Hàng không Vũ trụ):',
   devMembers: [
     { initials: 'NA', name: 'Nguyễn Nam Anh', role: 'Backend & Engine Mô phỏng', bio: 'Xây dựng engine mô phỏng Python (farmnav/engine.py), hợp đồng JSON và đối chiếu chuẩn QA.' },
     { initials: 'NL', name: 'Vũ Nguyễn Ngọc Linh', role: 'Nội dung, Báo cáo & Thuyết trình', bio: 'Biên soạn báo cáo kỹ thuật, kịch bản thuyết trình tiếng Anh và hồ sơ nộp bài chính thức.' },
