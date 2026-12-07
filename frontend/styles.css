@@ -3784,6 +3784,20 @@ input:focus-visible {
   }
 }
 
+/* Mode toggle pill icon */
+.ui-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ui-mode-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 /* Q19: Respect OS/browser reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
