@@ -4118,7 +4118,7 @@ function openDictionaryModal() {
         ['NOAA THI (Temperature-Humidity Index)', 'Chỉ số Nhiệt–Ẩm cho vật nuôi. Khi THI ≥ 80, gia súc gia cầm bị stress nhiệt, cần bật làm mát chuồng.'],
         ['GDD (Growing Degree Days)', 'Tổng tích ôn hữu hiệu tích lũy hằng ngày trên ngưỡng nhiệt cơ bản để cây chuyển qua các giai đoạn nảy mầm → trổ bông → chín.'],
         ['SOM (Soil Organic Matter)', 'Chất hữu cơ trong đất (%). Bón phân hữu cơ & trồng hoa bờ ruộng giúp tăng SOM, giữ nước và nâng Hệ số Bền vững.'],
-        ['NDVI (Normalized Difference Vegetation Index)', 'Chỉ số khác biệt thực vật chuẩn hóa đo độ xanh & sinh khối tán lá từ ảnh vệ tinh MODIS/Landsat.'],
+        ['NDVI (Normalized Difference Vegetation Index)', 'Chỉ số khác biệt thực vật chuẩn hóa: NDVI = (NIR − Red) / (NIR + Red), từ −1 đến 1. Lá khỏe phản xạ mạnh hồng ngoại gần (NIR) và hấp thụ tia đỏ → NDVI cao (> 0,5); cây sâu bệnh/khô hạn → NDVI giảm (0,2–0,5); đất trống < 0,2. Đo từ ảnh vệ tinh MODIS/Landsat.'],
         ['GPM IMERG', 'Dữ liệu lượng mưa vệ tinh toàn cầu (mm/ngày) giúp cảnh báo sớm mưa lớn để tránh bón phân Urea trước bão.'],
       ]
     : [
@@ -4129,7 +4129,7 @@ function openDictionaryModal() {
         ['NOAA THI', 'Temperature-Humidity Index for livestock. At THI ≥ 80, animals face heat stress and need barn cooling.'],
         ['GDD (Growing Degree Days)', 'Daily accumulated thermal units above base temperature driving crop growth stages.'],
         ['SOM (Soil Organic Matter)', 'Organic carbon fraction in soil. Organic manure & border flowers build SOM and water retention.'],
-        ['NDVI', 'Normalized Difference Vegetation Index measuring canopy greenness and biomass from MODIS/Landsat.'],
+        ['NDVI', 'Normalized Difference Vegetation Index: NDVI = (NIR − Red) / (NIR + Red), ranging −1 to 1. Healthy leaves reflect near-infrared and absorb red → high NDVI (> 0.5); pest/drought stress lowers it (0.2–0.5); bare soil < 0.2. Measured from MODIS/Landsat imagery.'],
         ['GPM IMERG', 'Global satellite precipitation estimates (mm/day) used to warn against Urea runoff before heavy rain.'],
       ];
   showModal(L === 'vi' ? '📖 Từ điển Thuật ngữ NASA & Nông nghiệp' : '📖 NASA & Agroecology Dictionary', `
@@ -5290,7 +5290,7 @@ function openHandbookModal(initialTab = 'dict') {
               ['NOAA THI (Temperature-Humidity Index)', 'Chỉ số Nhiệt–Ẩm cho vật nuôi. Khi THI ≥ 78–80, gia súc gia cầm bị stress nhiệt, cần đưa vào chuồng & bật làm mát.'],
               ['GDD (Growing Degree Days)', 'Tổng tích ôn hữu hiệu tích lũy hằng ngày trên ngưỡng nhiệt cơ bản để cây chuyển qua các giai đoạn nảy mầm → trổ bông → chín.'],
               ['SOM (Soil Organic Matter)', 'Chất hữu cơ trong đất (%). Bón phân hữu cơ & luân canh đậu tương giúp tăng SOM, giữ nước và nâng Hệ số Bền vững.'],
-              ['NDVI (HLS 30 m vs MODIS 250 m)', 'Chỉ số khác biệt thực vật chuẩn hóa đo độ xanh tán lá; HLS 30 m giúp phát hiện ổ sâu/khô cục bộ mà MODIS 250 m bị làm mờ.'],
+              ['NDVI (HLS 30 m vs MODIS 250 m)', 'NDVI = (NIR − Red) / (NIR + Red) đo độ xanh tán lá (−1 đến 1; > 0,5 cây khỏe). HLS 30 m giúp phát hiện ổ sâu/khô cục bộ mà MODIS 250 m bị làm mờ.'],
               ['GPM IMERG', 'Dữ liệu lượng mưa vệ tinh toàn cầu (mm/ngày) giúp cảnh báo sớm mưa lớn để tránh bón phân Urea trước bão.'],
               ['Phím tắt & Trợ năng', 'Phím 1–9 chọn thửa; G Thăm đồng; N bật/tắt NDVI; Space qua tuần; Esc đóng bảng. Bản đồ gắn mã [G1]–[G5] hỗ trợ người mù màu.'],
             ])

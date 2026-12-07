@@ -30,6 +30,18 @@
 6. **Scale Differentiation (Smallholder ~1.8 ha vs. Commercial 57 ha):**
    - Smallholder plots experience higher coarse-satellite uncertainty ($\pm 20$–$24\%$ at 50 km) requiring Ground-Truthing ($\pm 3\%$), while Commercial 57 ha operations incur a `1.6x` nitrogen runoff and over-irrigation environmental penalty.
 
+7. **NDVI — Normalized Difference Vegetation Index (Rouse et al., 1974):**
+   $$\text{NDVI} = \frac{\rho_{NIR} - \rho_{Red}}{\rho_{NIR} + \rho_{Red}}, \quad \text{NDVI} \in [-1, 1]$$
+   - $\rho_{NIR}$: near-infrared surface reflectance (~0.84 µm) — MODIS band 2, Landsat 8/9 OLI band 5, Sentinel-2 MSI band 8 (HLS `B05`/`B08`).
+   - $\rho_{Red}$: red surface reflectance (~0.65 µm) — MODIS band 1, Landsat 8/9 band 4, Sentinel-2 band 4 (HLS `B04`).
+   - **Physical basis:** healthy chlorophyll absorbs red light while leaf mesophyll strongly reflects NIR → high NDVI. Pest damage, drought or senescence lowers chlorophyll and leaf structure → red reflectance rises, NIR falls → NDVI drops.
+   - **Interpretation:** `< 0` water/cloud/snow · `0–0.2` bare soil · `0.2–0.5` sparse or stressed vegetation · `> 0.5` dense healthy canopy.
+   - **Limitation taught in-game:** NDVI flags *that* a plot is stressed, not *why* (pest vs. drought look identical yellow) → players must Ground-Truth.
+   - **How the game uses it:**
+     - *Real data:* the Satellite Tablet streams the pre-computed NASA GIBS layer `MODIS_Terra_NDVI_8Day` (250 m, 8-day composite); NDVI is **not** recomputed from raw bands in the browser.
+     - *Simulated plot NDVI (educational, `frontend/app.js`):* each of the 9 plots gets a stage baseline (sprouting `0.36`, vegetative `0.56`, flowering `0.76`, ripe `0.84`) minus stress penalties (`−0.18` if root moisture `< 35%`, `−0.14` if pest warning), floored at `0.18` (bare soil). The weekly farm mean feeds the End-of-Season NDVI chart.
+     - *Resolution contrast:* in MODIS 250 m mode all 9 plots are averaged into one pixel colour; in HLS 30 m mode each plot is coloured individually, revealing localized pest/drought spots.
+
 ## 2. Real NASA Data vs. Educational Simulation Boundaries (Explicitly Disclosed)
 
 - **Real NASA Data (Direct API & Pre-fetched 2006–2025):**
