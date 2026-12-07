@@ -1109,7 +1109,7 @@ function syncTopbarAndStaticLabels() {
   const uiModeBtn = document.getElementById('btn-ui-mode');
   if (uiModeBtn) {
     uiModeBtn.classList.toggle('expert', !isKid);
-    const iconSrc = isKid ? './assets/mode_basic_icon.png?v=20261207c' : './assets/mode_pro_icon.png?v=20261207c';
+    const iconSrc = isKid ? './assets/mode_basic_icon.png?v=20261207d' : './assets/mode_pro_icon.png?v=20261207d';
     const modeLabel = isKid
       ? (L === 'vi' ? 'Cơ bản' : 'Basic')
       : (L === 'vi' ? 'Chuyên nghiệp' : 'Pro Mode');
@@ -4686,7 +4686,7 @@ function openReportScreen() {
           <strong>📊 ${L === 'vi' ? 'Muốn xem báo cáo khoa học đầy đủ?' : 'Want the full scientific report?'}</strong>
           <div class="muted" style="font-size:0.8rem">${L === 'vi' ? 'Chuyển sang chế độ Chuyên nghiệp để xem Biểu đồ NDVI, Đối chứng canh tác, Câu hỏi phản tư, Xuất PDF & Kiểm chứng 10 năm (2006–2015).' : 'Switch to Pro Mode for NDVI charts, Blind-Farming Benchmark, Reflection Quiz, PDF Export & 10-Year Stress-Test (2006–2015).'}</div>
         </div>
-        <button type="button" id="btn-switch-report-pro" class="btn-outline ui-mode-pill"><img class="ui-mode-icon" src="./assets/mode_pro_icon.png?v=20261207c" alt="" aria-hidden="true" /><span>${L === 'vi' ? 'Mở chế độ Chuyên nghiệp' : 'Open Pro Mode'}</span></button>
+        <button type="button" id="btn-switch-report-pro" class="btn-outline ui-mode-pill"><img class="ui-mode-icon" src="./assets/mode_pro_icon.png?v=20261207d" alt="" aria-hidden="true" /><span>${L === 'vi' ? 'Mở chế độ Chuyên nghiệp' : 'Open Pro Mode'}</span></button>
       `;
       const swBtn = document.getElementById('btn-switch-report-pro');
       if (swBtn) {

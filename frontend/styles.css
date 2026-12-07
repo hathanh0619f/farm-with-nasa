@@ -3790,11 +3790,12 @@ input:focus-visible {
 .ui-mode-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 3px 12px 3px 5px;
 }
 .ui-mode-icon {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
